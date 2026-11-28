@@ -98,6 +98,10 @@ Después: **Certificados y secretos → Nuevo secreto** → copiá el *Valor* en
 
 Mientras no cargues las credenciales de Google o Microsoft, el botón correspondiente aparece atenuado y avisa que ese ingreso no está habilitado.
 
+## Facebook
+
+En [Meta for Developers](https://developers.facebook.com/) abrí la app de MyTeacher (o creá una) y agregá el producto **Facebook Login** para web. En Facebook Login → Settings, agregá como *Valid OAuth Redirect URI* la URL exacta de `APP_URL` más `/auth/callback.php?provider=facebook` (por ejemplo, `https://myteacher.com.ar/auth/callback.php?provider=facebook`). Cargá `FB_CLIENT_ID` y `FB_CLIENT_SECRET` en las variables privadas de Railway; si es la misma app de WhatsApp, puede reutilizarse `META_APP_SECRET` como secreto. El flujo solicita `public_profile` y `email`; si Facebook no devuelve un email válido, el registro no se completa. Las cuentas existentes no se vinculan automáticamente con Facebook.
+
 ## Agregar contenido
 
 - Rápido: `/admin/units.php` → editar o crear unidades desde el navegador.
