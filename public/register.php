@@ -18,7 +18,7 @@ if (is_post()) {
     if (strlen($pass) < 8) $errors[] = 'La contraseña tiene que tener al menos 8 caracteres.';
     if (empty($_POST['terms'])) $errors[] = 'Tenés que aceptar los términos.';
     if (!$errors && q_val('SELECT id FROM users WHERE email = ?', [$old['email']])) {
-        $errors[] = 'Ya existe una cuenta con ese email. Ingresá o usá Google/Microsoft.';
+        $errors[] = 'Ya existe una cuenta con ese email. Ingresá o usá Google, Microsoft o Facebook.';
     }
 
     if (!$errors) {
