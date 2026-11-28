@@ -96,7 +96,7 @@ Tipos de cuenta: *cuentas de cualquier directorio organizativo y cuentas persona
 URI de redirección (Web): `https://www.tudominio.com/auth/callback.php?provider=microsoft`
 Después: **Certificados y secretos → Nuevo secreto** → copiá el *Valor* en `MS_CLIENT_SECRET` y el *Id. de aplicación* en `MS_CLIENT_ID`.
 
-Mientras no cargues las credenciales de Google o Microsoft, el botón correspondiente aparece atenuado y avisa que ese ingreso no está habilitado.
+Los botones de Google, Microsoft y Facebook aparecen solo cuando las credenciales del proveedor están configuradas; Facebook además requiere registrar la URL de retorno en Meta for Developers.
 
 ## Facebook
 
