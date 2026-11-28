@@ -111,6 +111,7 @@ function run_schema(): void
             password_hash VARCHAR(255) NULL,
             google_sub VARCHAR(190) NULL,
             microsoft_sub VARCHAR(190) NULL,
+            facebook_sub VARCHAR(190) NULL,
             role VARCHAR(20) NOT NULL DEFAULT 'student',
             sub_status VARCHAR(20) NOT NULL DEFAULT 'none',
             access_until DATETIME NULL,
@@ -210,6 +211,7 @@ function run_schema(): void
 
     // v2: habilidades, pistas, soluciones vistas, tiempo por respuesta e íconos de unidad
     $columns = [
+        ['users', 'facebook_sub', 'VARCHAR(190) NULL'],
         ['users', 'trial_started_at', 'DATETIME NULL'],
         ['users', 'trial_ends_at', 'DATETIME NULL'],
         ['exercises', 'skill', "VARCHAR(20) NOT NULL DEFAULT 'grammar'"],
