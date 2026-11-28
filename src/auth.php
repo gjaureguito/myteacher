@@ -79,12 +79,20 @@ function create_user(string $email, string $name, ?string $password, array $extr
  */
 function oauth_login(string $provider, string $sub, string $email, string $name): int
 {
-    $col = $provider === 'google' ? 'google_sub' : 'microsoft_sub';
+    $col = match ($provider) {
+        'google' => 'google_sub',
+        'microsoft' => 'microsoft_sub',
+        'facebook' => 'facebook_sub',
+        default => throw new RuntimeException('El proveedor de ingreso no es válido.'),
+    };
     $u = q_one("SELECT id FROM users WHERE $col = ?", [$sub]);
     if ($u) return (int) $u['id'];
 
     $u = q_one('SELECT id FROM users WHERE email = ?', [strtolower($email)]);
     if ($u) {
+        if ($provider === 'facebook') {
+            throw new RuntimeException('Ya existe una cuenta con ese email. Ingresá con tu método habitual; no vinculamos cuentas automáticamente desde Facebook.');
+        }
         q("UPDATE users SET $col = ? WHERE id = ?", [$sub, $u['id']]);
         return (int) $u['id'];
     }
