@@ -28,6 +28,15 @@ function oauth_providers(): array
             'scope' => 'openid email profile',
             'issuers' => null, // varía por tenant; se valida el formato
         ],
+        'facebook' => [
+            'label' => 'Facebook',
+            'client_id' => env('FB_CLIENT_ID'),
+            'client_secret' => env('FB_CLIENT_SECRET') ?: env('META_APP_SECRET'),
+            'auth_url' => 'https://www.facebook.com/' . env('META_GRAPH_API_VERSION', 'v27.0') . '/dialog/oauth',
+            'token_url' => 'https://graph.facebook.com/' . env('META_GRAPH_API_VERSION', 'v27.0') . '/oauth/access_token',
+            'scope' => 'email,public_profile',
+            'issuers' => null,
+        ],
     ];
 }
 
@@ -54,9 +63,11 @@ function oauth_start(string $p): never
         'response_type' => 'code',
         'scope' => $cfg['scope'],
         'state' => $state,
-        'nonce' => $nonce,
-        'prompt' => 'select_account',
     ];
+    if ($p !== 'facebook') {
+        $params['nonce'] = $nonce;
+        $params['prompt'] = 'select_account';
+    }
     redirect($cfg['auth_url'] . '?' . http_build_query($params));
 }
 
@@ -84,6 +95,31 @@ function oauth_finish(string $p): array
     if ($code === '') throw new RuntimeException('Falta el código de autorización.');
 
     $cfg = oauth_providers()[$p];
+    if ($p === 'facebook') {
+        $tokenRes = http_json('GET', $cfg['token_url'] . '?' . http_build_query([
+            'client_id' => $cfg['client_id'],
+            'client_secret' => $cfg['client_secret'],
+            'redirect_uri' => oauth_redirect_uri($p),
+            'code' => $code,
+        ]));
+        $accessToken = (string) ($tokenRes['data']['access_token'] ?? '');
+        if ($tokenRes['code'] >= 400 || $accessToken === '') {
+            log_line('OAuth Facebook token exchange failed: HTTP ' . $tokenRes['code']);
+            throw new RuntimeException('No pudimos validar tu cuenta de Facebook.');
+        }
+        $apiVersion = env('META_GRAPH_API_VERSION', 'v27.0');
+        $profileRes = http_json('GET', 'https://graph.facebook.com/' . rawurlencode($apiVersion) . '/me?' . http_build_query([
+            'fields' => 'id,name,email',
+            'access_token' => $accessToken,
+        ]));
+        $profile = $profileRes['data'];
+        $email = (string) ($profile['email'] ?? '');
+        if ($profileRes['code'] >= 400 || empty($profile['id']) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new RuntimeException('Facebook no compartió un email válido. Revisá los permisos de la cuenta e intentá con otro método.');
+        }
+        return ['sub' => (string) $profile['id'], 'email' => $email, 'name' => (string) ($profile['name'] ?? '')];
+    }
+
     $res = http_json('POST', $cfg['token_url'], [], [
         'code' => $code,
         'client_id' => $cfg['client_id'],
