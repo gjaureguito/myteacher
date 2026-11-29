@@ -18,7 +18,7 @@ if(search&&searchStatus){
   const initialBooksOpen=books?.open??false;
   const initialLevelOpen=new Map(levels.map(level=>[level,level.open]));
   const levelRows=levels.map(level=>({level,items:[...level.querySelectorAll('ol li')]}));
-  const normalize=value=>value.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('es');
+  const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');
   const filterLessons=()=>{
     const query=normalize(search.value.trim());
     let total=0;
