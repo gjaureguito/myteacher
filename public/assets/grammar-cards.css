@@ -1,0 +1,79 @@
+.grammar-cards-page{max-width:1360px;padding-bottom:64px}
+.grammar-cards-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:28px;align-items:center;overflow:hidden;margin:20px 0 28px;padding:clamp(24px,4vw,42px);border:1px solid #173d63;border-radius:26px;background:linear-gradient(120deg,#102d52 0%,#174f83 72%,#276e91 100%);color:#fff;box-shadow:0 18px 45px -30px #102d5266}
+.grammar-cards-hero .eyebrow{color:#c2dbf2}
+.grammar-cards-hero h1{max-width:18ch;margin:0 0 12px;color:#fff;font-size:clamp(2rem,4vw,3.1rem);line-height:1.08;letter-spacing:-.04em}
+.grammar-cards-hero-copy>p:not(.eyebrow){max-width:58ch;color:#e2edf7;line-height:1.7}
+.grammar-cards-hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:15px;margin-top:20px}
+.grammar-cards-hero-actions .btn{background:#cf3948;color:#fff;border-color:#cf3948;font-weight:800}
+.grammar-cards-total{color:#dbe9f7;font-size:.84rem}.grammar-cards-total strong{color:#fff;font-size:1.2rem}
+.grammar-cards-hero-art{position:relative;height:240px;overflow:hidden;border:1px solid #ffffff55;border-radius:20px;background:#dbe8ef}
+.grammar-cards-hero-art:after{position:absolute;inset:45% 0 0;content:"";background:linear-gradient(transparent,#102d527d)}
+.grammar-cards-hero-art img{width:100%;height:100%;display:block;object-fit:cover}
+.grammar-cards-hero-art span{position:absolute;z-index:1;right:13px;bottom:13px;padding:8px 11px;border-radius:999px;background:#102d52c9;color:#fff;font-size:.66rem;font-weight:850;letter-spacing:.08em}
+.grammar-cards-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.36fr);gap:14px;align-items:end;padding:18px;border:1px solid #dce7f0;border-radius:18px;background:linear-gradient(105deg,#f1f7ff,#f3fbf8)}
+.grammar-cards-toolbar label{display:grid;gap:7px;color:#244764;font-size:.78rem;font-weight:800}
+.grammar-cards-toolbar input,.grammar-cards-toolbar select{width:100%;min-height:46px;box-sizing:border-box;border:1px solid #c8d8e6;border-radius:12px;background:#fff;color:#173b5a;padding:11px 13px;font:inherit;font-size:.9rem}
+.grammar-cards-toolbar :is(input,select):focus-visible{outline:3px solid #71b7e6;outline-offset:2px}
+.grammar-card-status{margin:16px 2px;color:#546c80;font-size:.84rem}
+.grammar-locked-note{display:flex;align-items:center;gap:14px;margin:16px 0;padding:14px 18px;border:1px solid #f0d5a4;border-radius:16px;background:linear-gradient(110deg,#fff8e9,#fffdf7)}
+.grammar-locked-note p{flex:1;margin:0;color:#59431d;font-size:.82rem;line-height:1.5}
+.grammar-locked-note>a{color:#87530a;font-size:.8rem;font-weight:800;text-decoration:none}
+.grammar-locked-icon{width:36px;height:36px;display:grid;place-items:center;flex:0 0 36px;border-radius:12px;background:#f4dfb4;color:#865a17;font-size:1.1rem}
+.grammar-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.grammar-rule-card{position:relative;min-width:0;overflow:hidden;padding:22px;border:1px solid color-mix(in srgb,var(--rule-accent) 24%,#dce5ed);border-top:5px solid var(--rule-accent);border-radius:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--rule-accent) 7%,#fff),#fff 52%);box-shadow:0 12px 30px -25px #173b5c5c}
+.grammar-rule-card[hidden]{display:none!important}
+.grammar-rule-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.grammar-level-chip{display:inline-flex;align-items:center;justify-content:center;min-width:42px;padding:6px 10px;border:1px solid color-mix(in srgb,var(--rule-accent,#1765a5) 27%,#fff);border-radius:999px;background:color-mix(in srgb,var(--rule-accent,#1765a5) 11%,#fff);color:var(--rule-accent,#1765a5);font-size:.7rem;font-weight:900;letter-spacing:.06em}
+.grammar-card-index{color:#75869a;font-size:.65rem;font-weight:800;letter-spacing:.08em}
+.grammar-rule-card h2{margin:0 0 9px;color:#183b5a;font-size:1.18rem;line-height:1.3}
+.grammar-rule-goal{min-height:3.1em;margin:0 0 16px;color:#52687c;font-size:.83rem;line-height:1.55}
+.grammar-key-idea{margin:14px 0;padding:14px 15px;border-left:4px solid var(--rule-accent);border-radius:0 13px 13px 0;background:color-mix(in srgb,var(--rule-accent) 10%,#fff)}
+.grammar-key-idea>span{color:var(--rule-accent);font-size:.64rem;font-weight:900;letter-spacing:.1em}
+.grammar-key-idea>p{margin:6px 0 0;color:#193c5c;font-size:.91rem;font-weight:750;line-height:1.55}
+.grammar-card-example{margin:15px 0;padding:14px;border:1px solid #dce8f2;border-radius:15px;background:#f8fbff}
+.grammar-card-example figcaption,.grammar-review-answer figure figcaption{color:#42627d;font-size:.68rem;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+.grammar-card-example blockquote,.grammar-review-answer blockquote{margin:9px 0;color:#154d78;font-size:1rem;font-weight:800;line-height:1.55}
+.grammar-card-example>p,.grammar-review-answer figure>p{margin:0;color:#52687b;font-size:.77rem;line-height:1.55}
+.grammar-card-example .speak{margin-top:9px;font-size:.76rem}
+.grammar-card-detail{margin:14px 0;border-top:1px solid #e1e9f0;padding-top:12px}
+.grammar-card-detail summary,.grammar-review-answer details summary{cursor:pointer;color:#2a5a80;font-size:.8rem;font-weight:800}
+.grammar-card-detail>div{padding:8px 1px 0}
+.grammar-card-detail h3,.grammar-review-answer h3{margin:12px 0 5px;color:#183f61;font-size:.83rem}
+.grammar-card-detail p{margin:0;color:#435b70;font-size:.79rem;line-height:1.65}
+.grammar-card-practice{display:inline-flex;align-items:center;gap:7px;margin-top:4px;color:#b52f40;font-size:.79rem;font-weight:850;text-decoration:none}
+.grammar-card-practice:hover{text-decoration:underline}
+.grammar-card-empty{margin:20px 0;padding:25px;border:1px dashed #b8cad9;border-radius:16px;color:#536c80;text-align:center}
+.grammar-card-empty[hidden],.grammar-review-answer[hidden]{display:none!important}
+.grammar-review-dialog{width:min(680px,calc(100% - 28px));max-height:calc(100% - 32px);padding:0;border:0;border-radius:24px;background:transparent;color:#193b59}
+.grammar-review-dialog::backdrop{background:#0b1d31b8;backdrop-filter:blur(4px)}
+.grammar-review-panel{max-height:calc(100vh - 32px);overflow:auto;padding:clamp(22px,4vw,38px);border:1px solid #dce7f1;border-radius:24px;background:linear-gradient(155deg,#fff,#f4f9fd);box-shadow:0 24px 70px #06172b55}
+.grammar-review-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.grammar-review-top p{margin:0;color:#60758a;font-size:.76rem;font-weight:800}
+.grammar-review-top button{width:38px;height:38px;border:0;border-radius:50%;background:#e9f1f8;color:#244e6e;font-size:1.5rem;cursor:pointer}
+.grammar-review-panel h2{margin:12px 0;color:#173d5f;font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.2}
+.grammar-review-prompt{color:#536c80;line-height:1.6}
+.grammar-review-reveal{margin:10px 0 18px;background:#1764a5;color:#fff}
+.grammar-review-answer>section{padding:16px;border-left:4px solid #287db5;border-radius:0 14px 14px 0;background:#eaf5ff}
+.grammar-review-answer>section p{margin:0;color:#294d6c;line-height:1.7}
+.grammar-review-answer figure{margin:14px 0;padding:15px;border:1px solid #dce8f2;border-radius:15px;background:#fff}
+.grammar-review-answer details{padding:14px;border-top:1px solid #dce6ee}
+.grammar-review-answer details p{color:#536b80;line-height:1.6}
+.grammar-review-controls{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.grammar-review-controls .btn{min-height:42px}
+.grammar-cards-page :is(a,button,input,select,summary):focus-visible{outline:3px solid #2785bf;outline-offset:3px}
+html[data-theme=dark] .grammar-cards-hero{border-color:#395b78}
+html[data-theme=dark] .grammar-cards-toolbar,html[data-theme=dark] .grammar-rule-card{background:linear-gradient(150deg,#1a354c,#172d42);border-color:#3a5871}
+html[data-theme=dark] .grammar-cards-toolbar label,html[data-theme=dark] .grammar-rule-card h2,html[data-theme=dark] .grammar-review-panel h2,html[data-theme=dark] .grammar-card-detail h3,html[data-theme=dark] .grammar-review-answer h3{color:#e7f3fc}
+html[data-theme=dark] .grammar-cards-toolbar input,html[data-theme=dark] .grammar-cards-toolbar select,html[data-theme=dark] .grammar-card-example,html[data-theme=dark] .grammar-review-answer figure{background:#203950;border-color:#405d76;color:#e3edf6}
+html[data-theme=dark] .grammar-rule-goal,html[data-theme=dark] .grammar-card-detail p,html[data-theme=dark] .grammar-card-example>p,html[data-theme=dark] .grammar-card-status{color:#bed0df}
+html[data-theme=dark] .grammar-key-idea{background:color-mix(in srgb,var(--rule-accent) 20%,#172d42)}
+html[data-theme=dark] .grammar-key-idea>p,html[data-theme=dark] .grammar-card-example blockquote{color:#d8ebfa}
+html[data-theme=dark] .grammar-review-panel{background:linear-gradient(155deg,#172e43,#1a3548);border-color:#3a5871}
+html[data-theme=dark] .grammar-review-answer>section{background:#203d55;border-color:#5ca0d0}
+html[data-theme=dark] .grammar-review-answer>section p,html[data-theme=dark] .grammar-review-answer figure>p{color:#d2e3f0}
+html[data-theme=dark] .grammar-review-answer blockquote{color:#a9d7fb}
+html[data-theme=dark] .grammar-locked-note{background:linear-gradient(110deg,#3e3421,#292d31);border-color:#665432}
+html[data-theme=dark] .grammar-locked-note p{color:#f1dfba}
+@media(max-width:1050px){.grammar-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grammar-cards-hero{grid-template-columns:minmax(0,1.1fr) minmax(240px,.9fr)}}
+@media(max-width:720px){.grammar-cards-hero{grid-template-columns:1fr;gap:20px}.grammar-cards-hero-art{height:190px}.grammar-cards-toolbar{grid-template-columns:1fr}.grammar-card-grid{grid-template-columns:1fr}.grammar-rule-goal{min-height:0}.grammar-locked-note{align-items:flex-start;flex-wrap:wrap}.grammar-locked-note p{flex-basis:calc(100% - 60px)}.grammar-locked-note>a{margin-left:50px}}
+@media(prefers-reduced-motion:reduce){.grammar-rule-card{scroll-behavior:auto;transition:none}}

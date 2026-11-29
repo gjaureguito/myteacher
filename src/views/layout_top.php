@@ -160,9 +160,10 @@ $navCur = fn(string $p) => $path === $p ? ' aria-current="page"' : '';
 <?php endforeach; ?>
       </div>
     </details>
-    <details class="mt-side-group mt-side-group-extra" data-side-group="gramatica"<?= $path === '/grammar.php' ? ' open' : '' ?>>
-      <summary<?= $path === '/grammar.php' ? ' class="is-current"' : '' ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 19 6-14 6 14M6 15h8M17 8h5M19.5 8v11"/></svg><span>Gramática</span><svg class="mt-side-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
+    <details class="mt-side-group mt-side-group-extra" data-side-group="gramatica"<?= in_array($path, ['/grammar.php', '/grammar-cards.php'], true) ? ' open' : '' ?>>
+      <summary<?= in_array($path, ['/grammar.php', '/grammar-cards.php'], true) ? ' class="is-current"' : '' ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 19 6-14 6 14M6 15h8M17 8h5M19.5 8v11"/></svg><span>Gramática</span><svg class="mt-side-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
       <div class="mt-side-tree mt-side-quicklinks">
+        <a href="/grammar-cards.php"<?= $path === '/grammar-cards.php' ? ' aria-current="page"' : '' ?>>Fichas de reglas para repasar</a>
       <?php foreach (['a1','a2','b1','b2','c1','c2'] as $gc): $gu = $menuBooks[$gc][0] ?? null; ?>
       <?php if ($gu): ?><a href="/grammar.php?id=<?= (int) $gu['id'] ?>"><?= e(strtoupper($gc)) ?> · Primera unidad</a><?php endif; ?>
 <?php endforeach; ?>

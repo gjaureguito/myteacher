@@ -1,0 +1,68 @@
+(()=>{'use strict';
+const cards=[...document.querySelectorAll('[data-grammar-card]')];
+const search=document.getElementById('grammar-card-search');
+const level=document.getElementById('grammar-card-level');
+const status=document.getElementById('grammar-card-status');
+const empty=document.getElementById('grammar-card-empty');
+const start=document.getElementById('grammar-review-start');
+const dialog=document.getElementById('grammar-review-dialog');
+if(!cards.length)return;
+const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');
+const filterCards=()=>{
+  const query=normalize(search?.value.trim());
+  const selected=level?.value||'';
+  let count=0;
+  for(const card of cards){
+    const matchesLevel=!selected||card.dataset.level===selected;
+    const matchesQuery=!query||normalize(card.textContent).includes(query);
+    card.hidden=!(matchesLevel&&matchesQuery);
+    if(!card.hidden)count++;
+  }
+  if(status)status.textContent=count===1?'1 ficha para repasar.':count+' fichas para repasar.';
+  if(empty)empty.hidden=count!==0;
+  if(start)start.disabled=count===0;
+};
+search?.addEventListener('input',filterCards);
+level?.addEventListener('change',filterCards);
+filterCards();
+if(!start||!dialog)return;
+const title=document.getElementById('grammar-review-title');
+const levelLabel=document.getElementById('grammar-review-level');
+const position=document.getElementById('grammar-review-position');
+const prompt=document.getElementById('grammar-review-prompt');
+const answer=document.getElementById('grammar-review-answer');
+const rule=document.getElementById('grammar-review-rule');
+const example=document.getElementById('grammar-review-example');
+const reason=document.getElementById('grammar-review-reason');
+const contrast=document.getElementById('grammar-review-contrast');
+const reveal=document.getElementById('grammar-review-reveal');
+const prev=document.getElementById('grammar-review-prev');
+const next=document.getElementById('grammar-review-next');
+const close=document.getElementById('grammar-review-close');
+let reviewCards=[],index=0;
+const render=()=>{
+  const card=reviewCards[index];
+  if(!card)return;
+  title.textContent=card.querySelector('h2')?.textContent||'';
+  levelLabel.textContent=card.dataset.level||'';
+  position.textContent='Ficha '+(index+1)+' de '+reviewCards.length;
+  prompt.textContent='Antes de ver la respuesta, recordá la regla principal de este tema.';
+  rule.textContent=card.dataset.rule||'';
+  example.textContent=card.dataset.example||'';
+  reason.textContent=card.dataset.reason||'';
+  contrast.textContent=card.dataset.contrast||'';
+  answer.hidden=true;
+  reveal.hidden=false;
+  prev.disabled=index===0;
+  next.textContent=index===reviewCards.length-1?'Terminar repaso':'Siguiente ficha →';
+};
+start.addEventListener('click',()=>{
+  reviewCards=cards.filter(card=>!card.hidden);
+  index=0;render();
+  if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+});
+reveal.addEventListener('click',()=>{answer.hidden=false;reveal.hidden=true;});
+prev.addEventListener('click',()=>{if(index>0){index--;render();}});
+next.addEventListener('click',()=>{if(index<reviewCards.length-1){index++;render();}else if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');});
+close.addEventListener('click',()=>{if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');});
+})();

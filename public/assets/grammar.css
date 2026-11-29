@@ -17,3 +17,25 @@ html[data-theme=dark] .grammar-heading h1{color:#a8d3ff}html[data-theme=dark] .g
 html[data-theme=dark] .site-modern .grammar-page .grammar-reference{background:#142d40}
 html[data-theme=dark] .site-modern .grammar-page .grammar-models>section{background:#203c52}
 @media(max-width:700px){.site-modern .grammar-page .grammar-models{grid-template-columns:1fr}}
+
+.grammar-cards-link{display:flex;align-items:center;gap:14px;margin:18px 0 26px;padding:16px 19px;border:1px solid #cfe1f0;border-radius:16px;background:linear-gradient(105deg,#eaf5ff,#f1fbf8);color:#173e60;text-decoration:none;box-shadow:0 10px 25px -22px #153e6266}
+.grammar-cards-link:hover{border-color:#6da4cb;transform:translateY(-2px)}
+.grammar-cards-link-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:14px;background:#d8eafa;color:#1764a5;font-size:1.2rem}
+.grammar-cards-link strong,.grammar-cards-link small{display:block}.grammar-cards-link strong{font-size:.9rem;color:#174f83}.grammar-cards-link small{margin-top:4px;color:#526b80;font-size:.77rem;line-height:1.45}.grammar-cards-link-arrow{margin-left:auto;color:#c83342;font-size:1.2rem;font-weight:900}
+.site-modern .grammar-page .grammar-full-theory>h2{position:relative;margin:24px 0 14px;padding:14px 17px 14px 83px;border:1px solid #d9e7f2;border-left:5px solid #2878b4;border-radius:0 13px 13px 0;background:linear-gradient(100deg,#edf6ff,#fbfdff);color:#174f83;font-size:1.1rem;line-height:1.4}
+.site-modern .grammar-page .grammar-full-theory>h2:before{position:absolute;left:15px;top:50%;transform:translateY(-50%);content:"REGLA";padding:5px 8px;border-radius:999px;background:#dcecf9;color:#1b6198;font-size:.58rem;font-weight:900;letter-spacing:.09em}
+.site-modern .grammar-page .grammar-full-theory>h3{margin:18px 0 9px;padding:9px 12px;border-left:3px solid #e3a649;border-radius:0 9px 9px 0;background:#fff8eb;color:#684b20;font-size:.95rem}
+.site-modern .grammar-page .grammar-full-theory p.ex{margin:12px 0;padding:12px 15px;border:1px solid #dce8f2;border-left:4px solid #59a99b;border-radius:0 12px 12px 0;background:#f5fbfa;color:#193e5b}
+.site-modern .grammar-page .grammar-full-theory .tip{padding:13px 15px;border:1px solid #b9dcca;border-radius:12px;background:#eff9f3;color:#28563e}
+.site-modern .grammar-page .grammar-full-theory .warn{padding:13px 15px;border:1px solid #f0d4a0;border-radius:12px;background:#fff8e9;color:#684b1d}
+.site-modern .grammar-page .grammar-full-theory table th{background:#e4f1fb;color:#174f83}.site-modern .grammar-page .grammar-full-theory table tbody tr:nth-child(even){background:#f5f9fc}
+html[data-theme=dark] .grammar-cards-link{background:linear-gradient(105deg,#17344d,#193a3d);border-color:#3b5d78}
+html[data-theme=dark] .grammar-cards-link strong,html[data-theme=dark] .grammar-cards-link small{color:#d7e9f7}
+html[data-theme=dark] .site-modern .grammar-page .grammar-full-theory>h2{background:linear-gradient(100deg,#1e3b53,#172f43);border-color:#3f5f79;border-left-color:#62a9d6;color:#e3f2ff}
+html[data-theme=dark] .site-modern .grammar-page .grammar-full-theory>h2:before{background:#294d69;color:#c7e4fb}
+html[data-theme=dark] .site-modern .grammar-page .grammar-full-theory>h3{background:#3b3323;color:#f1d7a3}
+html[data-theme=dark] .site-modern .grammar-page .grammar-full-theory p.ex{background:#1b3945;border-color:#3e6870;color:#e0f1f0}
+html[data-theme=dark] .site-modern .grammar-page .grammar-full-theory .tip{background:#1c3b30;border-color:#3d7555;color:#d2efdc}
+html[data-theme=dark] .site-modern .grammar-page .grammar-full-theory .warn{background:#3d3424;border-color:#786035;color:#f4e0ba}
+html[data-theme=dark] .site-modern .grammar-page .grammar-full-theory table th{background:#25445e;color:#d6ebfc}
+html[data-theme=dark] .site-modern .grammar-page .grammar-full-theory table tbody tr:nth-child(even){background:#1a3348}

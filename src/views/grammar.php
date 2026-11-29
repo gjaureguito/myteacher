@@ -1,8 +1,9 @@
-<link rel="stylesheet" href="/assets/grammar.css?v=2">
+<link rel="stylesheet" href="/assets/grammar.css?v=3">
 <section class="wrap page grammar-page">
  <p class="crumbs"><a href="/dashboard.php">Mis niveles</a> / <a href="/level.php?code=<?= e($unit['level_code']) ?>"><?= e(strtoupper($unit['level_code'])) ?></a> / Cuaderno de gramática</p>
  <header class="grammar-heading"><p class="eyebrow">MYTEACHER · COMPRENDER Y PRACTICAR</p><h1><?= e($unit['title']) ?></h1><p>Leé primero la teoría completa y luego resolvé los ejercicios que aparecen debajo. Podés volver a consultar cualquier regla cuando lo necesites.</p></header>
  <form method="get" class="grammar-selector"><label>Elegí un tema<select name="id"><?php foreach ($units as $item): ?><option value="<?= (int)$item['id'] ?>" <?= $item['id']===$unit['id']?'selected':'' ?>><?= e(strtoupper($item['level_code']).' · '.$item['title']) ?></option><?php endforeach; ?></select></label><button class="btn btn-sm">Abrir tema</button><a href="/book.php?code=<?= e($unit['level_code']) ?>&amp;chapter=<?= e($unit['slug']) ?>">Leer el capítulo completo →</a></form>
+ <a class="grammar-cards-link" href="/grammar-cards.php"><span class="grammar-cards-link-icon" aria-hidden="true">✦</span><span><strong>Fichas de reglas gramaticales</strong><small>Guardá este espacio para repasar reglas, ejemplos y diferencias.</small></span><span class="grammar-cards-link-arrow" aria-hidden="true">→</span></a>
  <div class="grammar-spread">
   <aside class="grammar-reference" aria-label="Explicación y ejemplos">
    <div class="grammar-label">A · ESTUDIÁ EL CONCEPTO</div>
