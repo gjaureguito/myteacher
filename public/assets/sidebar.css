@@ -112,3 +112,14 @@ html[data-theme=dark] .mt-sidebar-links .mt-side-quicklinks>a:hover{background:#
 .mt-side-level ol a .mt-side-complete{flex:0 0 auto;color:#147d52;font-size:1rem;font-weight:800;line-height:1}
 html[data-theme=dark] .mt-side-level ol a .mt-side-complete{color:#7fdfad}
 
+
+/* Búsqueda rápida de capítulos en la navegación del estudiante. */
+.mtn-sidebar .mt-nav-search{display:grid;gap:6px;margin:8px 12px 10px;padding:11px 12px 12px;border:1px solid var(--mtn-line,#e1e8ef);border-radius:11px;background:var(--mtn-bg,#fff)}
+.mtn-sidebar .mt-nav-search-title{font-size:.76rem;font-weight:750;color:var(--mtn-ink,#263b52)}
+.mtn-sidebar .mt-nav-search input{box-sizing:border-box;width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--mtn-line,#dce4ec);border-radius:8px;background:var(--mtn-solid,#fff);color:var(--mtn-ink,#243b52);font:500 .82rem inherit}
+.mtn-sidebar .mt-nav-search input::placeholder{color:var(--mtn-muted,#708096);opacity:.8}
+.mtn-sidebar .mt-nav-search input:focus-visible{outline:3px solid #75b7fa;outline-offset:2px;border-color:#2476c4}
+.mtn-sidebar .mt-nav-search small{font-size:.72rem;line-height:1.35;color:var(--mtn-muted,#6f8093)}
+.mtn-sidebar .mt-side-level[hidden],.mtn-sidebar .mt-side-level li[hidden]{display:none!important}
+html[data-theme=dark] .mtn-sidebar .mt-nav-search{background:#162c42}
+html[data-theme=dark] .mtn-sidebar .mt-nav-search input{background:#102338;border-color:#38516a;color:#eaf3fc}
