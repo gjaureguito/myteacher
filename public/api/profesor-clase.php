@@ -53,31 +53,24 @@ if ($action === 'history') {
 }
 if ($action === 'class') json_out(['class' => $publicClass($loadClass())]);
 
-/* ---------- Acciones que usan la IA: límite diario por cuenta ---------- */
+/* ---------- Acciones de IA: el gasto se controla en el proyecto OpenAI ---------- */
 if (!in_array($action, ['start', 'reply', 'finish'], true)) json_out(['error' => 'Acción inválida.'], 400);
 if (!env('OPENAI_API_KEY')) json_out(['error' => 'Falta configurar OPENAI_API_KEY en Railway.'], 503);
-$limit = max(1, min(2000, (int) env('TUTOR_FREE_DAILY_LIMIT', '150')));
-$day = gmdate('Y-m-d');
-q((db_is_sqlite() ? 'INSERT OR IGNORE' : 'INSERT IGNORE') . ' INTO tutor_dialog_usage (user_id,usage_day,used) VALUES (?,?,0)', [$uid, $day]);
-if (q('UPDATE tutor_dialog_usage SET used=used+1 WHERE user_id=? AND usage_day=? AND used<?', [$uid, $day, $limit])->rowCount() !== 1) {
-    json_out(['error' => 'Llegaste al límite diario de ' . $limit . ' mensajes. Volvé mañana.'], 429);
-}
-$refund = static fn() => q('UPDATE tutor_dialog_usage SET used=CASE WHEN used>0 THEN used-1 ELSE 0 END WHERE user_id=? AND usage_day=?', [$uid, $day]);
 
 /* ---------- Cerrar la clase y generar la devolución ---------- */
 if ($action === 'finish') {
     $row = $loadClass();
-    if ($row['status'] === 'completed') { $refund(); json_out(['class' => $publicClass($row)]); }
+    if ($row['status'] === 'completed') {  json_out(['class' => $publicClass($row)]); }
     $lesson = tutor_lesson($row['lesson_key']);
     if (!$lesson) json_out(['error' => 'Clase desconocida.'], 404);
     if ((int) $row['turns_done'] < 1) {
-        $refund();
+        
         q('DELETE FROM tutor_classes WHERE id=? AND user_id=?', [$row['id'], $uid]);
         json_out(['discarded' => true]);
     }
     session_write_close();
     $fb = tutor_class_feedback($lesson, $row['transcript']);
-    if (!$fb) { $refund(); json_out(['error' => 'No se pudo generar la devolución. Tocá "Reintentar".'], 503); }
+    if (!$fb) {  json_out(['error' => 'No se pudo generar la devolución. Tocá "Reintentar".'], 503); }
     if ($row['status'] !== 'ended') $fb['incompleta'] = true; // el alumno cortó antes del final
     q("UPDATE tutor_classes SET status='completed', feedback=?, score=?, finished_at=? WHERE id=? AND user_id=?",
         [json_encode($fb, JSON_UNESCAPED_UNICODE), $fb['score'], now_utc(), $row['id'], $uid]);
@@ -87,7 +80,7 @@ if ($action === 'finish') {
 /* ---------- Empezar o continuar la clase (respuesta en streaming) ---------- */
 if ($action === 'start') {
     $lesson = tutor_lesson((string) ($in['lesson'] ?? ''));
-    if (!$lesson) { $refund(); json_out(['error' => 'Clase desconocida.'], 404); }
+    if (!$lesson) {  json_out(['error' => 'Clase desconocida.'], 404); }
     // Clases empezadas y nunca respondidas no se acumulan.
     q("DELETE FROM tutor_classes WHERE user_id=? AND status='active' AND turns_done=0", [$uid]);
     q("INSERT INTO tutor_classes (user_id,lesson_key,level,status,turns_done,transcript,started_at) VALUES (?,?,?,'active',0,'[]',?)",
@@ -97,9 +90,9 @@ if ($action === 'start') {
 } else {
     $row = $loadClass();
     $lesson = tutor_lesson($row['lesson_key']);
-    if ($row['status'] !== 'active' || !$lesson) { $refund(); json_out(['error' => 'Esta clase ya terminó.'], 409); }
+    if ($row['status'] !== 'active' || !$lesson) {  json_out(['error' => 'Esta clase ya terminó.'], 409); }
     $message = trim((string) ($in['message'] ?? ''));
-    if (mb_strlen($message) < 1 || mb_strlen($message) > 800) { $refund(); json_out(['error' => 'Escribí o decí una respuesta de hasta 800 caracteres.'], 422); }
+    if (mb_strlen($message) < 1 || mb_strlen($message) > 800) {  json_out(['error' => 'Escribí o decí una respuesta de hasta 800 caracteres.'], 422); }
     $row['transcript'][] = ['role' => 'student', 'text' => $message];
     $exchange = (int) $row['turns_done'] + 1;
 }
@@ -124,7 +117,7 @@ $r = openai_respond([
 ], static function (string $delta) use ($begin, $emit): void { $begin(); $emit(['delta' => $delta]); });
 
 if (!$r['ok'] && !$started) {
-    $refund();
+    
     if ($action === 'start') q('DELETE FROM tutor_classes WHERE id=? AND user_id=?', [$row['id'], $uid]);
     json_out(['error' => openai_error_message($r) . ' No se descontó el mensaje.'], 503);
 }
