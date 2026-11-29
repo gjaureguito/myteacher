@@ -32,7 +32,7 @@ $first = explode(' ', $u['name'])[0];
       </div>
     </article>
     <article class="mt-start-side">
-      <img src="/assets/images/scene-cafe.jpg" width="96" height="116" alt="" loading="lazy" decoding="async">
+      <img src="/assets/images/scene-cafe.jpg" width="96" height="116" alt="Cafetería para practicar conversaciones cotidianas en inglés" loading="eager" decoding="async">
       <div class="mt-start-side-copy">
         <span class="mt-badge">INGLÉS PARA LA VIDA REAL</span>
         <h3>Practicá con situaciones cotidianas</h3>
