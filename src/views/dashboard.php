@@ -8,16 +8,38 @@ $first = explode(' ', $u['name'])[0];
 <section class="wrap page learning-dashboard">
   <?php trial_notice($u); ?>
   <p><a href="/opinion.php">¿Cómo te está yendo? Compartí tu experiencia</a></p>
-  <p class="eyebrow">MYTEACHER / TU PRÓXIMO PASO</p>
+  <p class="eyebrow">MYTEACHER · TU ESPACIO DE APRENDIZAJE</p>
   <div class="dash-head">
     <div>
       <h1><span data-greet>Hola</span>, <?= e($first) ?></h1>
-      <p class="muted">Tu inglés se construye practicando. Retomá donde quedaste.</p>
+      <p class="muted">Un lugar claro para avanzar, practicar y ver tu progreso.</p>
     </div>
     <span class="pill <?= $full ? 'pill-ok' : 'pill-demo' ?>"><?= e(sub_label($u)) ?></span>
   </div>
 <?php $startUnit=$last ?: q_one('SELECT id,title,level_code FROM units WHERE is_published=1 ORDER BY level_code,position LIMIT 1'); ?>
-  <div class="mt-dashboard-start"><article class="mt-start-main"><p class="eyebrow" style="color:#d8e7f5!important"><?= $last ? 'SEGUÍ DONDE QUEDASTE' : 'TU PRIMERA CONVERSACIÓN' ?></p><h2><?= $startUnit ? e($startUnit['title']) : 'Encontrá tu punto de partida.' ?></h2><p>Una explicación clara, una situación para escuchar y actividades para poner tu inglés en movimiento.</p><a class="btn" style="background:#c83342!important;color:#fff!important;border-color:#c83342!important" href="<?= $startUnit ? '/unit.php?id='.(int)$startUnit['id'].'#t-practice' : '/placement.php' ?>"><?= $last ? 'Continuar mi práctica' : 'Empezar mi práctica' ?> ↗</a></article><article class="mt-start-side"><span class="mt-badge">REAL LIFE ENGLISH</span><h3>¿Para qué querés usar tu inglés hoy?</h3><p>Un café, un viaje, tu trabajo. Elegí una escena y practicá con diálogos, fotos y audio.</p><a class="mt-text-link" href="/situations.php">Elegir una situación ↗</a></article></div>
+  <div class="mt-dashboard-start">
+    <article class="mt-start-main">
+      <div class="mt-start-content">
+        <p class="eyebrow" style="color:#d8e7f5!important"><?= $last ? 'SEGUÍ DONDE QUEDASTE' : 'TU PRIMERA CONVERSACIÓN' ?></p>
+        <span class="mt-start-level"><?= $startUnit ? e(strtoupper($startUnit['level_code'])) : 'A1' ?> · TU PRÓXIMO PASO</span>
+        <h2><?= $startUnit ? e($startUnit['title']) : 'Encontrá tu punto de partida.' ?></h2>
+        <p>Una clase corta para aprender, escuchar y practicar.</p>
+        <a class="btn" href="<?= $startUnit ? '/unit.php?id='.(int)$startUnit['id'].'#t-practice' : '/placement.php' ?>"><?= $last ? 'Continuar mi práctica' : 'Empezar mi práctica' ?> <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="mt-start-visual">
+        <img src="/assets/images/portada-estudiante-casa.webp" width="640" height="427" alt="Estudiante practicando inglés desde su casa" loading="eager" decoding="async">
+        <span>LET’S PRACTICE</span>
+      </div>
+    </article>
+    <article class="mt-start-side">
+      <img src="/assets/images/scene-cafe.jpg" width="96" height="116" alt="" loading="lazy" decoding="async">
+      <div class="mt-start-side-copy">
+        <span class="mt-badge">INGLÉS PARA LA VIDA REAL</span>
+        <h3>Practicá con situaciones cotidianas</h3>
+        <a class="mt-text-link" href="/situations.php">Elegir una situación <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+  </div>
 
   <section class="mt-professor-feature" aria-labelledby="professor-feature-title">
     <div class="mt-professor-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></div>
@@ -32,7 +54,7 @@ $first = explode(' ', $u['name'])[0];
   <section class="mt-roadmap" aria-labelledby="roadmap-heading">
     <p class="eyebrow">TU MAPA DE APRENDIZAJE</p>
     <h2 id="roadmap-heading">Tu recorrido de A1 a C2</h2>
-    <p class="mt-roadmap-subtitle">Seguís un camino progresivo. Los porcentajes reflejan ejercicios resueltos, no una certificación de dominio del idioma.</p>
+    <p class="mt-roadmap-subtitle">Un recorrido visual de tu progreso, desde A1 hasta C2.</p>
     <?php
       $currentCode = $routeTarget['level_code'] ?? ($placement['level_code'] ?? 'a1');
       $hasCurrent = false;
@@ -56,7 +78,7 @@ $first = explode(' ', $u['name'])[0];
   </section>
   <section class="mt-learning-route" aria-labelledby="mt-route-title">
     <div class="mt-learning-route-top">
-      <div><p class="eyebrow">TU RUTA PERSONAL DE APRENDIZAJE</p><h2 id="mt-route-title"><?= $routeTarget ? e(strtoupper($routeTarget['level_code']).' · '.$routeTarget['title']) : 'Elegí tu primer capítulo' ?></h2><p>Un camino claro: estudiá, aplicá, evaluá y repasá antes de seguir.</p></div>
+      <div><p class="eyebrow">TU RUTA PERSONAL DE APRENDIZAJE</p><h2 id="mt-route-title"><?= $routeTarget ? e(strtoupper($routeTarget['level_code']).' · '.$routeTarget['title']) : 'Elegí tu primer capítulo' ?></h2><p>Tu clase actual, en cuatro pasos simples.</p></div>
       <a href="/stats.php" class="mt-route-stats-link">Ver estadísticas completas ↗</a>
     </div>
     <?php if ($routeTarget): ?>
@@ -73,18 +95,16 @@ $first = explode(' ', $u['name'])[0];
       <div><strong><?= (int)$solvedTotal ?></strong><span>Ejercicios completados</span></div>
       <div><strong><?= $pendingReview ?></strong><span>Ejercicios pendientes de refuerzo</span></div>
     </div>
-    <p class="mt-route-caveat">El avance mide ejercicios resueltos; la precisión mide respuestas correctas sobre intentos, sin contar soluciones reveladas. Ninguna de las dos métricas certifica por sí sola el dominio del nivel.</p>
+    <details class="mt-route-caveat-details"><summary>¿Cómo se calculan estas métricas?</summary><p class="mt-route-caveat">El avance mide ejercicios resueltos; la precisión mide respuestas correctas sobre intentos, sin contar soluciones reveladas. Estas métricas orientan tu estudio, pero no certifican por sí solas el dominio del nivel.</p></details>
   </section>
-  <div class="stat-row">
+  <div class="stat-row" aria-label="Tus hábitos de estudio">
     <div class="stat flame"><span class="stat-ico" aria-hidden="true">🔥</span><div><strong data-count="<?= (int) $streak ?>"><?= (int) $streak ?></strong><span>días de racha</span></div></div>
-    <div class="stat"><span class="stat-ico" aria-hidden="true">✅</span><div><strong data-count="<?= (int) $solvedTotal ?>"><?= (int) $solvedTotal ?></strong><span>ejercicios resueltos</span></div></div>
     <div class="stat"><span class="stat-ico" aria-hidden="true">⭐</span><div><strong data-xp>0</strong><span>puntos de experiencia</span></div></div>
-    <div class="stat" style="--lv: var(--brand-2)"><span class="pring" style="--p: <?= $globalPct ?>"><span><?= $globalPct ?>%</span></span><div><strong style="font-size:1.1rem">Recorrido total</strong><span>A1 → C2 publicado</span></div></div>
   </div>
 
 
 
-  <article class="mt-study-dashboard"><img src="/assets/images/study-desk-v2-640.webp" width="640" height="427" alt="Cuaderno y auriculares en una mesa de estudio. Imagen ilustrativa generada con IA." loading="lazy" decoding="async"><div class="mt-study-dashboard-copy"><p class="eyebrow">TU BIBLIOTECA DE ESTUDIO</p><h2>Una idea nueva. Un capítulo más.</h2><p>Teoría desarrollada, ejemplos para comprender y actividades con soluciones comentadas. Dale tiempo a lo que querés aprender.</p><a class="mt-text-link" href="/book.php">Abrir mis libros de estudio ↗</a></div></article>
+  <article class="mt-study-dashboard"><img src="/assets/images/study-desk-v2-640.webp" width="640" height="427" alt="Cuaderno y auriculares en una mesa de estudio. Imagen ilustrativa generada con IA." loading="lazy" decoding="async"><div class="mt-study-dashboard-copy"><p class="eyebrow">TU BIBLIOTECA DE ESTUDIO</p><h2>Una idea nueva. Un capítulo más.</h2><p>Teoría, ejemplos y actividades explicadas para estudiar a tu ritmo.</p><a class="mt-text-link" href="/book.php">Abrir mis libros de estudio ↗</a></div></article>
   <?php if (!$full): ?>
     <div class="upsell">
       <div>
@@ -120,50 +140,114 @@ $first = explode(' ', $u['name'])[0];
 </section>
 
 <style>
-/* Dashboard: jerarquía visual, foco en la próxima acción y superficies más claras. */
+/* MyTeacher dashboard: clear next step, visible progress and responsive study cards. */
 body:has(.learning-dashboard) main > :first-child{display:none!important}
-
-.learning-dashboard{max-width:1320px;padding-bottom:64px}
-.learning-dashboard>.dash-head{margin:22px 0 18px;padding:30px 34px;border:1px solid #d9e6f2;border-radius:24px;background:linear-gradient(120deg,#f0f7ff 0%,#fff 78%);box-shadow:0 16px 42px -32px rgba(16,45,82,.35)}
-.learning-dashboard>.dash-head h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.045em;color:#102d52}
-.learning-dashboard>.dash-head .muted{font-size:1.04rem;line-height:1.6}
-.learning-dashboard>.mt-dashboard-start{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr);gap:18px;margin:20px 0 28px}
-.learning-dashboard .mt-start-main,.learning-dashboard .mt-start-side{min-height:220px;padding:clamp(24px,3vw,36px);border:1px solid #dce6ef;border-radius:24px;box-shadow:0 16px 38px -30px rgba(16,45,82,.35)}
-.learning-dashboard .mt-start-main{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;background:linear-gradient(125deg,#102d52 0%,#174f83 100%)!important;color:#fff!important}
-.learning-dashboard .mt-start-main .eyebrow{color:#b9d7f2!important}
-.learning-dashboard .mt-start-main h2{max-width:24ch;color:#fff!important;font-size:clamp(1.55rem,2.6vw,2.1rem);line-height:1.16}
-.learning-dashboard .mt-start-main>p:not(.eyebrow){max-width:58ch;color:#d8e7f5!important;line-height:1.6}
-.learning-dashboard .mt-start-main .btn{margin-top:5px;background:#c83342!important;color:#fff!important;border:1px solid #c83342!important;border-radius:12px;padding:12px 19px;font-weight:750;box-shadow:0 8px 22px -14px rgba(0,0,0,.7)}
-.learning-dashboard .mt-start-side{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;background:linear-gradient(145deg,#fff 0%,#f5f8fc 100%)}
-.learning-dashboard .mt-start-side h3{font-size:1.25rem;line-height:1.25;color:#102d52}
-.learning-dashboard .mt-start-side p{line-height:1.55;color:#526579}
-.learning-dashboard .mt-start-side .mt-badge{color:#174f83;background:#e8f1fa;border-radius:999px;padding:6px 10px;font-size:.72rem;font-weight:800;letter-spacing:.08em}
-.learning-dashboard .mt-start-side .mt-text-link{margin-top:4px;color:#c83342;font-weight:750}
-.learning-dashboard .mt-professor-feature{margin:22px 0 26px;border-radius:22px}
-.learning-dashboard .mt-roadmap,.learning-dashboard .mt-learning-route{box-shadow:0 14px 36px -30px rgba(16,45,82,.34)}
-.learning-dashboard .stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 30px}
-.learning-dashboard .stat-row>.stat{min-width:0;border:1px solid #e0e8f0;border-radius:18px;background:#fff;padding:18px 20px;box-shadow:0 10px 26px -24px rgba(16,45,82,.45)}
+.learning-dashboard{max-width:1360px;padding:8px 24px 68px}
+.learning-dashboard>.dash-head{margin:16px 0 22px;padding:26px 32px;border:1px solid #d9e6f2;border-radius:24px;background:linear-gradient(115deg,#eef6ff 0%,#fff 72%);box-shadow:0 16px 42px -32px rgba(16,45,82,.32)}
+.learning-dashboard>.dash-head h1{font-size:clamp(2rem,4vw,2.85rem);letter-spacing:-.045em;color:#102d52}
+.learning-dashboard>.dash-head .muted{font-size:1rem;line-height:1.55}
+.learning-dashboard>.mt-dashboard-start{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(285px,.78fr);gap:18px;margin:20px 0 24px}
+.learning-dashboard .mt-start-main,.learning-dashboard .mt-start-side{min-height:250px;overflow:hidden;border:1px solid #dce6ef;border-radius:24px;box-shadow:0 16px 38px -30px rgba(16,45,82,.35)}
+.learning-dashboard .mt-start-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,.68fr);align-items:center;gap:22px;padding:clamp(22px,3vw,34px);background:linear-gradient(125deg,#102d52 0%,#174f83 100%)!important;color:#fff!important}
+.learning-dashboard .mt-start-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:11px}
+.learning-dashboard .mt-start-main .eyebrow{margin:0;color:#b9d7f2!important}
+.learning-dashboard .mt-start-level{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid rgba(255,255,255,.24);border-radius:999px;color:#d8e7f5;font-size:.7rem;font-weight:800;letter-spacing:.08em}
+.learning-dashboard .mt-start-main h2{max-width:24ch;margin:0;color:#fff!important;font-size:clamp(1.55rem,2.5vw,2.15rem);line-height:1.13;letter-spacing:-.025em}
+.learning-dashboard .mt-start-main>div>p:not(.eyebrow){max-width:36ch;margin:0;color:#d8e7f5!important;line-height:1.55}
+.learning-dashboard .mt-start-main .btn{margin-top:5px;padding:12px 18px;border:1px solid #cf3948!important;border-radius:12px;background:#cf3948!important;color:#fff!important;font-weight:750;box-shadow:0 8px 22px -14px rgba(0,0,0,.7)}
+.learning-dashboard .mt-start-main .btn:hover{transform:translateY(-1px);background:#b72e3e!important}
+.learning-dashboard .mt-start-visual{position:relative;min-width:0;height:210px;overflow:hidden;border:1px solid rgba(255,255,255,.2);border-radius:20px;background:#d8e6f2}
+.learning-dashboard .mt-start-visual:after{position:absolute;inset:45% 0 0;content:"";background:linear-gradient(transparent,rgba(8,26,48,.48))}
+.learning-dashboard .mt-start-visual img{width:100%;height:100%;display:block;object-fit:cover}
+.learning-dashboard .mt-start-visual>span{position:absolute;z-index:1;right:12px;bottom:12px;padding:7px 10px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:rgba(10,36,64,.55);color:#fff;font-size:.65rem;font-weight:800;letter-spacing:.1em}
+.learning-dashboard .mt-start-side{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:18px;padding:22px;background:linear-gradient(145deg,#fff 0%,#f2f7fb 100%)}
+.learning-dashboard .mt-start-side>img{width:96px;height:128px;display:block;object-fit:cover;border-radius:16px}
+.learning-dashboard .mt-start-side-copy{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.learning-dashboard .mt-start-side h3{margin:0;font-size:1.25rem;line-height:1.22;color:#102d52}
+.learning-dashboard .mt-start-side .mt-badge{color:#174f83;background:#e8f1fa;border-radius:999px;padding:6px 9px;font-size:.64rem;font-weight:800;letter-spacing:.055em}
+.learning-dashboard .mt-start-side .mt-text-link{color:#c83342;font-weight:750}
+.learning-dashboard .mt-professor-feature{margin:20px 0 24px;padding:18px 22px;border-radius:20px}
+.learning-dashboard .mt-professor-feature-copy p:not(.mt-professor-kicker){margin:.35rem 0;line-height:1.45}
+.learning-dashboard .mt-professor-feature-note{font-size:.82rem}
+.learning-dashboard .mt-roadmap,.learning-dashboard .mt-learning-route{padding:clamp(20px,3vw,30px);border:1px solid #e2eaf2;border-radius:22px;background:#fff;box-shadow:0 14px 36px -30px rgba(16,45,82,.34)}
+.learning-dashboard .mt-roadmap{margin:24px 0}
+.learning-dashboard .mt-roadmap h2,.learning-dashboard .mt-learning-route h2{color:#102d52;letter-spacing:-.025em}
+.learning-dashboard .mt-roadmap-subtitle{margin:.35rem 0 20px;color:#607286;line-height:1.5}
+.learning-dashboard .mt-roadmap-levels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.learning-dashboard .mt-roadmap-levels li{min-width:0}
+.learning-dashboard .mt-roadmap-levels li a{height:100%;min-height:112px;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:14px 10px;border:1px solid #e1eaf2;border-radius:16px;background:#f8fbff;text-align:center;text-decoration:none;transition:transform .18s ease,border-color .18s ease}
+.learning-dashboard .mt-roadmap-levels li a:hover{transform:translateY(-2px);border-color:#5a9dcc}
+.learning-dashboard .mt-roadmap-levels li.is-current a{border:2px solid #2678b6;background:#edf7ff}
+.learning-dashboard .mt-roadmap-code{font-size:1.15rem;font-weight:850;color:#174f83}
+.learning-dashboard .mt-roadmap-levels small{color:#53677a;font-size:.73rem;line-height:1.25}
+.learning-dashboard .mt-roadmap-legend{display:none}
+.learning-dashboard .mt-learning-route{margin:22px 0}
+.learning-dashboard .mt-learning-route-top{gap:16px}
+.learning-dashboard .mt-learning-route-top h2{margin:.25rem 0}
+.learning-dashboard .mt-learning-route-top p:not(.eyebrow){margin:.4rem 0;color:#607286}
+.learning-dashboard .mt-route-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}
+.learning-dashboard .mt-route-steps>a{min-height:88px;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:15px;border:1px solid #e1eaf2;border-radius:16px;background:#f8fbff;text-decoration:none}
+.learning-dashboard .mt-route-steps>a:hover{border-color:#7aafd1;background:#f1f8fd}
+.learning-dashboard .mt-route-steps b{color:#174f83;font-size:.88rem}
+.learning-dashboard .mt-route-steps span{color:#607286;font-size:.82rem}
+.learning-dashboard .mt-route-progress{display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center;gap:10px}
+.learning-dashboard .mt-route-progress>div:first-child{grid-column:1/-1;color:#526579;font-size:.9rem}
+.learning-dashboard .mt-route-progress>div:first-child strong{color:#102d52}
+.learning-dashboard .mt-route-track{height:9px;overflow:hidden;border-radius:999px;background:#eaf0f6}
+.learning-dashboard .mt-route-track span{height:100%;display:block;border-radius:inherit;background:linear-gradient(90deg,#287bb8,#55b5aa)}
+.learning-dashboard .mt-route-progress>b{text-align:right;color:#174f83}
+.learning-dashboard .mt-route-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 12px}
+.learning-dashboard .mt-route-metrics>div{display:flex;flex-direction:column;gap:5px;padding:14px;border:1px solid #e1eaf2;border-radius:15px;background:#f9fbfd}
+.learning-dashboard .mt-route-metrics strong{color:#174f83;font-size:1.4rem}
+.learning-dashboard .mt-route-metrics span{color:#607286;font-size:.78rem;line-height:1.35}
+.learning-dashboard .mt-route-caveat-details{margin-top:12px;color:#617286;font-size:.8rem}
+.learning-dashboard .mt-route-caveat-details summary{width:max-content;cursor:pointer;color:#315e80;font-weight:700}
+.learning-dashboard .mt-route-caveat{margin:.6rem 0 0;line-height:1.5}
+.learning-dashboard .stat-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 26px}
+.learning-dashboard .stat-row>.stat{min-width:0;display:flex;align-items:center;gap:14px;border:1px solid #e0e8f0;border-radius:17px;background:#fff;padding:16px 20px;box-shadow:0 10px 26px -24px rgba(16,45,82,.4)}
 .learning-dashboard .stat-row>.stat strong{color:#102d52}
 .learning-dashboard .stat-row>.stat .stat-ico{font-size:1.3rem}
 .learning-dashboard .mt-study-dashboard{overflow:hidden;border:1px solid #dce6ef;border-radius:22px;box-shadow:0 14px 34px -30px rgba(16,45,82,.35)}
-.learning-dashboard .level-grid{gap:18px}
-.learning-dashboard .level-card{border-radius:20px;transition:transform .18s ease,box-shadow .18s ease}
-.learning-dashboard .level-card:hover{transform:translateY(-4px);box-shadow:0 18px 38px -28px rgba(16,45,82,.45)}
-.learning-dashboard .desk-section-heading{margin-top:34px}
-.learning-dashboard .upsell{margin:24px 0;border-radius:20px}
-@media(max-width:850px){
+.learning-dashboard .mt-study-dashboard>img{width:38%;min-height:220px;object-fit:cover}
+.learning-dashboard .mt-study-dashboard-copy{padding:clamp(20px,3vw,32px)}
+.learning-dashboard .mt-study-dashboard-copy p:not(.eyebrow){max-width:52ch;line-height:1.55}
+.learning-dashboard .level-grid{gap:14px}
+.learning-dashboard .level-card{overflow:hidden;border:1px solid #e0e8f0;border-radius:19px;transition:transform .18s ease,box-shadow .18s ease}
+.learning-dashboard .level-card:hover{transform:translateY(-3px);box-shadow:0 18px 38px -28px rgba(16,45,82,.42)}
+.learning-dashboard .level-card .lc-top{align-items:center}
+.learning-dashboard .level-card .lc-top>img{width:64px;height:64px}
+.learning-dashboard .level-card p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.4}
+.learning-dashboard .desk-section-heading{margin-top:32px}
+.learning-dashboard .upsell{margin:22px 0;border-radius:20px}
+@media(max-width:1000px){
  .learning-dashboard>.mt-dashboard-start{grid-template-columns:1fr}
- .learning-dashboard .stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .learning-dashboard .mt-start-main{grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr)}
+ .learning-dashboard .mt-roadmap-levels{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media(max-width:560px){
- body:has(.learning-dashboard) main > :has(a[href*="facebook.com/profile.php"]){display:none!important}
- .learning-dashboard>.dash-head{padding:22px;border-radius:18px}
- .learning-dashboard .mt-start-main,.learning-dashboard .mt-start-side{min-height:0;padding:22px;border-radius:18px}
+@media(max-width:680px){
+ .learning-dashboard{padding-right:16px;padding-left:16px}
+ .learning-dashboard>.dash-head{padding:21px;border-radius:18px}
+ .learning-dashboard .mt-start-main{grid-template-columns:1fr;padding:22px;border-radius:18px}
+ .learning-dashboard .mt-start-visual{height:180px}
+ .learning-dashboard .mt-start-side{min-height:0;padding:18px;border-radius:18px}
+ .learning-dashboard .mt-route-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .learning-dashboard .mt-route-metrics{grid-template-columns:1fr}
+ .learning-dashboard .mt-route-metrics>div{flex-direction:row;align-items:center;justify-content:space-between}
+ .learning-dashboard .mt-roadmap-levels{gap:8px}
+ .learning-dashboard .mt-roadmap-levels li a{min-height:90px;padding:10px 6px}
+ .learning-dashboard .mt-study-dashboard>img{width:100%;max-height:230px}
  .learning-dashboard .stat-row{gap:8px}
- .learning-dashboard .stat-row>.stat{padding:14px;border-radius:15px}
+ .learning-dashboard .stat-row>.stat{padding:13px;border-radius:14px}
+}
+@media(max-width:420px){
+ .learning-dashboard .mt-start-side{grid-template-columns:72px minmax(0,1fr);gap:12px}
+ .learning-dashboard .mt-start-side>img{width:72px;height:96px}
+ .learning-dashboard .mt-start-side h3{font-size:1.08rem}
+ .learning-dashboard .mt-route-steps{grid-template-columns:1fr}
 }
 html[data-theme=dark] .learning-dashboard>.dash-head{background:linear-gradient(120deg,#142c43,#172d42);border-color:#38556f}
-html[data-theme=dark] .learning-dashboard>.dash-head h1,html[data-theme=dark] .learning-dashboard .mt-start-side h3{color:#eef5fc}
-html[data-theme=dark] .learning-dashboard .mt-start-side,html[data-theme=dark] .learning-dashboard .stat-row>.stat{background:#172d42;border-color:#38556f}
-html[data-theme=dark] .learning-dashboard .mt-start-side p,html[data-theme=dark] .learning-dashboard .stat-row>.stat strong{color:#dbe9f7}
+html[data-theme=dark] .learning-dashboard>.dash-head h1,html[data-theme=dark] .learning-dashboard .mt-start-side h3,html[data-theme=dark] .learning-dashboard .mt-roadmap h2,html[data-theme=dark] .learning-dashboard .mt-learning-route h2{color:#eef5fc}
+html[data-theme=dark] .learning-dashboard .mt-start-side,html[data-theme=dark] .learning-dashboard .stat-row>.stat,html[data-theme=dark] .learning-dashboard .mt-roadmap,html[data-theme=dark] .learning-dashboard .mt-learning-route{background:#172d42;border-color:#38556f}
+html[data-theme=dark] .learning-dashboard .mt-start-side p,html[data-theme=dark] .learning-dashboard .stat-row>.stat strong,html[data-theme=dark] .learning-dashboard .mt-roadmap-subtitle,html[data-theme=dark] .learning-dashboard .mt-route-steps span,html[data-theme=dark] .learning-dashboard .mt-route-progress>div:first-child,html[data-theme=dark] .learning-dashboard .mt-route-metrics span{color:#dbe9f7}
+html[data-theme=dark] .learning-dashboard .mt-roadmap-levels li a,html[data-theme=dark] .learning-dashboard .mt-route-steps>a,html[data-theme=dark] .learning-dashboard .mt-route-metrics>div{background:#1c354c;border-color:#38556f}
 </style>
