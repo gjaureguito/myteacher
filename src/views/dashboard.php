@@ -32,7 +32,7 @@ $first = explode(' ', $u['name'])[0];
       </div>
     </article>
     <article class="mt-start-side">
-      <img src="/assets/images/scene-cafe.jpg" width="96" height="116" alt="Cafetería para practicar conversaciones cotidianas en inglés" loading="eager" decoding="async">
+      <img src="/assets/images/scene-cafe.jpg" width="96" height="116" alt="" loading="lazy" decoding="async">
       <div class="mt-start-side-copy">
         <span class="mt-badge">INGLÉS PARA LA VIDA REAL</span>
         <h3>Practicá con situaciones cotidianas</h3>
@@ -161,7 +161,7 @@ body:has(.learning-dashboard) main > :first-child{display:none!important}
 .learning-dashboard .mt-start-visual img{width:100%;height:100%;display:block;object-fit:cover}
 .learning-dashboard .mt-start-visual>span{position:absolute;z-index:1;right:12px;bottom:12px;padding:7px 10px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:rgba(10,36,64,.55);color:#fff;font-size:.65rem;font-weight:800;letter-spacing:.1em}
 .learning-dashboard .mt-start-side{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:18px;padding:22px;background:linear-gradient(145deg,#fff 0%,#f2f7fb 100%)}
-.learning-dashboard .mt-start-side>img{width:96px;height:128px;display:block;object-fit:cover;border-radius:16px}
+.learning-dashboard .mt-start-side-art{width:96px;height:128px;border-radius:16px;background:#dbe8ef url('/assets/images/scene-cafe.jpg') center/cover no-repeat;box-shadow:inset 0 -18px 24px -24px rgba(16,45,82,.45)}
 .learning-dashboard .mt-start-side-copy{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 .learning-dashboard .mt-start-side h3{margin:0;font-size:1.25rem;line-height:1.22;color:#102d52}
 .learning-dashboard .mt-start-side .mt-badge{color:#174f83;background:#e8f1fa;border-radius:999px;padding:6px 9px;font-size:.64rem;font-weight:800;letter-spacing:.055em}
@@ -241,7 +241,7 @@ body:has(.learning-dashboard) main > :first-child{display:none!important}
 }
 @media(max-width:420px){
  .learning-dashboard .mt-start-side{grid-template-columns:72px minmax(0,1fr);gap:12px}
- .learning-dashboard .mt-start-side>img{width:72px;height:96px}
+ .learning-dashboard .mt-start-side-art{width:72px;height:96px}
  .learning-dashboard .mt-start-side h3{font-size:1.08rem}
  .learning-dashboard .mt-route-steps{grid-template-columns:1fr}
 }
