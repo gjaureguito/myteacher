@@ -71,13 +71,13 @@ function money_ars(float $n): string
     return '$' . number_format($n, 0, ',', '.');
 }
 
-/** Fecha UTC de la base → texto local (dd/mm/aaaa). */
+/** Database UTC date → local timezone, formatted in English. */
 function fmt_date(?string $utc): string
 {
     if (!$utc) return '—';
     $d = new DateTime($utc, new DateTimeZone('UTC'));
     $d->setTimezone(new DateTimeZone(date_default_timezone_get()));
-    return $d->format('d/m/Y');
+    return $d->format('F j, Y');
 }
 
 /** Normaliza una respuesta escrita para comparar (minúsculas, sin espacios dobles ni puntuación final). */
@@ -85,7 +85,7 @@ function norm_answer(string $s): string
 {
     $s = mb_strtolower(trim($s));
     $s = str_replace(['’', '‘', '`', '´'], "'", $s);
-    $s = preg_replace('/\s+/u', ' ', $s);
+    $s = preg_replace('/\\s+/u', ' ', $s);
     $s = rtrim($s, " .!?");
     return $s;
 }
