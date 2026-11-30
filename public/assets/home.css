@@ -264,3 +264,15 @@ body:has(.mh):not(.has-bottom-nav) .mtn-bar{width:min(1360px,100% - 96px)}
  .mh-closing-in{align-items:stretch}
  .mh-closing-in .mh-btn{width:100%}
 }
+
+/* The teacher illustration shares the Facebook identity; content stays as real HTML. */
+.mh-brand-scene{margin:0;min-width:0;position:relative}
+.mh-brand-scene img{display:block;width:100%;height:auto;border-radius:28px;border:1px solid var(--mh-line);box-shadow:var(--mh-shadow)}
+.mh-brand-scene figcaption{margin-top:14px;color:var(--mh-muted);font-size:.9rem;text-align:center}
+.mh-hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px}
+.mh-hero h1{font-size:clamp(2.8rem,4vw,4.3rem)}
+.mh-try{background:var(--mh-sky)}
+.mh-try-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:64px;align-items:center}
+.mh-try .mh-head{margin:0}
+@media(max-width:1000px){.mh-hero-grid,.mh-try-grid{grid-template-columns:1fr;gap:32px}.mh-brand-scene{max-width:760px;width:100%}}
+@media(max-width:700px){.mh-hero h1{font-size:clamp(2.5rem,9vw,3.4rem)}.mh-brand-scene img{border-radius:18px}}

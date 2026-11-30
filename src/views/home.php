@@ -42,6 +42,31 @@ if (!$user) marketing_visit();
       <p class="mh-note">7 días gratis de acceso completo · Sin tarjeta ni cobro automático al finalizar</p>
     </div>
 
+    <figure class="mh-brand-scene">
+      <img src="/assets/images/myteacher-aula.jpg" width="1448" height="1086" alt="La profesora ilustrada de MyTeacher comparte una práctica de inglés con tres alumnos adultos." fetchpriority="high" decoding="async">
+      <figcaption>Aprender, practicar y animarte a más.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="mh-stats" aria-label="MyTeacher en números">
+  <div class="wrap mh-stats-row">
+    <p><strong><?= (int) $counts['units'] ?></strong><span>unidades publicadas</span></p>
+    <p><strong><?= number_format((int) $counts['exercises'], 0, ',', '.') ?></strong><span>ejercicios con corrección</span></p>
+    <p><strong><?= $sceneCount ?></strong><span>situaciones con audio</span></p>
+    <p><strong><?= count($levels) ?></strong><span>niveles, de A1 a C2</span></p>
+  </div>
+</section>
+
+
+<section class="mh-band mh-try" aria-labelledby="mh-try-title">
+  <div class="wrap mh-try-grid">
+    <div class="mh-head">
+      <p class="mh-eyebrow">Tu primer paso</p>
+      <h2 id="mh-try-title">El inglés se aprende usándolo.</h2>
+      <p class="mh-lead">Empezá con una pregunta. Elegí una respuesta, revisá la explicación y volvé a intentar. Después, explorá una clase real de nuestra biblioteca.</p>
+      <p class="mh-small">Estudio autónomo, con práctica y explicaciones a tu ritmo.</p>
+    </div>
     <div class="mh-practice" data-mh-practice>
       <p class="mh-eyebrow">Una primera práctica, ahora mismo</p>
       <div class="mh-practice-top">
@@ -60,16 +85,6 @@ if (!$user) marketing_visit();
     </div>
   </div>
 </section>
-
-<section class="mh-stats" aria-label="MyTeacher en números">
-  <div class="wrap mh-stats-row">
-    <p><strong><?= (int) $counts['units'] ?></strong><span>unidades publicadas</span></p>
-    <p><strong><?= number_format((int) $counts['exercises'], 0, ',', '.') ?></strong><span>ejercicios con corrección</span></p>
-    <p><strong><?= $sceneCount ?></strong><span>situaciones con audio</span></p>
-    <p><strong><?= count($levels) ?></strong><span>niveles, de A1 a C2</span></p>
-  </div>
-</section>
-
 
 <?php if ($featured): $demo = $featured['lab']; ?>
 <section class="mh-band mh-demo" id="demo" aria-labelledby="mh-demo-title">

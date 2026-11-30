@@ -128,3 +128,6 @@ body.has-bottom-nav{--mt-side-width:312px}
 
 @media (prefers-reduced-motion:reduce){.mtn-header,.mtn-header *,.mtn-tabbar *{transition:none!important}}
 @media print{.mtn-header,.mtn-tabbar,.mtn-sidebar{display:none!important}}
+
+/* Shared teacher identity on public and student pages. */
+.mtn-brand-teacher{display:block;width:44px;height:48px;object-fit:contain;flex:none}
