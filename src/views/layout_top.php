@@ -56,9 +56,9 @@ $description = match ($path) {
 <?php if ($path === '/' || $path === '/index.php'): ?><link rel="stylesheet" href="/assets/home.css?v=4"><?php endif; ?>
 <meta name="theme-color" content="#edf7ff">
 <script>(function(){try{if(localStorage.getItem('mt_motion')==='off')document.documentElement.dataset.motion='off';var t=localStorage.getItem('ip_theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();</script>
-<link rel="icon" type="image/png" href="/assets/images/myteacher-icon.png">
+<link rel="icon" type="image/png" href="/assets/images/myteacher-icon-v2.png">
 <style>.mt-selection-menu{position:fixed;z-index:9999;display:grid;gap:4px;min-width:235px;padding:7px;background:var(--surface,#fff);color:inherit;border:1px solid #a9baca;border-radius:12px;box-shadow:0 12px 32px #0003}.mt-selection-menu[hidden]{display:none}.mt-selection-menu button{background:transparent;color:inherit;text-align:left;border:0;border-radius:7px;padding:9px;cursor:pointer}.mt-selection-menu button:hover{background:rgba(80,130,190,.15)}.dictionary-result{margin-top:18px;padding:17px;border:1px solid #bdcede;border-radius:14px}.dictionary-definition{white-space:pre-wrap;line-height:1.7}.dictionary-result label{display:block;margin-top:12px;font-weight:600}.dictionary-result input,.dictionary-result textarea,.dictionary-result select{display:block;width:100%;box-sizing:border-box;background:var(--surface,#fff);color:inherit;border:1px solid #9db6ca;border-radius:9px;padding:10px}</style><link rel="stylesheet" href="/assets/sidebar.css?v=7">
-<link rel="stylesheet" href="/assets/nav.css?v=4">
+<link rel="stylesheet" href="/assets/nav.css?v=5">
 <?php if ($u): ?><link rel="stylesheet" href="/assets/profesor-entry.css?v=2"><?php endif; ?>
 </head>
 <body class="site-modern<?= $u ? ' has-bottom-nav' : '' ?>">
@@ -80,7 +80,7 @@ $navCur = fn(string $p) => $path === $p ? ' aria-current="page"' : '';
 <?php if ($u): ?>
     <button type="button" class="mt-sidebar-toggle mtn-icon-btn" aria-label="Mostrar u ocultar el menú" aria-controls="mt-sidebar" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <?php endif; ?>
-    <a class="mtn-brand" href="<?= $u ? '/dashboard.php' : '/' ?>"><img class="mtn-brand-teacher" src="/assets/images/myteacher-icon.png" width="44" height="48" alt="" decoding="async"><span><?= e(app_name()) ?></span></a>
+    <a class="mtn-brand" href="<?= $u ? '/dashboard.php' : '/' ?>"><img class="mtn-brand-teacher" src="/assets/images/myteacher-icon-v2.png" width="48" height="48" alt="" decoding="async"><span><?= e(app_name()) ?></span></a>
 <?php if (!$u): ?>
     <nav class="mtn-nav" id="mtn-nav" aria-label="Principal">
       <a href="/program.php"<?= $navCur('/program.php') ?>>El programa</a>
