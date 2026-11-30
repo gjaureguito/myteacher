@@ -35,7 +35,7 @@ $startLabel = $user ? 'Ir a mis niveles' : 'Empezar mi prueba gratis';
       <p class="mh-lead">Teoría clara en castellano, situaciones reales con audio y ejercicios que te explican por qué te equivocaste. Todo en un mismo lugar, a tu ritmo.</p>
       <div class="mh-actions">
         <a class="mh-btn mh-btn-primary" href="<?= $startUrl ?>"><?= $startLabel ?> <span aria-hidden="true">→</span></a>
-        <a class="mh-btn mh-btn-ghost" href="#como-funciona">Ver cómo funciona</a>
+        <a class="mh-btn mh-btn-ghost" href="#niveles">Explorar contenidos</a>
       </div>
       <p class="mh-note">7 días gratis de acceso completo · Sin tarjeta ni cobro automático al finalizar</p>
     </div>
@@ -51,26 +51,12 @@ $startLabel = $user ? 'Ir a mis niveles' : 'Empezar mi prueba gratis';
       </div>
       <div class="mh-feedback" data-mh-feedback aria-live="polite"><strong>Elegí una respuesta.</strong> Así se practica en MyTeacher: respondés y ves la explicación.</div>
       <div class="mh-practice-foot">
-        <span>Probalo acá, sin registrarte</span>
+        <span>Probalo acá, sin registrarte</span><button type="button" class="mh-next" data-mh-listen hidden>Escuchar frase</button>
         <button type="button" class="mh-next" data-mh-next hidden>Siguiente pregunta →</button>
       </div>
     </div>
   </div>
 </section>
-
-<?php $cover = !$user ? marketing_visit() : 'C'; ?>
-<div class="mh-welcome-banner">
-  <?php if ($cover === 'E'): ?>
-  <img src="/assets/images/portada-estudiante-casa.webp" style="aspect-ratio:2062/763;object-fit:cover" alt="Un estudiante practica inglés desde su casa" fetchpriority="high">
-  <?php elseif ($cover === 'F'): ?>
-  <img src="/assets/images/portada-estudiante-adulta.webp" style="aspect-ratio:2062/763;object-fit:cover" alt="Una estudiante adulta practica inglés en su casa" fetchpriority="high">
-  <?php elseif ($cover === 'D'): ?>
-  <img src="/assets/images/portada-espacio-v2.webp" style="aspect-ratio:2062/763;object-fit:cover" alt="Una estudiante practica inglés en un espacio compartido" fetchpriority="high">
-  <?php else: ?>
-  <img src="/assets/images/portada-casa-v2.webp" style="aspect-ratio:2062/763;object-fit:cover" alt="Una estudiante practica inglés desde su casa" fetchpriority="high">
-  <?php endif; ?>
-</div>
-
 
 <section class="mh-stats" aria-label="MyTeacher en números">
   <div class="wrap mh-stats-row">
@@ -81,6 +67,22 @@ $startLabel = $user ? 'Ir a mis niveles' : 'Empezar mi prueba gratis';
   </div>
 </section>
 
+
+<section class="mh-band" id="niveles" aria-labelledby="mh-lv">
+  <div class="wrap">
+    <div class="mh-head">
+      <p class="mh-eyebrow">Un recorrido, distintos puntos de partida</p>
+      <h2 id="mh-lv">Explorá qué vas a aprender, de A1 a C2.</h2>
+    </div>
+    <div class="mh-ladder">
+<?php foreach ($levels as $lv): $track = $tracks[$lv['code']] ?? ['', '']; ?>
+      <a class="mh-rung" href="/program.php#program-<?= e($lv['code']) ?>"><code><?= e(strtoupper($lv['code'])) ?></code><b><?= e($lv['name']) ?></b><span><?= e($track[1]) ?></span></a>
+<?php endforeach; ?>
+    </div>
+    <div class="mh-actions mh-actions-center"><a class="mh-btn mh-btn-primary" href="/program.php">Ver programa completo →</a><a class="mh-btn mh-btn-ghost" href="/book.php">Explorar libros de estudio</a></div>
+    <p class="mh-small">Los niveles organizan el catálogo de práctica A1–C2. El recorrido no es una certificación de dominio del idioma.</p>
+  </div>
+</section>
 
 <section class="mh-band" id="como-funciona" aria-labelledby="mh-how">
   <div class="wrap">
@@ -143,20 +145,19 @@ $startLabel = $user ? 'Ir a mis niveles' : 'Empezar mi prueba gratis';
   </div>
 </section>
 
-<section class="mh-band" id="niveles" aria-labelledby="mh-lv">
-  <div class="wrap">
-    <div class="mh-head">
-      <p class="mh-eyebrow">Un recorrido, distintos puntos de partida</p>
-      <h2 id="mh-lv">Hay un próximo paso para tu inglés.</h2>
-    </div>
-    <div class="mh-ladder">
-<?php foreach ($levels as $lv): $track = $tracks[$lv['code']] ?? ['', '']; ?>
-      <a class="mh-rung" href="/program.php#program-<?= e($lv['code']) ?>"><code><?= e(strtoupper($lv['code'])) ?></code><b><?= e($lv['name']) ?></b><span><?= e($track[1]) ?></span></a>
-<?php endforeach; ?>
-    </div>
-    <p class="mh-small">Los niveles organizan el catálogo de práctica A1–C2. El recorrido no es una certificación de dominio del idioma.</p>
-  </div>
-</section>
+<?php $cover = !$user ? marketing_visit() : 'C'; ?>
+<div class="mh-welcome-banner">
+  <?php if ($cover === 'E'): ?>
+  <img src="/assets/images/portada-estudiante-casa.webp" style="aspect-ratio:2062/763;object-fit:cover" alt="Un estudiante practica inglés desde su casa" fetchpriority="high">
+  <?php elseif ($cover === 'F'): ?>
+  <img src="/assets/images/portada-estudiante-adulta.webp" style="aspect-ratio:2062/763;object-fit:cover" alt="Una estudiante adulta practica inglés en su casa" fetchpriority="high">
+  <?php elseif ($cover === 'D'): ?>
+  <img src="/assets/images/portada-espacio-v2.webp" style="aspect-ratio:2062/763;object-fit:cover" alt="Una estudiante practica inglés en un espacio compartido" fetchpriority="high">
+  <?php else: ?>
+  <img src="/assets/images/portada-casa-v2.webp" style="aspect-ratio:2062/763;object-fit:cover" alt="Una estudiante practica inglés desde su casa" fetchpriority="high">
+  <?php endif; ?>
+</div>
+
 
 <section class="mh-band mh-alt" id="precio" aria-labelledby="mh-price">
   <div class="wrap">
@@ -252,3 +253,18 @@ body:has(.mh) main > :has(a[href*="facebook.com/profile.php"]){display:none!impo
 .mh .mh-btn-primary:hover{background:#aa2634!important;border-color:#aa2634!important}
 </style>
 <script src="/assets/home.js?v=1" defer></script>
+<script>
+(function () {
+  const button = document.querySelector('[data-mh-listen]');
+  const sentence = document.querySelector('[data-mh-sentence]');
+  if (!button || !sentence || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
+  button.hidden = false;
+  button.addEventListener('click', function () {
+    const phrase = new SpeechSynthesisUtterance(sentence.textContent.replace(/_+/g, 'blank'));
+    phrase.lang = 'en-US';
+    phrase.rate = 0.85;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(phrase);
+  });
+})();
+</script>
