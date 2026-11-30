@@ -19,7 +19,16 @@
   const feedback = box.querySelector('[data-mh-feedback]');
   const next = box.querySelector('[data-mh-next]');
   const dots = [...box.querySelectorAll('.mh-dots i')];
+  const listen = box.querySelector('[data-mh-listen]');
   let index = 0;
+
+  if (listen && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
+    listen.hidden = false;
+    listen.addEventListener('click', () => {
+      const q = questions[index];
+      say(q.before + q.options[q.ok] + q.after);
+    });
+  }
 
   const say = text => {
     try {

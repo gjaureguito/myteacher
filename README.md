@@ -1,8 +1,8 @@
 # InglésPro — plataforma de inglés A1–C2
 
-## Promoción de un mes y testimonios
+## Prueba gratuita de 7 días y testimonios
 
-Las nuevas cuentas públicas (email, Google y Microsoft) reciben un mes calendario de acceso completo, sin tarjeta ni cobro al vencer. El vencimiento se calcula en UTC y ajusta días inexistentes al último día del mes siguiente. La migración 7 agrega fechas separadas del acceso pago, sin cambiar cuentas existentes. Volver a iniciar sesión o vincular un proveedor no reinicia la promoción. Al vencer queda la demo y se conserva el progreso. La contratación sigue siendo expresa mediante el checkout existente de Mercado Pago; pagar durante la prueba inicia el período pago inmediatamente, según el aviso previo.
+Las nuevas cuentas públicas (email, Google y Microsoft) reciben 7 días de acceso completo, sin tarjeta ni cobro al vencer. El vencimiento se calcula en UTC sumando 7 días desde el registro (`src/trial.php`, función `trial_end`). La migración 7 agrega fechas separadas del acceso pago, sin cambiar cuentas existentes. Volver a iniciar sesión o vincular un proveedor no reinicia la promoción. Al vencer queda la demo y se conserva el progreso. La contratación sigue siendo expresa mediante el checkout existente de Mercado Pago; pagar durante la prueba inicia el período pago inmediatamente, según el aviso previo.
 
 `/admin/promotion.php` informa pruebas, uso, pagos únicos confirmados y suscripciones autorizadas por separado (autorización no equivale a cobro). La conversión mostrada corresponde a pagos únicos aprobados entre cuentas con prueba vencida; no incluye cobros recurrentes conciliados ni cuentas eliminadas.
 

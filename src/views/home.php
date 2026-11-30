@@ -22,6 +22,7 @@ foreach ($liveScenes as $item) {
 $user = current_user();
 $startUrl = $user ? '/dashboard.php' : '/register.php';
 $startLabel = $user ? 'Ir a mis niveles' : 'Empezar mi prueba gratis';
+if (!$user) marketing_visit();
 ?>
 <div class="mh">
 
@@ -31,16 +32,18 @@ $startLabel = $user ? 'Ir a mis niveles' : 'Empezar mi prueba gratis';
   <div class="wrap mh-hero-grid">
     <div class="mh-hero-copy">
       <p class="mh-eyebrow">Inglés para la vida real · A1 a C2</p>
-      <h1 id="mh-title">Aprendé el inglés que <span class="mh-hl">vas a usar</span>.</h1>
+      <h1 id="mh-title">Más oportunidades.<br>Más confianza.<br><span class="mh-hl">Tu inglés, en acción.</span></h1>
       <p class="mh-lead">Teoría clara en castellano, situaciones reales con audio y ejercicios que te explican por qué te equivocaste. Todo en un mismo lugar, a tu ritmo.</p>
       <div class="mh-actions">
         <a class="mh-btn mh-btn-primary" href="<?= $startUrl ?>"><?= $startLabel ?> <span aria-hidden="true">→</span></a>
-        <a class="mh-btn mh-btn-ghost" href="#niveles">Explorar contenidos</a>
+        <a class="mh-btn mh-btn-ghost" href="<?= $featured ? '#demo' : '/library.php' ?>">Ver una clase real</a>
       </div>
+      <a class="mh-contact" href="https://wa.me/5492646263385?text=Hola%2C%20quiero%20conocer%20MyTeacher" target="_blank" rel="noopener noreferrer">¿Tenés dudas? Hablemos por WhatsApp ↗</a>
       <p class="mh-note">7 días gratis de acceso completo · Sin tarjeta ni cobro automático al finalizar</p>
     </div>
 
     <div class="mh-practice" data-mh-practice>
+      <p class="mh-eyebrow">Una primera práctica, ahora mismo</p>
       <div class="mh-practice-top">
         <span class="mh-chip" data-mh-level>Práctica · A1</span>
         <span class="mh-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></span>
@@ -68,6 +71,29 @@ $startLabel = $user ? 'Ir a mis niveles' : 'Empezar mi prueba gratis';
 </section>
 
 
+<?php if ($featured): $demo = $featured['lab']; ?>
+<section class="mh-band mh-demo" id="demo" aria-labelledby="mh-demo-title">
+  <div class="wrap mh-demo-grid">
+    <div class="mh-head">
+      <p class="mh-eyebrow">Dentro de MyTeacher</p>
+      <h2 id="mh-demo-title">No te lo imagines.<br>Probá una clase real.</h2>
+      <p class="mh-lead">Este texto forma parte de nuestra biblioteca. Abrí el taller completo para escuchar la lectura, comprobar lo que entendiste y escribir tu propia respuesta.</p>
+      <ol class="mh-demo-route"><li>Leé y escuchá en inglés</li><li>Comprendé con ejemplos</li><li>Escribí y compará con un modelo</li></ol>
+      <a class="mh-btn mh-btn-primary" href="/reading.php?slug=<?= e(rawurlencode($featured['slug'])) ?>">Abrir esta clase sin registro →</a>
+      <p class="mh-small">Contenido real · Sin registro · Audio sintético del navegador</p>
+    </div>
+    <article class="mh-lesson">
+      <div class="mh-lesson-bar"><span>MyTeacher / Biblioteca</span><span class="mh-chip">Lectura abierta</span></div>
+      <p class="mh-eyebrow">Read · Notice · Think · Write</p>
+      <h3 lang="en"><?= e($demo['title']) ?></h3>
+      <p class="mh-reading" lang="en"><?= nl2br(e(mb_strimwidth($demo['passage'], 0, 650, '…'))) ?></p>
+      <div class="mh-lesson-goal"><strong>Tu objetivo</strong><p><?= e($demo['goal']) ?></p></div>
+      <a class="mh-contact" href="/reading.php?slug=<?= e(rawurlencode($featured['slug'])) ?>">Seguir con el taller completo ↗</a>
+    </article>
+  </div>
+</section>
+<?php endif; ?>
+
 <section class="mh-band" id="niveles" aria-labelledby="mh-lv">
   <div class="wrap">
     <div class="mh-head">
@@ -76,7 +102,7 @@ $startLabel = $user ? 'Ir a mis niveles' : 'Empezar mi prueba gratis';
     </div>
     <div class="mh-ladder">
 <?php foreach ($levels as $lv): $track = $tracks[$lv['code']] ?? ['', '']; ?>
-      <a class="mh-rung" href="/program.php#program-<?= e($lv['code']) ?>"><code><?= e(strtoupper($lv['code'])) ?></code><b><?= e($lv['name']) ?></b><span><?= e($track[1]) ?></span></a>
+      <a class="mh-rung" href="/program.php#program-<?= e($lv['code']) ?>"><code><?= e(strtoupper($lv['code'])) ?></code><b><?= e($lv['name']) ?></b><small><?= (int) $lv['n_units'] ?> unidades publicadas</small><span><?= e($track[1]) ?></span></a>
 <?php endforeach; ?>
     </div>
     <div class="mh-actions mh-actions-center"><a class="mh-btn mh-btn-primary" href="/program.php">Ver programa completo →</a><a class="mh-btn mh-btn-ghost" href="/book.php">Explorar libros de estudio</a></div>
@@ -145,20 +171,6 @@ $startLabel = $user ? 'Ir a mis niveles' : 'Empezar mi prueba gratis';
   </div>
 </section>
 
-<?php $cover = !$user ? marketing_visit() : 'C'; ?>
-<div class="mh-welcome-banner">
-  <?php if ($cover === 'E'): ?>
-  <img src="/assets/images/portada-estudiante-casa.webp" style="aspect-ratio:2062/763;object-fit:cover" alt="Un estudiante practica inglés desde su casa" fetchpriority="high">
-  <?php elseif ($cover === 'F'): ?>
-  <img src="/assets/images/portada-estudiante-adulta.webp" style="aspect-ratio:2062/763;object-fit:cover" alt="Una estudiante adulta practica inglés en su casa" fetchpriority="high">
-  <?php elseif ($cover === 'D'): ?>
-  <img src="/assets/images/portada-espacio-v2.webp" style="aspect-ratio:2062/763;object-fit:cover" alt="Una estudiante practica inglés en un espacio compartido" fetchpriority="high">
-  <?php else: ?>
-  <img src="/assets/images/portada-casa-v2.webp" style="aspect-ratio:2062/763;object-fit:cover" alt="Una estudiante practica inglés desde su casa" fetchpriority="high">
-  <?php endif; ?>
-</div>
-
-
 <section class="mh-band mh-alt" id="precio" aria-labelledby="mh-price">
   <div class="wrap">
     <div class="mh-head">
@@ -169,10 +181,10 @@ $startLabel = $user ? 'Ir a mis niveles' : 'Empezar mi prueba gratis';
     <div class="mh-plans">
       <article class="mh-plan">
         <p class="mh-eyebrow">Para dar el primer paso</p>
-        <h3>Tu prueba gratis de 7 días</h3>
-        <p class="mh-price">$0 <small>sin tarjeta</small></p>
+        <h3>Empezá gratis</h3>
+        <p class="mh-price">$0 <small>por 7 días</small></p>
         <ul>
-          <li>Acceso completo a los 6 niveles durante 7 días</li>
+          <li>Acceso completo a los <?= count($levels) ?> niveles durante 7 días</li>
           <li>Test de nivel orientativo</li>
           <li><?= (int) $sampleCount ?> lecturas abiertas de la biblioteca</li>
           <li>Ejercicios, situaciones y seguimiento del progreso</li>
@@ -193,7 +205,7 @@ $startLabel = $user ? 'Ir a mis niveles' : 'Empezar mi prueba gratis';
           <li>Progreso y estadísticas en tu cuenta</li>
         </ul>
         <a class="mh-btn mh-btn-primary" href="<?= $user ? '/account.php' : '/register.php' ?>"><?= $user ? 'Quiero el programa completo' : 'Probar 7 días gratis' ?> →</a>
-        <p class="mh-assurances"><span>✓ Sin tarjeta para la prueba</span><span>✓ Sin cobro automático</span><span>✓ Cancelás desde Mi cuenta</span><span>✓ Tu progreso queda guardado</span></p>
+        <p class="mh-assurances"><span>✓ Sin tarjeta para la prueba</span><span>✓ Prueba sin cobro automático</span><span>✓ Cancelás desde Mi cuenta</span><span>✓ Tu progreso queda guardado</span></p>
         <p class="mh-small">Al terminar la prueba gratis, elegís si querés contratar por Mercado Pago. El pago no se inicia automáticamente. La modalidad, duración y condiciones de renovación se muestran antes de pagar.</p>
       </article>
     </div>
@@ -229,42 +241,9 @@ $startLabel = $user ? 'Ir a mis niveles' : 'Empezar mi prueba gratis';
 
 <?php if (!$user): ?>
 <div class="mh-sticky-cta" aria-label="Acceso rápido a la prueba gratis">
-  <span><strong>7 días gratis</strong> · sin tarjeta</span>
+  <a class="mh-contact" href="https://wa.me/5492646263385?text=Hola%2C%20quiero%20conocer%20MyTeacher" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
   <a class="mh-btn mh-btn-primary" href="/register.php">Empezar →</a>
 </div>
 <?php endif; ?>
 </div>
-<style>
-.mh-actions-center{justify-content:center;margin-top:28px}
-.mh-per-day{margin:-4px 0 14px;color:#ffb27a;font-weight:700;font-size:.95rem}
-.mh-assurances{display:flex;flex-wrap:wrap;gap:6px 16px;margin:16px 0 0;font-size:.88rem;font-weight:600;color:#cfe0f3}
-.mh-sticky-cta{display:none}
-@media(max-width:700px){
-  .mh-sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dce6f0;box-shadow:0 -6px 20px rgba(25,55,91,.12);font-size:.9rem;color:#173251}
-  .mh-sticky-cta .mh-btn{padding:10px 18px;white-space:nowrap}
-  .mh{padding-bottom:72px}
-}
-
-/* Portada: aplicar los acentos de marca sobre los estilos globales del sitio. */
-body:has(.mh) a[href*="register.php"]{background:#c83342!important;color:#fff!important;border-color:#c83342!important}
-body:has(.mh) a[href*="register.php"]:hover{background:#aa2634!important;border-color:#aa2634!important}
-body:has(.mh) main > :has(a[href*="facebook.com/profile.php"]){display:none!important}
-.mh .mh-btn-primary{background:#c83342!important;color:#fff!important;border-color:#c83342!important}
-.mh .mh-btn-primary:hover{background:#aa2634!important;border-color:#aa2634!important}
-</style>
-<script src="/assets/home.js?v=1" defer></script>
-<script>
-(function () {
-  const button = document.querySelector('[data-mh-listen]');
-  const sentence = document.querySelector('[data-mh-sentence]');
-  if (!button || !sentence || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
-  button.hidden = false;
-  button.addEventListener('click', function () {
-    const phrase = new SpeechSynthesisUtterance(sentence.textContent.replace(/_+/g, 'blank'));
-    phrase.lang = 'en-US';
-    phrase.rate = 0.85;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(phrase);
-  });
-})();
-</script>
+<script src="/assets/home.js?v=3" defer></script>
