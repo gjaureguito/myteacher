@@ -1,0 +1,55 @@
+<?php
+declare(strict_types=1);
+
+$file = dirname(__DIR__) . '/storage/twilio-test-' . bin2hex(random_bytes(6)) . '.sqlite';
+putenv('DB_DRIVER=sqlite');
+putenv('SQLITE_PATH=' . $file);
+putenv('APP_URL=https://myteacher.com.ar');
+register_shutdown_function(static function () use ($file) {
+    foreach ([$file, $file . '-wal', $file . '-shm'] as $path) if (is_file($path)) @unlink($path);
+});
+require dirname(__DIR__) . '/src/bootstrap.php';
+require ROOT . '/vendor/autoload.php';
+require ROOT . '/src/whatsapp_sales.php';
+require ROOT . '/src/twilio_sales.php';
+function check(bool $condition, string $label): void {
+    if (!$condition) throw new RuntimeException($label);
+}
+$validator = new Twilio\Security\RequestValidator('test-secret');
+$url = 'https://myteacher.com.ar/webhook/twilio.php';
+$params = ['Body'=>'hola', 'From'=>'whatsapp:+5491112345678', 'ExtraNewParameter'=>'value'];
+ksort($params);
+$signed = $url;
+foreach ($params as $key=>$value) $signed .= $key . $value;
+$signature = base64_encode(hash_hmac('sha1', $signed, 'test-secret', true));
+check($validator->validate($signature, $url, $params), 'Valid signed request rejected');
+check(!$validator->validate($signature, $url . '/changed', $params), 'URL tampering accepted');
+$params['Body'] = 'changed';
+check(!$validator->validate($signature, $url, $params), 'Message tampering accepted');
+check(str_contains(twilio_sales_reply('1'), '7 días'), 'Trial menu');
+check(str_contains(twilio_sales_reply('2'), money_ars(plan_price())), 'Live plan price');
+check(str_contains(twilio_sales_reply('3'), 'A1'), 'Levels menu');
+check(str_contains(twilio_sales_reply('4'), '/library.php'), 'Real demo');
+check(str_contains(twilio_sales_reply('STOP'), 'no inicia promociones'), 'Stop response');
+$from = 'whatsapp:+5491112345678';
+$sid = 'SM' . str_repeat('1', 32);
+$reply = twilio_sales_process($from, $sid, 'hola');
+check(str_contains($reply, '/privacy.php'), 'First response privacy notice');
+check(twilio_sales_process($from, $sid, 'hola') === $reply, 'Retry response changed');
+check((int) q_val('SELECT COUNT(*) FROM whatsapp_messages') === 2, 'Retry duplicated history');
+$reply2 = twilio_sales_process($from, 'SM' . str_repeat('2', 32), '4');
+check(!str_contains($reply2, '/privacy.php'), 'Privacy notice repeated');
+$xml = new Twilio\TwiML\MessagingResponse();
+$xml->message('Demo < & >');
+check(str_contains((string) $xml, '&lt;'), 'TwiML escaping');
+db()->exec("CREATE TRIGGER fail_outgoing BEFORE INSERT ON whatsapp_messages WHEN NEW.direction='out' BEGIN SELECT RAISE(ABORT, 'test failure'); END");
+$before = (int) q_val('SELECT COUNT(*) FROM whatsapp_messages');
+try {
+    twilio_sales_process($from, 'SM' . str_repeat('3', 32), '2');
+    throw new RuntimeException('Expected write failure');
+} catch (PDOException $e) { /* expected */ }
+check(!db()->inTransaction(), 'Transaction left open');
+check((int) q_val('SELECT COUNT(*) FROM whatsapp_messages') === $before, 'Partial message persisted');
+db()->exec('DROP TRIGGER fail_outgoing');
+check(str_contains(twilio_sales_process($from, 'SM' . str_repeat('3', 32), '2'), 'ARS'), 'Retry after rollback');
+echo "OK: signature, tampering, menu, current price, demo, privacy, retry, XML and rollback\n";

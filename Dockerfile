@@ -1,3 +1,8 @@
+FROM composer:2 AS twilio-dependencies
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+
 FROM php:8.3-apache
 
 # Extensiones que usa la aplicación; la imagen base no incluye cURL ni mbstring.
@@ -17,6 +22,7 @@ RUN sed -i 's/\r$//' /usr/local/bin/start.sh && chmod +x /usr/local/bin/start.sh
 
 WORKDIR /var/www/html
 COPY . .
+COPY --from=twilio-dependencies /app/vendor ./vendor
 RUN chown -R www-data:www-data storage
 
 CMD ["start.sh"]
