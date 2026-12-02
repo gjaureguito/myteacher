@@ -15,14 +15,19 @@ function whatsapp_sales_storage(): void
     $pk = $sqlite ? 'INTEGER PRIMARY KEY AUTOINCREMENT' : 'INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY';
     $fk = $sqlite ? 'INTEGER NOT NULL' : 'INT UNSIGNED NOT NULL';
     $textType = $sqlite ? 'TEXT NOT NULL' : 'MEDIUMTEXT NOT NULL';
+    $boolType = $sqlite ? 'INTEGER' : 'TINYINT(1)';
     $engine = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
 
     db()->exec("CREATE TABLE IF NOT EXISTS whatsapp_threads (
         id $pk,
         wa_id VARCHAR(32) NOT NULL UNIQUE,
         created_at DATETIME NOT NULL,
-        last_message_at DATETIME NOT NULL
+        last_message_at DATETIME NOT NULL,
+        spam_blocked $boolType NOT NULL DEFAULT 0,
+        spam_reason VARCHAR(80) NULL
     )$engine");
+    try { db()->exec("ALTER TABLE whatsapp_threads ADD COLUMN spam_blocked $boolType NOT NULL DEFAULT 0"); } catch (Throwable $e) { /* ya existe */ }
+    try { db()->exec('ALTER TABLE whatsapp_threads ADD COLUMN spam_reason VARCHAR(80) NULL'); } catch (Throwable $e) { /* ya existe */ }
     db()->exec("CREATE TABLE IF NOT EXISTS whatsapp_messages (
         id $pk,
         thread_id $fk,
@@ -86,6 +91,40 @@ function whatsapp_sales_normalize(string $message): string
     ]);
     $text = preg_replace('/[^a-z0-9\s]/u', ' ', $text) ?? $text;
     return preg_replace('/\s+/u', ' ', $text) ?? $text;
+}
+
+
+/** Marca un hilo para que el webhook deje de responder y evite cargos por mensajes salientes. */
+function whatsapp_block_thread_as_spam(int $threadId, string $reason): void
+{
+    q('UPDATE whatsapp_threads SET spam_blocked = 1, spam_reason = ? WHERE id = ?', [mb_substr($reason, 0, 80, 'UTF-8'), $threadId]);
+}
+
+/** Un hilo bloqueado sigue guardando mensajes entrantes para revisión, pero no recibe respuestas del bot. */
+function whatsapp_thread_spam_blocked(int $threadId): bool
+{
+    return (bool) q_val('SELECT spam_blocked FROM whatsapp_threads WHERE id = ?', [$threadId]);
+}
+
+/** Detecta solo señales de spam de alta confianza; el administrador puede rehabilitar un falso positivo. */
+function whatsapp_sales_spam_reason(int $threadId, string $message): ?string
+{
+    $text = whatsapp_sales_normalize($message);
+    $signals = [
+        'promoción de cripto o apuestas' => '/\\b(bitcoin|crypto(?:currency)?|criptomoneda|forex|casino|apuestas|airdrop|inversion garantizada|ganancias garantizadas|gana dinero facil|dinero facil|duplicar (?:tu )?dinero|prestamo aprobado|premio ganador|reclama tu premio)\\b/u',
+        'solicitud sospechosa de claves' => '/\\b(frase semilla|claves privadas|private key|wallet seed|ingresa tu codigo de verificacion|envia tu codigo de verificacion)\\b/u',
+    ];
+    foreach ($signals as $reason => $pattern) {
+        if (preg_match($pattern, $text)) return $reason;
+    }
+
+    // Un mensaje repetido tres veces en diez minutos suele ser una ráfaga automática.
+    $since = gmdate('Y-m-d H:i:s', time() - 600);
+    $repeats = (int) q_val(
+        "SELECT COUNT(*) FROM whatsapp_messages WHERE thread_id = ? AND direction = 'in' AND body = ? AND created_at >= ?",
+        [$threadId, mb_substr(trim($message), 0, 3500, 'UTF-8'), $since]
+    );
+    return $repeats >= 3 ? 'mensaje repetido en ráfaga' : null;
 }
 
 /** Responde como asesor comercial: presenta el valor, despeja dudas y ofrece un próximo paso concreto. */
