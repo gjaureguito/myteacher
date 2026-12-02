@@ -48,7 +48,7 @@ require ROOT . '/src/twilio_sales.php';
 try {
     $reply = twilio_sales_process($from, $sid, mb_substr(trim((string) ($_POST['Body'] ?? '')), 0, 2000, 'UTF-8'));
     $response = new Twilio\TwiML\MessagingResponse();
-    $response->message($reply);
+    if ($reply !== '') $response->message($reply); // Mensaje vacío = no responder a un hilo bloqueado.
     header('Content-Type: text/xml; charset=utf-8');
     echo $response;
 } catch (Throwable $e) {
