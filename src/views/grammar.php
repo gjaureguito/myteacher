@@ -1,4 +1,6 @@
 <link rel="stylesheet" href="/assets/grammar.css?v=3">
+<link rel="stylesheet" href="/assets/book-theory.css?v=1">
+<?php require_once ROOT . '/src/book_theory.php'; ?>
 <section class="wrap page grammar-page">
  <p class="crumbs"><a href="/dashboard.php">Mis niveles</a> / <a href="/level.php?code=<?= e($unit['level_code']) ?>"><?= e(strtoupper($unit['level_code'])) ?></a> / Cuaderno de gramática</p>
  <header class="grammar-heading"><p class="eyebrow">MYTEACHER · COMPRENDER Y PRACTICAR</p><h1><?= e($unit['title']) ?></h1><p>Leé primero la teoría completa y luego resolvé los ejercicios que aparecen debajo. Podés volver a consultar cualquier regla cuando lo necesites.</p></header>
@@ -10,7 +12,7 @@
    <?php if ($chapter): ?><h2>Qué vas a poder expresar</h2><p><?= e($chapter['goal']) ?></p><p><?= e($chapter['explain']) ?></p><h3>La diferencia que importa</h3><p><?= e($chapter['contrast']) ?></p><?php endif; ?>
    <?php if ($visual): ?><h3>Por qué funciona</h3><p><?= e($visual['foundation']) ?></p><div class="grammar-models"><?php foreach ($visual['steps'] as [$sentence,$label,$reason]): ?><section><h4><?= e($label) ?></h4><p lang="en"><?= e($sentence) ?></p><p><?= e($reason) ?></p></section><?php endforeach; ?></div><?php endif; ?>
    <?php require __DIR__ . '/_mic_notice.php'; ?>
-<section class="theory grammar-full-theory" aria-label="Reglas y tablas del capítulo"><h3>Reglas, ejemplos y tablas del capítulo</h3><?= $unit['theory_html'] ?></section>
+<section class="theory grammar-full-theory" aria-label="Reglas y tablas del capítulo"><h3>Reglas, ejemplos y tablas del capítulo</h3><?= book_theory($unit['theory_html'], ['compact' => true]) ?></section>
   </aside>
   <article class="grammar-practice" aria-label="Ejercicios de gramática">
    <div class="grammar-label">B · PONÉ LA REGLA A PRUEBA</div>

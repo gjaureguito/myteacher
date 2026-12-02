@@ -4,6 +4,8 @@ $total = count($exercises);
 ?>
 <link rel="stylesheet" href="/assets/book.css?v=2">
 <link rel="stylesheet" href="/assets/practice-reference.css?v=3">
+<link rel="stylesheet" href="/assets/book-theory.css?v=1">
+<?php require_once ROOT . '/src/book_theory.php'; ?>
 <section class="wrap page unit-page" style="--lv: <?= e($color) ?>">
   <p class="crumbs"><a href="/dashboard.php">Mis niveles</a> / <a href="/level.php?code=<?= e($unit['level_code']) ?>"><?= e(strtoupper($unit['level_code'])) ?></a> / Unidad <?= (int) $unit['position'] ?></p>
   <header class="unit-head">
@@ -40,7 +42,7 @@ $total = count($exercises);
 
   <div class="tabpanel theory" id="t-theory" role="tabpanel" aria-labelledby="tab-theory">
     <h2>Teoría de esta unidad</h2><p class="muted">Leé el desarrollo del libro para estudiar el tema de forma ordenada. Este apartado sirve como consulta rápida antes de resolver los ejercicios.</p><p><a class="btn btn-sm" href="/book.php?code=<?= e($unit['level_code']) ?>&amp;chapter=<?= e($unit['slug']) ?>">Leer el capítulo completo en el libro</a></p>
-    <?= $unit['theory_html'] /* contenido propio cargado por el admin */ ?>
+    <?= book_theory($unit['theory_html'], ['unit' => (int) $unit['position'], 'title' => $unit['title']]) /* contenido propio cargado por el admin */ ?>
     <?php require_once ROOT . '/src/study_book.php'; $chapter = study_chapter($unit['slug']); if ($chapter): ?>
     <details class="book-unit-expansion"><summary>Ampliar explicación y ver ejemplos resueltos</summary><?php require __DIR__ . '/study_chapter.php'; ?></details>
     <?php endif; ?>
@@ -70,7 +72,7 @@ $total = count($exercises);
         <span class="mt-practice-reference-chevron" aria-hidden="true">⌄</span>
       </summary>
       <div class="mt-practice-reference-body theory">
-        <?= $unit['theory_html'] /* contenido existente */ ?>
+        <?= book_theory($unit['theory_html'], ['compact' => true]) /* contenido existente */ ?>
       </div>
       <p class="mt-practice-reference-link"><a href="/book.php?code=<?= e($unit['level_code']) ?>&amp;chapter=<?= e($unit['slug']) ?>">Leer capítulo completo ↗</a></p>
     </details>

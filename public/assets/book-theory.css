@@ -1,0 +1,61 @@
+/* Teoría con formato de libro de gramática: unidad con secciones A, B, C… */
+.giu{--giu-accent:var(--lv,#1f5f9e);--giu-paper:#fffefa;--giu-rule:#d9dee5;--giu-ink:#1e2a35;--giu-soft:#eef3f8;
+  background:var(--giu-paper);color:var(--giu-ink);border:1px solid var(--giu-rule);border-radius:6px;
+  padding:clamp(16px,3vw,34px) clamp(14px,3vw,36px) clamp(10px,2vw,20px);margin:18px 0 26px;
+  box-shadow:0 1px 0 var(--giu-rule),0 10px 24px -18px rgba(20,40,60,.35)}
+.giu-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:6px;border-bottom:3px solid var(--giu-accent)}
+.giu-tab{display:inline-flex;align-items:baseline;gap:6px;background:var(--giu-accent);color:#fff;padding:6px 14px;border-radius:4px;
+  font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.giu-tab b{font-size:1.35rem;letter-spacing:0}
+.giu-title{margin:0;font-size:clamp(1.2rem,2.4vw,1.6rem);font-weight:800;line-height:1.25}
+.giu-intro{padding:16px 0 4px 58px}
+
+/* Secciones con letra al margen */
+.giu-sec{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:20px 0 14px;border-top:1px solid var(--giu-rule)}
+.giu-head+.giu-sec,.giu>.giu-sec:first-child{border-top:0}
+.giu-letter{width:38px;height:38px;display:grid;place-items:center;border-radius:4px;background:var(--giu-accent);color:#fff;
+  font-weight:800;font-size:1.25rem;line-height:1;position:sticky;top:96px}
+.theory .giu .giu-body>h2{font-size:1.18rem!important;line-height:1.35;margin:6px 0 12px!important;color:var(--giu-accent)}
+.theory .giu .giu-body p{line-height:1.75;margin:0 0 .8em;max-width:72ch}
+
+/* Ejemplos: lista con viñeta, inglés destacado y traducción debajo */
+.theory .giu .ex{background:transparent!important;border:0!important;border-left:3px solid var(--giu-soft)!important;border-radius:0!important;
+  box-shadow:none!important;padding:6px 10px 6px 62px!important;margin:0 0 8px!important;font-weight:600;min-height:48px}
+.theory .giu .ex:hover{border-left-color:var(--giu-accent)!important}
+.theory .giu .ex .es{font-weight:400;font-style:italic;color:#5a6674;font-size:.93rem}
+.theory .giu .ex .ex-say{top:5px;left:8px}
+
+/* Cuadros de forma (tablas) */
+.giu .tbl{border:1.5px solid var(--giu-accent);border-radius:4px;border-collapse:separate;border-spacing:0;overflow:hidden;margin:6px 0 14px}
+.giu .tbl th{background:var(--giu-accent)!important;color:#fff;font-size:.85rem;letter-spacing:.02em}
+.giu .tbl td{border-bottom:1px solid var(--giu-rule)}
+.giu .tbl tr:last-child td{border-bottom:0}
+.giu .tbl tbody tr:nth-child(even) td{background:var(--giu-soft)}
+
+/* Notas al margen */
+.giu .tip,.giu .warn{position:relative;border-radius:4px;padding:12px 14px 12px 16px;margin:10px 0 14px;font-size:.95rem;line-height:1.65}
+.giu .tip{background:#f4f8fd!important;border:1px dashed #9db8d4;border-left:4px solid var(--giu-accent)}
+.giu .warn{background:#fff5f2!important;border:1px solid #f0c8bd;border-left:4px solid #c8553d}
+.giu .tip:not(:has(>strong:first-child))::before{content:"Nota";display:block;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--giu-accent);margin-bottom:3px}
+.giu .warn:not(:has(>strong:first-child))::before{content:"¡Cuidado!";display:block;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#b0442f;margin-bottom:3px}
+
+
+/* Versión compacta (consulta durante la práctica y cuaderno de gramática) */
+.giu-compact{padding:12px 14px;margin:8px 0;box-shadow:none}
+.giu-compact .giu-sec{grid-template-columns:30px minmax(0,1fr);gap:10px;padding:14px 0 8px}
+.giu-compact .giu-letter{width:28px;height:28px;font-size:.95rem;position:static}
+.giu-compact .giu-intro{padding-left:40px}
+
+@media (max-width:640px){
+  .giu-sec{grid-template-columns:30px minmax(0,1fr);gap:10px}
+  .giu-letter{width:28px;height:28px;font-size:.95rem;position:static}
+  .giu-intro{padding-left:40px}
+  .giu .tbl{display:block;overflow-x:auto;max-width:100%}
+  .theory .giu .ex{padding-left:52px!important}
+}
+@media print{.giu{box-shadow:none;border:0}.giu-letter{position:static;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+html[data-theme=dark] .giu{--giu-paper:#13202c;--giu-rule:#2f4558;--giu-ink:#dbe7f2;--giu-soft:#1d3142;box-shadow:none}
+html[data-theme=dark] .theory .giu .ex .es,html[data-theme=dark] .giu-foot{color:#a9bccd}
+html[data-theme=dark] .giu .tip{background:#182c3d!important;border-color:#3b5a75}
+html[data-theme=dark] .giu .warn{background:#2c1d1b!important;border-color:#6b3b31}
