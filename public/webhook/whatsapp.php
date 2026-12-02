@@ -77,6 +77,14 @@ foreach ($messages as [$recipient, $incomingText, $incomingId]) {
     $threadId = whatsapp_store_message($recipient, $incomingText, $incomingId, 'in');
     if (!$threadId) continue;
 
+    // Guardamos incluso los mensajes bloqueados para poder revisarlos, pero no respondemos ni generamos envío.
+    if (whatsapp_thread_spam_blocked($threadId)) continue;
+    $spamReason = whatsapp_sales_spam_reason($threadId, $incomingText);
+    if ($spamReason !== null) {
+        whatsapp_block_thread_as_spam($threadId, $spamReason);
+        continue;
+    }
+
     $reply = whatsapp_sales_reply($incomingText);
     $inboundCount = (int) q_val("SELECT COUNT(*) FROM whatsapp_messages WHERE thread_id=? AND direction='in'", [$threadId]);
     if ($inboundCount === 1) {
