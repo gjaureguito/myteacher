@@ -106,11 +106,25 @@ function twilio_sales_process(string $from, string $sid, string $body): string
     try {
         $threadId = whatsapp_store_message($from, $body, $incomingId, 'in');
         $aiOutgoingId = 'twilio:ai:out:' . $sid;
+        $blockedId = 'twilio:blocked:out:' . $sid;
         if ($threadId === null) {
-            $saved = q_one('SELECT body FROM whatsapp_messages WHERE message_id IN (?,?) ORDER BY id DESC LIMIT 1', [$outgoingId, $aiOutgoingId]);
+            $saved = q_one('SELECT body FROM whatsapp_messages WHERE message_id IN (?,?,?) ORDER BY id DESC LIMIT 1', [$outgoingId, $aiOutgoingId, $blockedId]);
             if (!$saved) throw new RuntimeException('Incomplete Twilio response');
             db()->commit();
             return (string) $saved['body'];
+        }
+        // El filtro se ejecuta antes de cualquier llamada a IA o respuesta de pago.
+        if (whatsapp_thread_spam_blocked($threadId)) {
+            whatsapp_store_message($from, '', $blockedId, 'out');
+            db()->commit();
+            return '';
+        }
+        $spamReason = whatsapp_sales_spam_reason($threadId, $body);
+        if ($spamReason !== null) {
+            whatsapp_block_thread_as_spam($threadId, $spamReason);
+            whatsapp_store_message($from, '', $blockedId, 'out');
+            db()->commit();
+            return '';
         }
         $reply = twilio_sales_reply($body);
         $usedAi = false;
