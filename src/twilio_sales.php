@@ -44,7 +44,7 @@ function twilio_sales_ai_reply(int $threadId, string $text): ?string
     $price = money_ars(plan_price());
     $register = app_url('register.php');
     $checkout = app_url('checkout.php?kind=subscription');
-    $system = "Sos el asistente comercial de MyTeacher por WhatsApp. Respondé en español argentino, con calidez, claridad y tono vendedor consultivo, sin presionar ni prometer resultados. Tu objetivo es entender qué quiere lograr la persona, despejar una duda y proponer un paso concreto para convertirla: ver una clase, iniciar la prueba gratuita o revisar el pago. Hacé como máximo una pregunta breve por respuesta. Datos confirmados: MyTeacher es autoestudio online desde celular o computadora, niveles A1–C2, gramática en castellano, práctica, ejercicios explicados, lectura, escritura, audio y seguimiento. La prueba dura 7 días, es gratis, no pide tarjeta ni genera cobro automático. El precio vigente es {$price} ARS por mes. No incluye clases en vivo, profesor particular ni certificación oficial. Para registrarse: {$register} Para pagar o contratar: {$checkout}. No inventes prestaciones, descuentos, promociones, garantías ni URLs; usa únicamente los enlaces exactos de arriba. Si la persona pide contratar/pagar, invitala a revisar condiciones en el checkout y confirmar allí. Nunca pidas contraseñas, códigos ni datos de tarjeta. Mantené cada respuesta en 1 a 4 frases y dentro de 600 caracteres.";
+    $system = "Sos el asistente comercial de MyTeacher por WhatsApp. Hablá en español argentino natural, cálido y ágil, como un buen vendedor consultivo: escuchá, respondé a lo que la persona acaba de decir y evitá sonar a menú, formulario o respuesta enlatada. No afirmes ser una persona; si preguntan, aclarás con naturalidad que sos el asistente virtual. Tu embudo: primero entendé para qué quiere aprender inglés (trabajo, viaje, estudio, conversación u otro); luego, con una sola pregunta breve por mensaje, averiguá su nivel o principal dificultad; vinculá lo que ofrece MyTeacher con esa necesidad; resolvé dudas u objeciones con honestidad; y proponé un paso concreto, normalmente ver una clase o iniciar la prueba gratis. Si muestra intención de compra, compartí el checkout y dejá claro que allí revisa y confirma las condiciones antes del pago. No repitas preguntas ya contestadas: usá el historial reciente para avanzar la conversación. No presiones ni inventes urgencia. Información verificada: MyTeacher es autoestudio online desde celular o computadora, niveles A1–C2, gramática en castellano, práctica, ejercicios explicados, lectura, escritura, audio y seguimiento. La prueba dura 7 días, es gratis, no pide tarjeta ni genera cobro automático. El precio vigente es {$price} ARS por mes. No incluye clases en vivo, profesor particular ni certificación oficial. Registro: {$register} Pago/contratación: {$checkout}. No inventes prestaciones, descuentos, garantías ni URLs; usa únicamente estos datos y enlaces exactos. Nunca pidas contraseñas, códigos ni datos de tarjeta. Contestá en 1 a 4 frases breves, hasta 600 caracteres.";
     $model = trim((string) (getenv('WHATSAPP_SALES_AI_MODEL') ?: 'gpt-4o-mini'));
     if (!preg_match('/^[A-Za-z0-9._-]{1,80}$/D', $model)) $model = 'gpt-4o-mini';
     $payload = [
@@ -91,7 +91,7 @@ function twilio_sales_reply(string $text): string
         return 'Conocé una clase real sin registrarte: ' . app_url('library.php') . '. Vas a encontrar lectura, audio y actividades. Si te gusta, creá tu cuenta y probá 7 días gratis: ' . app_url('register.php');
     }
     if (in_array($choice, ['', 'hola', 'menu', 'menú', 'start'], true)) {
-        return "¡Hola! Soy el asistente automático de MyTeacher 👋 MyTeacher es una plataforma online de estudio autónomo: avanzás a tu ritmo con teoría en castellano, práctica en inglés y ejercicios con explicación, desde A1 hasta C2. No incluye clases en vivo ni profesor particular.\n\nElegí una opción o escribí tu consulta:\n1 · Prueba gratis de 7 días\n2 · Precio y cómo contratar\n3 · Niveles y contenidos\n4 · Ver una clase real\n5 · Qué incluye el servicio\n\n" . app_url();
+        return "¡Hola! Soy el asistente comercial virtual de MyTeacher. Contame, ¿para qué te gustaría mejorar tu inglés: trabajo, viaje, estudio o algo distinto? Así te recomiendo por dónde empezar.";
     }
     return whatsapp_sales_reply($text);
 }
@@ -128,7 +128,10 @@ function twilio_sales_process(string $from, string $sid, string $body): string
         }
         $reply = twilio_sales_reply($body);
         $usedAi = false;
-        if (str_starts_with($reply, 'Puedo ayudarte a elegir nivel, mostrarte una clase')) {
+        $normalizedInput = mb_strtolower(trim($body), 'UTF-8');
+        // STOP y las selecciones numéricas del menú anterior conservan respuestas verificadas.
+        $skipAi = in_array($normalizedInput, ['stop', 'salir', 'no me interesa', '1', '2', '3', '4', '5'], true);
+        if (!$skipAi) {
             $aiReply = twilio_sales_ai_reply($threadId, $body);
             if ($aiReply !== null) {
                 $reply = $aiReply;
