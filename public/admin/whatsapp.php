@@ -14,6 +14,12 @@ if (is_post()) {
         q('DELETE FROM whatsapp_messages WHERE thread_id = ?', [$threadId]);
         q('DELETE FROM whatsapp_threads WHERE id = ?', [$threadId]);
         flash('ok', 'Conversación eliminada.');
+    } elseif ($action === 'block_spam' && $threadId > 0) {
+        whatsapp_block_thread_as_spam($threadId, 'bloqueado manualmente');
+        flash('ok', 'Conversación bloqueada: el bot dejará de responder, pero seguirá guardando los mensajes.');
+    } elseif ($action === 'unblock_spam' && $threadId > 0) {
+        q('UPDATE whatsapp_threads SET spam_blocked = 0, spam_reason = NULL WHERE id = ?', [$threadId]);
+        flash('ok', 'Conversación reactivada: el bot podrá volver a responder.');
     }
     redirect('/admin/whatsapp.php');
 }
@@ -40,7 +46,7 @@ if ($from !== '' || $to !== '') {
 $whereSql = $threadWhere ? implode(' AND ', $threadWhere) : '1=1';
 
 $threads = q_all(
-    "SELECT t.id,t.wa_id,t.created_at,t.last_message_at,
+    "SELECT t.id,t.wa_id,t.created_at,t.last_message_at,t.spam_blocked,t.spam_reason,
         (SELECT m.body FROM whatsapp_messages m WHERE m.thread_id=t.id ORDER BY m.id DESC LIMIT 1) AS last_body,
         (SELECT COUNT(*) FROM whatsapp_messages m WHERE m.thread_id=t.id AND m.direction='in') AS inbound_count
      FROM whatsapp_threads t
@@ -63,12 +69,14 @@ $selectedId = max(0, (int) ($_GET['thread'] ?? 0));
 $selectedThread = null;
 $conversationMessages = [];
 if ($selectedId > 0) {
-    $selectedThread = q_one('SELECT id,wa_id,created_at,last_message_at FROM whatsapp_threads WHERE id=?', [$selectedId]);
+    $selectedThread = q_one('SELECT id,wa_id,created_at,last_message_at,spam_blocked,spam_reason FROM whatsapp_threads WHERE id=?', [$selectedId]);
     if ($selectedThread) $conversationMessages = q_all('SELECT direction,body,created_at FROM whatsapp_messages WHERE thread_id=? ORDER BY id', [$selectedId]);
 }
 
+$spamThreads = (int) q_val('SELECT COUNT(*) FROM whatsapp_threads WHERE spam_blocked = 1');
 $metrics = [
     'Conversaciones' => $totalThreads,
+    'Bloqueadas como spam' => $spamThreads,
     'Mensajes recibidos' => $incomingCount,
     'Respuestas enviadas' => $outgoingCount,
 ];
