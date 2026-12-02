@@ -16,7 +16,7 @@ iniciados por la plataforma; el bot responde a quien escribe.
    comes in** como POST a la URL anterior, sin parámetros ni redirecciones.
 4. Establecer `TWILIO_BOT_ENABLED=1` cuando las otras variables estén listas.
 5. Desde un teléfono incorporado al Sandbox, escribir `hola`, `1`, `2`,
-   `3` y `4`. Verificar respuesta e historial en `/admin/whatsapp.php`.
+   `3`, `4` y `5`. La bienvenida resume el autoestudio; la opción 5 explica contenidos, niveles, práctica y prueba gratis. Verificar respuesta e historial en `/admin/whatsapp.php`.
 
 No borrar ni desvincular el número actual de Meta para probar el Sandbox.
 La migración del número comercial requiere comprobar su registro y seguir
@@ -24,7 +24,8 @@ el proceso de Twilio. Esta implementación no modifica esa vinculación.
 
 ## Comportamiento
 
-- Menú: prueba de 7 días, precio vigente, niveles y demo de biblioteca.
+- Menú: prueba de 7 días, precio vigente, niveles, demo de biblioteca y explicación comercial del servicio.
+- La bienvenida resume que es una plataforma de estudio autónomo y aclara que no incluye clases en vivo ni profesor particular.
 - Respuestas por reglas locales; no se presenta como tutor IA.
 - Firma validada mediante la biblioteca oficial `twilio/sdk`.
 - Cuenta y remitente permitidos verificados antes de acceder a la base.

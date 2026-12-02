@@ -125,8 +125,12 @@ function whatsapp_sales_reply(string $message): string
         return "Los niveles A1–C2 organizan el catálogo de práctica. MyTeacher no presenta el recorrido como una certificación del dominio del idioma. Podés conocer los niveles acá: " . app_url('program.php');
     }
 
+    if (preg_match('/\b(que es|en que consiste|como funciona|que incluye|que ofrece|informacion|info|me interesa|servicio|aprender ingles|estudiar ingles|vi el anuncio|publicidad)\b/u', $text)) {
+        return "MyTeacher es una plataforma online de estudio autónomo de inglés. Avanzás a tu ritmo desde el celular o la computadora, con explicaciones de gramática en castellano y práctica en inglés en los niveles A1–C2. Incluye ejercicios con devolución explicada, vocabulario, comprensión auditiva, lectura, pronunciación, escritura, situaciones con audio y seguimiento de tu progreso. No son clases en vivo ni incluye profesor particular. Podés ver una clase real sin registrarte: " . app_url('library.php') . ". Para probar el acceso completo durante 7 días, sin tarjeta ni cobro automático, creá tu cuenta: {$register}";
+    }
+
     if (preg_match('/\b(incluye|contenido|unidades|ejercicios|audio|pronunciacion|situaciones|libros|talleres|funciona|celular|telefono|gramatica|lectura|escritura|progreso)\b/u', $text)) {
-        return "MyTeacher reúne teoría gramatical en castellano, ejemplos, ejercicios con explicación, situaciones reales con audio y seguimiento del progreso. El catálogo publicado incluye 345 unidades, 3.858 ejercicios, 16 situaciones multimedia con 98 actividades y 24 talleres de lectura y escritura. Podés estudiar a tu ritmo desde el celular o la computadora: {$home}";
+        return "MyTeacher reúne teoría gramatical en castellano, ejemplos, ejercicios con explicación, situaciones reales con audio y seguimiento del progreso. Podés estudiar a tu ritmo desde el celular o la computadora: {$home}";
     }
 
     if (preg_match('/\b(hola|buenas|buen dia|buenas tardes|buenas noches|ayuda|menu|opciones)\b/u', $text)) {
