@@ -2,7 +2,10 @@
 require dirname(__DIR__) . '/src/bootstrap.php';
 require ROOT . '/src/oauth.php';
 
-if (current_user()) redirect('/dashboard.php');
+if (current_user()) {
+    if (!empty($_SESSION['after_login'])) after_login_redirect();
+    redirect('/dashboard.php');
+}
 
 $errors = [];
 $old = ['name' => '', 'email' => ''];
@@ -25,6 +28,8 @@ if (is_post()) {
         $id = create_user($old['email'], $old['name'], $pass);
         login_user($id);
         flash('ok', '¡Listo! Tu cuenta está creada. ¡Comienza tu prueba gratuita de 7 días con acceso completo, sin tarjeta ni cobro automático!');
+        // Si el registro comenzó desde el checkout, volver a la revisión de contratación.
+        if (!empty($_SESSION['after_login'])) after_login_redirect();
         redirect('/placement.php?welcome=1');
     }
 }
