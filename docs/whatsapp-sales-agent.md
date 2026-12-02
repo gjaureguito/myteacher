@@ -20,6 +20,10 @@ El agente usa reglas locales y datos del sitio, no envía consultas a un modelo 
 - Los hilos se conservan hasta que un administrador los elimina.
 - La primera respuesta informa sobre el registro del chat y enlaza la política de privacidad.
 - El agente nunca pide contraseñas, códigos de verificación ni datos de tarjeta.
+- Los mensajes con señales claras de promociones de cripto/apuestas o pedidos sospechosos de claves se guardan como spam y no reciben respuesta automática.
+- Tres mensajes de texto idénticos en diez minutos también bloquean las respuestas automáticas de ese hilo.
+- Los mensajes que lleguen después de un bloqueo siguen guardándose, pero no disparan respuestas; el administrador puede revisar el chat y reactivar respuestas si fue un falso positivo.
+- El bloqueo afecta al asistente de MyTeacher: no bloquea el número en WhatsApp ni impide que el contacto vuelva a escribir.
 
 ## Variables de entorno en Railway
 
