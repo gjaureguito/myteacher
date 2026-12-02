@@ -35,6 +35,7 @@
             ?>
             <a class="wa-item<?= $selectedThread && (int) $selectedThread['id'] === (int) $thread['id'] ? ' is-active' : '' ?>" href="<?= e($url) ?>">
               <span class="wa-item-top"><strong>+<?= e($thread['wa_id']) ?></strong><time><?= e($thread['last_message_at']) ?> UTC</time></span>
+              <?php if (!empty($thread['spam_blocked'])): ?><span class="wa-spam-flag">Bloqueado: <?= e($thread['spam_reason'] ?: 'spam') ?></span><?php endif; ?>
               <span><?= e(mb_strimwidth((string) $thread['last_body'], 0, 120, '…', 'UTF-8')) ?></span>
               <span class="fine"><?= (int) $thread['inbound_count'] ?> mensajes del contacto</span>
             </a>
@@ -47,6 +48,18 @@
       <?php if ($selectedThread): ?>
         <h2 id="wa-chat-title">Chat con +<?= e($selectedThread['wa_id']) ?></h2>
         <p class="fine">Creado <?= e($selectedThread['created_at']) ?> UTC · Último mensaje <?= e($selectedThread['last_message_at']) ?> UTC</p>
+        <?php if (!empty($selectedThread['spam_blocked'])): ?>
+          <p class="wa-spam-flag" role="status">Respuestas automáticas bloqueadas (<?= e($selectedThread['spam_reason'] ?: 'spam') ?>). Los mensajes entrantes siguen guardándose.</p>
+        <?php endif; ?>
+        <form method="post" class="wa-spam-action">
+          <?= csrf_field() ?>
+          <input type="hidden" name="thread_id" value="<?= (int) $selectedThread['id'] ?>">
+          <?php if (!empty($selectedThread['spam_blocked'])): ?>
+            <button class="btn btn-ghost" name="action" value="unblock_spam" type="submit">Desbloquear y reactivar respuestas</button>
+          <?php else: ?>
+            <button class="btn btn-ghost" name="action" value="block_spam" type="submit">Bloquear respuestas como spam</button>
+          <?php endif; ?>
+        </form>
         <div class="wa-transcript" aria-label="Transcripción">
           <?php foreach ($conversationMessages as $message): ?>
             <article class="wa-message <?= $message['direction'] === 'in' ? 'wa-in' : 'wa-out' ?>">
@@ -78,6 +91,8 @@
 .wa-item:hover,.wa-item.is-active{border-color:#16865b;background:#f0faf5}
 .wa-item-top{display:flex;justify-content:space-between;gap:8px;align-items:start}
 .wa-item-top time,.wa-message time{font-size:.75rem;color:#64748b}
+.wa-spam-flag{display:inline-block;width:fit-content;padding:5px 9px;border-radius:999px;background:#fff1f2;color:#9f1239;font-size:.82rem}
+.wa-spam-action{margin:8px 0}
 .wa-transcript{display:grid;gap:10px;max-height:60vh;overflow:auto;padding:10px 2px}
 .wa-message{max-width:92%;padding:12px 14px;border-radius:12px;overflow-wrap:anywhere}
 .wa-message p{margin:6px 0;white-space:pre-wrap}
