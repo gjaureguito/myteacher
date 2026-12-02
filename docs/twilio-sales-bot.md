@@ -26,7 +26,7 @@ el proceso de Twilio. Esta implementación no modifica esa vinculación.
 
 - Menú: prueba de 7 días, precio vigente, niveles, demo de biblioteca y explicación comercial del servicio.
 - La bienvenida resume que es una plataforma de estudio autónomo y aclara que no incluye clases en vivo ni profesor particular.
-- Respuestas por reglas locales; no se presenta como tutor IA.
+- Precio, prueba, niveles y contratación conservan respuestas verificadas. Para consultas abiertas, el bot usa IA con el historial reciente y una guía de venta consultiva: identifica el objetivo del alumno, responde objeciones con datos confirmados y propone un siguiente paso concreto. No se presenta como profesor ni promete conversiones.
 - Firma validada mediante la biblioteca oficial `twilio/sdk`.
 - Cuenta y remitente permitidos verificados antes de acceder a la base.
 - Reintentos del mismo MessageSid devuelven la respuesta guardada sin
@@ -34,6 +34,9 @@ el proceso de Twilio. Esta implementación no modifica esa vinculación.
   confirma entrega al teléfono (no se configuró callback de entrega).
 - Número y chat almacenados en las tablas existentes, con aviso inicial
   y enlace a privacidad. No modifica usuarios ni pagos.
+- El filtro de spam se ejecuta antes de responder por Twilio; los hilos bloqueados se guardan para revisión, pero no generan mensajes salientes ni llamadas de IA.
+- La IA usa `OPENAI_API_KEY` ya configurada en Railway. Para desactivarla, establecer `WHATSAPP_SALES_AI_ENABLED=0`. El modelo opcional es `WHATSAPP_SALES_AI_MODEL` (por defecto `gpt-4o-mini`).
+- Para limitar consumo, por defecto se permiten hasta 6 respuestas de IA por contacto y 40 por día en total. Se pueden ajustar con `WHATSAPP_SALES_AI_MAX_PER_THREAD` y `WHATSAPP_SALES_AI_DAILY_LIMIT`; cada respuesta tiene un máximo de 120 tokens. Las preguntas frecuentes y el pago siguen usando reglas locales.
 - Desactivado por defecto. Sin credenciales responde 503; solicitudes sin
   firma válida responden 401. No hay bypass de firma para pruebas.
 
