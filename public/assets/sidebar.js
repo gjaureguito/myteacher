@@ -37,7 +37,7 @@ if(search&&searchStatus){
     if(books)books.open=query?true:initialBooksOpen;
     searchStatus.textContent=query
       ?(total===0?'No encontramos lecciones. Probá con otra palabra.':(total===1?'1 lección encontrada.':total+' lecciones encontradas.'))
-      :'Filtra los capítulos del menú por título o tema.';
+      :'';
   };
   search.addEventListener('input',filterLessons);
   search.addEventListener('keydown',event=>{
