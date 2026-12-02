@@ -1,26 +1,25 @@
-# Agente informativo de MyTeacher por WhatsApp
+# Asistente comercial de MyTeacher por WhatsApp
 
-El endpoint `/webhook/whatsapp.php` recibe mensajes de WhatsApp Cloud API, valida la firma de Meta y responde consultas frecuentes con información de MyTeacher.
+El endpoint `/webhook/whatsapp.php` recibe mensajes de WhatsApp Cloud API, valida la firma de Meta y responde consultas frecuentes con información pública de MyTeacher. Su tono es cercano y orientado a ayudar a decidir: explica beneficios y límites reales, responde dudas y propone un siguiente paso concreto.
 
-## Qué informa el agente
+## Qué ofrece y cómo guía la conversación
 
-- Cómo crear una cuenta y comenzar la prueba gratuita de 7 días.
-- Precio mensual y forma de contratación por Mercado Pago.
-- Recuperación de contraseña y acceso a la cuenta.
-- Niveles A1–C2 y test orientativo.
-- Contenidos, audios, ejercicios, talleres y seguimiento del progreso.
-- Que la plataforma es de estudio autónomo y no incluye clases en vivo ni certificación formal.
-- Cómo cancelar un plan desde Mi cuenta.
+- Explica la prueba gratuita de 7 días, sin tarjeta ni cobro automático.
+- Presenta el precio vigente del plan y lleva a la pantalla de contratación de Mercado Pago cuando la persona pregunta por el pago o quiere contratar.
+- Si la persona aún no tiene cuenta, el checkout la lleva al registro o inicio de sesión; el registro nuevo vuelve a la revisión de contratación.
+- Describe los niveles A1–C2, el test orientativo, la gramática en castellano, vocabulario, ejercicios con devolución explicada, lectura y escritura, audio, pronunciación compatible, situaciones, libros, talleres y seguimiento del progreso.
+- Informa con claridad que es estudio autónomo y que no ofrece clases en vivo, profesor particular ni certificación formal.
+- Orienta sobre acceso, recuperación de contraseña y cancelación desde Mi cuenta.
 
-El agente responde automáticamente con reglas locales y datos del sitio. No usa un modelo de IA externo, no deriva conversaciones a una persona y no procesa pagos. Si no reconoce la consulta, invita a reformularla o a consultar MyTeacher.
+El agente usa reglas locales y datos del sitio, no envía consultas a un modelo externo, no deriva las conversaciones a otra persona y no procesa pagos por WhatsApp. Mercado Pago y MyTeacher muestran el contrato y las condiciones antes de que el cliente confirme la contratación.
 
-## Privacidad
+## Registro de contactos y conversaciones
 
-- El número y los mensajes de texto entrantes y salientes se guardan en la base MySQL/SQLite de MyTeacher para mostrar el historial en `/admin/whatsapp.php`.
-- El panel es exclusivo para administradores; permite buscar por teléfono y fecha, leer la transcripción y eliminar el hilo.
-- Las conversaciones se conservan hasta que un administrador las elimina.
-- En la primera respuesta se informa al usuario sobre el registro del chat y se enlaza la política de privacidad.
-- El agente nunca solicita contraseñas, códigos de verificación ni datos de tarjeta.
+- El teléfono y los mensajes de texto entrantes y salientes se guardan en la base MySQL/SQLite de MyTeacher para el historial de `/admin/whatsapp.php`.
+- El panel es exclusivo para administradores. Permite filtrar por teléfono y fechas, revisar conversaciones completas y ver métricas de conversaciones y mensajes.
+- Los hilos se conservan hasta que un administrador los elimina.
+- La primera respuesta informa sobre el registro del chat y enlaza la política de privacidad.
+- El agente nunca pide contraseñas, códigos de verificación ni datos de tarjeta.
 
 ## Variables de entorno en Railway
 
