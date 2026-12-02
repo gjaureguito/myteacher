@@ -24,7 +24,7 @@
   <a href="/account.php"<?= $cur('/account.php') ?>><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Cuenta</span></a>
 </nav>
 <?php endif; ?>
-<script src="/assets/sidebar.js?v=3" defer></script>
+<script src="/assets/sidebar.js?v=4" defer></script>
 <script src="/assets/nav.js?v=1" defer></script>
 <script src="/assets/voice.js?v=5" defer></script>
 <script src="/assets/app.js?v=14" defer></script>

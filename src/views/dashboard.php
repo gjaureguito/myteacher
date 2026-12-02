@@ -6,18 +6,32 @@ $first = explode(' ', $u['name'])[0];
 <link rel="stylesheet" href="/assets/learning-route.css?v=1">
 <link rel="stylesheet" href="/assets/roadmap.css?v=1">
 <section class="wrap page learning-dashboard">
-  <?php trial_notice($u); ?>
-  <p><a href="/opinion.php">¿Cómo te está yendo? Compartí tu experiencia</a></p>
-  <p class="eyebrow">MYTEACHER · TU ESPACIO DE APRENDIZAJE</p>
-  <div class="dash-head">
+  <?php
+    $doneUnits = 0; $allSolved = 0; $allTotal = 0;
+    foreach ($lp as $p) { $allSolved += $p['solved']; $allTotal += $p['total']; }
+    $globalPct = $allTotal ? (int) round($allSolved * 100 / $allTotal) : 0;
+  ?>
+  <header class="dash-hero">
     <div>
+      <p class="eyebrow">TU ESPACIO DE APRENDIZAJE</p>
       <h1><span data-greet>Hola</span>, <?= e($first) ?></h1>
-      <p class="muted">Un lugar claro para avanzar, practicar y ver tu progreso.</p>
+      <p class="muted">Seguí tu ruta, practicá y mirá cómo avanzás, todo desde acá.</p>
     </div>
-    <span class="pill <?= $full ? 'pill-ok' : 'pill-demo' ?>"><?= e(sub_label($u)) ?></span>
-  </div>
+    <div class="dash-hero-side">
+      <span class="pill <?= $full ? 'pill-ok' : 'pill-demo' ?>"><?= e(sub_label($u)) ?></span>
+      <a class="dash-feedback" href="/opinion.php">¿Cómo te está yendo? Compartí tu experiencia</a>
+    </div>
+  </header>
+  <?php trial_notice($u); ?>
+  <ul class="dash-kpis" aria-label="Resumen de tu progreso">
+    <li style="--kpi:#1764b0"><span class="dash-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M6 15l4-4 3 3 5-6"/></svg></span><div><strong><?= $globalPct ?>%</strong><span>Avance total A1–C2</span><i class="dash-kpi-bar"><b style="width:<?= $globalPct ?>%"></b></i></div></li>
+    <li style="--kpi:#1f8a5b"><span class="dash-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg></span><div><strong><?= (int) $solvedTotal ?></strong><span>Ejercicios completados</span></div></li>
+    <li style="--kpi:#7a4fc2"><span class="dash-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg></span><div><strong><?= $performanceAccuracy===null ? '—' : $performanceAccuracy.'%' ?></strong><span><?= $performanceAccuracy===null ? 'Precisión: todavía sin intentos' : 'Precisión en tus respuestas' ?></span></div></li>
+    <li style="--kpi:#d4622a"><span class="dash-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg></span><div><strong data-count="<?= (int) $streak ?>"><?= (int) $streak ?></strong><span><?= (int) $streak === 1 ? 'día de racha' : 'días de racha' ?> · <b data-xp>0</b> XP</span></div></li>
+  </ul>
+  <details class="mt-route-caveat-details dash-kpi-help"><summary>¿Cómo se calculan estas métricas?</summary><p class="mt-route-caveat">El avance mide ejercicios resueltos; la precisión mide respuestas correctas sobre intentos, sin contar soluciones reveladas. Estas métricas orientan tu estudio, pero no certifican por sí solas el dominio del nivel.</p></details>
 <?php $startUnit=$last ?: q_one('SELECT id,title,level_code FROM units WHERE is_published=1 ORDER BY level_code,position LIMIT 1'); ?>
-  <div class="mt-dashboard-start">
+  <div class="dash-main">
     <article class="mt-start-main">
       <div class="mt-start-content">
         <p class="eyebrow" style="color:#d8e7f5!important"><?= $last ? 'SEGUÍ DONDE QUEDASTE' : 'TU PRIMERA CONVERSACIÓN' ?></p>
@@ -31,27 +45,24 @@ $first = explode(' ', $u['name'])[0];
         <span>LET’S PRACTICE</span>
       </div>
     </article>
-    <article class="mt-start-side">
-      <img class="mt-start-side-art" src="/assets/images/scene-cafe.jpg" width="96" height="128" alt="Cafetería, punto de partida para una conversación en inglés" loading="eager" decoding="async" style="display:block!important;width:96px;height:128px;object-fit:cover;border-radius:16px;opacity:1!important;visibility:visible!important">
-      <div class="mt-start-side-copy">
-        <span class="mt-badge">INGLÉS PARA LA VIDA REAL</span>
-        <h3>Practicá con situaciones cotidianas</h3>
-        <a class="mt-text-link" href="/situations.php">Elegir una situación <span aria-hidden="true">↗</span></a>
-      </div>
-    </article>
+    <div class="dash-side">
+      <a class="dash-tile dash-tile-professor" href="/profesor.php">
+        <span class="dash-tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></span>
+        <span><b>Profesor de conversación con IA</b><small><?= tutor_dialog_access(current_user())?'Diálogo activo':(tutor_enabled()?'Piloto disponible':'Conversación pausada') ?></small></span>
+        <span class="dash-tile-go" aria-hidden="true">→</span>
+      </a>
+      <a class="dash-tile" href="/situations.php">
+        <img src="/assets/images/scene-cafe.jpg" width="56" height="56" alt="" loading="eager" decoding="async">
+        <span><b>Practicá con situaciones cotidianas</b><small>Inglés para la vida real</small></span>
+        <span class="dash-tile-go" aria-hidden="true">→</span>
+      </a>
+      <a class="dash-tile" href="/review.php">
+        <span class="dash-tile-ico dash-tile-ico-warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></span>
+        <span><b>Reforzar lo que costó</b><small><?= $pendingReview ? (int) $pendingReview . ' ejercicios para repasar' : 'Sin pendientes por ahora' ?></small></span>
+        <span class="dash-tile-go" aria-hidden="true">→</span>
+      </a>
+    </div>
   </div>
-
-  <section class="mt-professor-feature" aria-labelledby="professor-feature-title">
-    <div class="mt-professor-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></div>
-    <div class="mt-professor-feature-copy"><p class="mt-professor-kicker">NUEVO EN MYTEACHER <span><?= tutor_dialog_access(current_user())?'Diálogo activo':(tutor_enabled()?'Piloto disponible':'Conversación pausada') ?></span></p><h2 id="professor-feature-title">Tu profesor de conversación con IA</h2><p>Un espacio para practicar inglés a tu ritmo. Conocé el piloto y revisá tu acceso.</p><p class="mt-professor-feature-note"><?= tutor_enabled()?'Servicio independiente de la cuota mensual.':'La conversación todavía está desactivada. No se realizan cobros ni se consume saldo.' ?></p></div>
-    <figure class="mt-professor-feature-image"><img src="/assets/images/conversation-v2-640.webp" width="240" height="160" alt="Estudiante conversando en inglés con su profesor en línea" loading="lazy" decoding="async"></figure>
-    <a class="mt-professor-feature-cta" href="/profesor.php">Abrir Profesor con IA <span aria-hidden="true">→</span></a>
-  </section>
-  <?php
-    $doneUnits = 0; $allSolved = 0; $allTotal = 0;
-    foreach ($lp as $p) { $allSolved += $p['solved']; $allTotal += $p['total']; }
-    $globalPct = $allTotal ? (int) round($allSolved * 100 / $allTotal) : 0;
-  ?>
   <section class="mt-roadmap" aria-labelledby="roadmap-heading">
     <p class="eyebrow">TU MAPA DE APRENDIZAJE</p>
     <h2 id="roadmap-heading">Tu recorrido de A1 a C2</h2>
@@ -91,17 +102,7 @@ $first = explode(' ', $u['name'])[0];
     </div>
     <div class="mt-route-progress"><div><strong><?= $routeDone ?> de <?= $routeTotal ?></strong> ejercicios resueltos en esta unidad</div><div class="mt-route-track" role="progressbar" aria-label="Avance de la unidad" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $routePct ?>"><span style="width:<?= $routePct ?>%"></span></div><b><?= $routePct ?>%</b></div>
     <?php endif; ?>
-    <div class="mt-route-metrics">
-      <div><strong><?= $performanceAccuracy===null ? 'Sin datos' : $performanceAccuracy.'%' ?></strong><span>Precisión en intentos evaluados</span></div>
-      <div><strong><?= (int)$solvedTotal ?></strong><span>Ejercicios completados</span></div>
-      <div><strong><?= $pendingReview ?></strong><span>Ejercicios pendientes de refuerzo</span></div>
-    </div>
-    <details class="mt-route-caveat-details"><summary>¿Cómo se calculan estas métricas?</summary><p class="mt-route-caveat">El avance mide ejercicios resueltos; la precisión mide respuestas correctas sobre intentos, sin contar soluciones reveladas. Estas métricas orientan tu estudio, pero no certifican por sí solas el dominio del nivel.</p></details>
   </section>
-  <div class="stat-row" aria-label="Tus hábitos de estudio">
-    <div class="stat flame"><span class="stat-ico" aria-hidden="true">🔥</span><div><strong data-count="<?= (int) $streak ?>"><?= (int) $streak ?></strong><span>días de racha</span></div></div>
-    <div class="stat"><span class="stat-ico" aria-hidden="true">⭐</span><div><strong data-xp>0</strong><span>puntos de experiencia</span></div></div>
-  </div>
 
 
 

@@ -77,7 +77,8 @@ function fmt_date(?string $utc): string
     if (!$utc) return '—';
     $d = new DateTime($utc, new DateTimeZone('UTC'));
     $d->setTimezone(new DateTimeZone(date_default_timezone_get()));
-    return $d->format('F j, Y');
+    $months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    return $d->format('j') . ' de ' . $months[(int) $d->format('n') - 1] . ' de ' . $d->format('Y');
 }
 
 /** Normaliza una respuesta escrita para comparar (minúsculas, sin espacios dobles ni puntuación final). */

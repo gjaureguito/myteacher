@@ -60,6 +60,7 @@ $description = match ($path) {
 <style>.mt-selection-menu{position:fixed;z-index:9999;display:grid;gap:4px;min-width:235px;padding:7px;background:var(--surface,#fff);color:inherit;border:1px solid #a9baca;border-radius:12px;box-shadow:0 12px 32px #0003}.mt-selection-menu[hidden]{display:none}.mt-selection-menu button{background:transparent;color:inherit;text-align:left;border:0;border-radius:7px;padding:9px;cursor:pointer}.mt-selection-menu button:hover{background:rgba(80,130,190,.15)}.dictionary-result{margin-top:18px;padding:17px;border:1px solid #bdcede;border-radius:14px}.dictionary-definition{white-space:pre-wrap;line-height:1.7}.dictionary-result label{display:block;margin-top:12px;font-weight:600}.dictionary-result input,.dictionary-result textarea,.dictionary-result select{display:block;width:100%;box-sizing:border-box;background:var(--surface,#fff);color:inherit;border:1px solid #9db6ca;border-radius:9px;padding:10px}</style><link rel="stylesheet" href="/assets/sidebar.css?v=7">
 <link rel="stylesheet" href="/assets/nav.css?v=5">
 <?php if ($u): ?><link rel="stylesheet" href="/assets/profesor-entry.css?v=2"><?php endif; ?>
+<link rel="stylesheet" href="/assets/app-shell.css?v=1">
 </head>
 <body class="site-modern<?= $u ? ' has-bottom-nav' : '' ?>">
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -122,17 +123,17 @@ $navCur = fn(string $p) => $path === $p ? ' aria-current="page"' : '';
     <span><b><?= e($u['name']) ?></b><small><?= e($u['email']) ?></small></span>
   </a>
   <nav class="mt-sidebar-links" aria-label="Secciones de MyTeacher">
+    <label class="mt-nav-search">
+      <span class="mt-nav-search-title">Buscar una lección</span>
+      <input id="mt-side-search" type="search" placeholder="Ej. presente simple" autocomplete="off" aria-label="Buscar lecciones por título o tema">
+      <small id="mt-side-search-status" role="status" aria-live="polite"></small>
+    </label>
     <a class="mt-professor-nav" href="/profesor.php"<?= $navCur('/profesor.php') ?>>
       <svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>
       <span><strong>Profesor con IA</strong><small><?= tutor_dialog_access(current_user())?'Diálogo activo →':(tutor_enabled()?'Conocé tu profesor →':'Piloto · conversación pausada') ?></small></span>
     </a>
-    <p class="mt-sidebar-heading">APRENDIZAJE</p>
+    <p class="mt-sidebar-heading">APRENDER</p>
     <a href="/dashboard.php"<?= $navCur('/dashboard.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Mis niveles</span></a>
-    <label class="mt-nav-search">
-      <span class="mt-nav-search-title">Buscar una lección</span>
-      <input id="mt-side-search" type="search" placeholder="Ej. presente simple" autocomplete="off" aria-label="Buscar lecciones por título o tema">
-      <small id="mt-side-search-status" role="status" aria-live="polite">Filtra los capítulos del menú.</small>
-    </label>
 <?php
     // Desglose de los libros dentro del menú: Libros de estudio > nivel > capítulos.
     require_once ROOT . '/src/study_book.php';
@@ -178,7 +179,6 @@ $navCur = fn(string $p) => $path === $p ? ' aria-current="page"' : '';
       </div>
     </details>
     <a href="/video-learning.php?lesson=1"<?= $navCur('/video-learning.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg><span>Ejercitación con videos</span></a>
-    <a href="/glossary.php"<?= $navCur('/glossary.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg><span>Mi glosario</span></a>
     <p class="mt-sidebar-heading">RECURSOS</p>
     <a href="/library.php"<?= $navCur('/library.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C3.5 4.5 5.5 4 7.5 4S11 4.5 12 5.5V20c-1-1-2.5-1.5-4.5-1.5S3.5 19 2 20zM22 5.5C20.5 4.5 18.5 4 16.5 4S13 4.5 12 5.5V20c1-1 2.5-1.5 4.5-1.5s4 .5 5.5 1.5z"/></svg><span>Biblioteca</span></a>
     <details class="mt-side-group mt-side-group-extra" data-side-group="dialogos-reales"<?= $path === '/life-dialogues.php' ? ' open' : '' ?>>
@@ -216,7 +216,9 @@ $navCur = fn(string $p) => $path === $p ? ' aria-current="page"' : '';
       </div>
     </details>
     <a href="/tutor.php"<?= $navCur('/tutor.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 0M8 5v3c0 5-2 8-5 10M5 12c1 2 4 4 7 5M13 20l5-12 5 12M15 16h6"/></svg><span>Diccionario</span></a>
-    <a href="/learning-path.php"<?= $navCur('/learning-path.php') ?>><span>Mi ruta y certificados</span></a>
+    <a href="/glossary.php"<?= $navCur('/glossary.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg><span>Mi glosario</span></a>
+    <p class="mt-sidebar-heading">MI PROGRESO</p>
+    <a href="/learning-path.php"<?= $navCur('/learning-path.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Mi ruta y certificados</span></a>
     <a href="/stats.php"<?= $navCur('/stats.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20V8"/></svg><span>Estadísticas</span></a>
     <a href="/placement.php"<?= $navCur('/placement.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>Test de nivel</span></a>
     <p class="mt-sidebar-heading">CUENTA</p>

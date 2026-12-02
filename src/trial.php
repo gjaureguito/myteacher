@@ -17,7 +17,7 @@ function trial_notice(array $u): void
     if (is_admin($u) || empty($u['trial_started_at'])) return;
     $paid = !empty($u['access_until']) && $u['access_until'] > now_utc();
     if ($paid) return;
-    echo '<aside class="panel" aria-label="Tu prueba gratuita"><h2>' . (trial_active($u) ? 'Tu prueba gratuita está activo' : 'Tu prueba gratuita terminó') . '</h2><p>';
+    echo '<aside class="panel" aria-label="Tu prueba gratuita"><h2>' . (trial_active($u) ? 'Tu prueba gratuita está activa' : 'Tu prueba gratuita terminó') . '</h2><p>';
     if (trial_active($u)) echo 'Tenés acceso completo hasta el ' . e(fmt_date($u['trial_ends_at'])) . '. ';
     echo 'No se realiza ningún cobro por terminar la prueba. Para continuar con acceso completo, elegí y pagá tu plan en Mercado Pago. Tu progreso se conserva.</p><a class="btn" href="/account.php">Ver precio y opciones de pago</a></aside>';
 }
