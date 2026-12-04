@@ -1,8 +1,16 @@
 <link rel="stylesheet" href="/assets/book.css?v=3">
 <link rel="stylesheet" href="/assets/book-theory.css?v=1">
-<?php require_once ROOT . '/src/book_theory.php'; ?>
+<?php require_once ROOT . '/src/book_theory.php'; require_once ROOT . '/src/unit_illustration.php'; ?>
 <style>
 .focus-study{padding:clamp(20px,4vw,38px);border-radius:24px;background:linear-gradient(135deg,#eef4ff,#f1faf7);color:#172b50;margin-bottom:18px}.focus-study h2{font-size:clamp(1.4rem,3vw,2rem);line-height:1.3}.focus-study p{line-height:1.7;max-width:70ch}.focus-study figure{margin:20px 0;padding:20px;background:#fff;border-radius:16px}.focus-study blockquote{font-size:1.4rem;font-weight:700;margin:0 0 12px}.focus-study figcaption{margin-top:12px;line-height:1.6}.focus-extra{margin:12px 0;border:1px solid #dce5ef;border-radius:14px;padding:16px}.focus-extra>summary{cursor:pointer;font-weight:700;color:#244b77}.focus-extra[open]>summary{margin-bottom:16px}
+.book-study-visual{margin:22px 0 26px;padding:12px;background:#fff;border:1px solid #dbe4ed;border-radius:18px;box-shadow:0 10px 28px rgba(30,55,85,.08)}
+.book-study-visual img{display:block;width:100%;height:auto;max-height:430px;object-fit:cover;border-radius:12px}
+.book-study-visual figcaption{padding:10px 6px 2px;color:#526276;line-height:1.55}
+.book-learning-route{margin:22px 0 28px;padding:20px clamp(16px,3vw,28px);border-radius:18px;background:#f5f8fc;border:1px solid #dbe4ed;color:#233047}
+.book-learning-route strong{display:block;margin-bottom:10px;color:#173d68;font-size:1.08rem}
+.book-learning-route ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding-left:22px}
+.book-learning-route li{padding-right:10px;line-height:1.55}
+@media(max-width:650px){.book-learning-route ol{grid-template-columns:1fr;gap:8px}}
 </style>
 <section class="wrap page book-page">
   <nav class="crumbs" aria-label="Ruta"><a href="/dashboard.php">Mis niveles</a> / <a href="/level.php?code=<?= e($code) ?>"><?= e(strtoupper($code)) ?></a> / <a href="/book.php?code=<?= e($code) ?>">Libro de estudio</a></nav>
@@ -55,6 +63,7 @@
 <p class="edition-foot"><a href="/dashboard.php">Volver a mi sesión</a></p>
 </article>
 <?php elseif ($chapterUnit): ?>
+        <?php $bookIllustration = unit_illustration($chapterUnit); ?>
         <div class="focus-study">
           <a href="/dashboard.php">← Volver a mi sesión</a>
           <?php if ($chapter): ?>
@@ -65,6 +74,16 @@
           <a class="btn" href="/unit.php?id=<?= (int)$chapterUnit['id'] ?>#t-practice">Practicar lo aprendido →</a>
           <?php endif; ?>
         </div>
+        <?php if ($bookIllustration): ?>
+        <figure class="book-study-visual">
+          <img src="<?= e($bookIllustration['src']) ?>" alt="<?= e($bookIllustration['alt']) ?>" width="1200" height="600" loading="lazy" decoding="async">
+          <figcaption><?= e($bookIllustration['caption']) ?></figcaption>
+        </figure>
+        <?php endif; ?>
+        <nav class="book-learning-route" aria-label="Ruta de aprendizaje del capítulo">
+          <strong>Estudiá el tema en tres pasos</strong>
+          <ol><li>Comprendé la idea y cuándo se usa.</li><li>Observá los ejemplos explicados y el contexto.</li><li>Practicá, revisá las respuestas y usá el inglés.</li></ol>
+        </nav>
         <details class="focus-extra" id="chapter-contents"><summary>Mi progreso y secciones del capítulo</summary>
         <nav class="chapter-contents"  aria-label="Índice de lectura del capítulo">
           <strong>Contenido de este capítulo</strong>
@@ -107,7 +126,7 @@
           <figcaption><?= e($scene['caption']) ?></figcaption>
         </figure>
         <?php endif; ?>
-<section class="theory book-theory" id="chapter-theory" data-unit-id="<?= (int)$chapterUnit['id'] ?>"><h2>Fundamentos: qué significa y cómo se utiliza</h2><p class="book-section-lead">Leé las explicaciones en orden. Identificá la regla, observá la estructura y compará los ejemplos antes de pasar a los ejercicios.</p><?= book_theory($chapterUnit['theory_html'], ['unit' => (int) $chapterUnit['position'], 'title' => $chapterUnit['title']]) /* trusted published curriculum */ ?></section>
+<section class="theory book-theory" id="chapter-theory" data-unit-id="<?= (int)$chapterUnit['id'] ?>"><h2>Fundamentos: qué significa y cómo se utiliza</h2><p class="book-section-lead">Leé las explicaciones en orden. Identificá la regla, observá la estructura y compará los ejemplos antes de pasar a los ejercicios.</p><?= book_theory($chapterUnit['theory_html'], ['unit' => (int) $chapterUnit['position'], 'title' => $chapterUnit['title'], 'summary' => $chapterUnit['summary']]) /* trusted published curriculum */ ?></section>
         <?php if ($chapter): require __DIR__ . '/study_chapter.php'; else: ?><section class="book-section"><h2>Comprobá lo aprendido</h2><p>Explicá con tus palabras cuándo se utiliza la estructura de este capítulo. Creá dos ejemplos propios y luego resolvé la práctica de la unidad.</p></section><?php endif; ?>
         <?php $words = json_decode($chapterUnit['vocab_json'], true) ?: []; if ($words): ?>
         <section class="book-section"><h2>Vocabulario para usar en contexto</h2><p>Elegí cinco expresiones e inventá una oración que las conecte con tu vida o con el tema del capítulo.</p><dl class="book-glossary"><?php foreach ($words as $word): ?><div><dt lang="en"><?= e($word[0]) ?></dt><dd><?= e($word[1]) ?></dd></div><?php endforeach; ?></dl></section>
