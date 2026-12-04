@@ -16,7 +16,7 @@
     <article class="book-paper">
       <?php if ($chapterUnit && $chapterUnit['slug'] === 'a1-present-simple'): ?>
 <style>
-.book-page:has(.editorial-lesson) .book-cover{display:none}.editorial-lesson{max-width:850px;margin:auto;color:#233047;font:17px/1.7 Georgia,serif}.editorial-lesson h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1;margin:.3em 0}.editorial-lesson h2{font-size:1.55rem;border-bottom:1px solid #d9e0e7;padding-bottom:.35em;margin-top:1.6em}.editorial-lesson .edition{font:700 12px/1.5 system-ui;letter-spacing:.15em;color:#356b83}.editorial-lesson table{width:100%;border-collapse:collapse;font:inherit}.editorial-lesson td,.editorial-lesson th{padding:10px;text-align:left;border-bottom:1px solid #d9e0e7}.editorial-lesson th{background:#edf3f7}.editorial-lesson aside{border-left:4px solid #b88b42;background:#fff9ed;padding:14px 20px;margin:20px 0}.editorial-lesson .speak{font:600 13px system-ui;margin-left:8px}.editorial-lesson details{margin:16px 0}.editorial-lesson summary{cursor:pointer;font-weight:bold}.editorial-lesson .edition-foot{border-top:1px solid #d9e0e7;padding-top:20px}.editorial-lesson svg{width:100%;height:auto;max-height:150px}
+.book-page:has(.editorial-lesson) .book-cover{display:none}.editorial-lesson{max-width:850px;margin:auto;color:#233047;font-family:inherit;font-size:17px;line-height:1.7}.editorial-lesson h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1;margin:.3em 0}.editorial-lesson h2{font-size:1.55rem;border-bottom:1px solid #d9e0e7;padding-bottom:.35em;margin-top:1.6em}.editorial-lesson .edition{font:700 12px/1.5 system-ui;letter-spacing:.15em;color:#356b83}.editorial-lesson table{width:100%;border-collapse:collapse;font:inherit}.editorial-lesson td,.editorial-lesson th{padding:10px;text-align:left;border-bottom:1px solid #d9e0e7}.editorial-lesson th{background:#edf3f7}.editorial-lesson aside{border-left:4px solid #b88b42;background:#fff9ed;padding:14px 20px;margin:20px 0}.editorial-lesson .speak{font:600 13px system-ui;margin-left:8px}.editorial-lesson details{margin:16px 0}.editorial-lesson summary{cursor:pointer;font-weight:bold}.editorial-lesson .edition-foot{border-top:1px solid #d9e0e7;padding-top:20px}.editorial-lesson svg{width:100%;height:auto;max-height:150px}
 </style>
 <article class="editorial-lesson">
 <p class="edition">MYTEACHER · A1 · STUDY GUIDE</p>
@@ -29,9 +29,26 @@
 <table><thead><tr><th>Forma</th><th>Ejemplo</th></tr></thead><tbody><tr><td>I / you / we / they + verb</td><td>I work.</td></tr><tr><td>He / she / it + verb + s</td><td>She works.</td></tr><tr><td>Don't / doesn't + verb</td><td>She doesn't work.</td></tr><tr><td>Do / does + subject + verb?</td><td>Does she work?</td></tr></tbody></table>
 <aside><strong>Remember</strong><br>Después de does o doesn't, el verbo vuelve a su forma base: Does she work? No: Does she works?</aside>
 <p>Algunos verbos agregan -es (go → goes, watch → watches); consonante + y cambia a -ies (study → studies). Have cambia a has.</p>
-<h2>03 · Recall and practise</h2><p>Sin mirar la tabla, completá las frases. Después abrí las respuestas.</p>
-<ol><li>She ___ (study) English every day.</li><li>He ___ (not work) on Sundays.</li><li>___ you live in Argentina?</li></ol>
-<details><summary>Comprobar respuestas</summary><p>1. studies · 2. doesn't work · 3. Do.</p></details>
+<h2>03 · Recall and practise</h2>
+<p>Elegí la opción correcta para completar cada frase. Comprobá tu respuesta y leé la explicación.</p>
+<style>.editorial-quiz fieldset{border:0;border-bottom:1px solid #d9e0e7;padding:16px 0;margin:0;min-width:0}.editorial-quiz legend{font-weight:650;padding-top:12px}.editorial-quiz label{display:inline-flex;align-items:center;gap:8px;border:1px solid #cbd5e1;border-radius:8px;padding:8px 14px;margin:5px 5px 5px 0;cursor:pointer}.editorial-quiz label:has(input:checked){background:#e8f2ff;border-color:#356b83}.editorial-quiz .quiz-feedback{margin:8px 0;font-weight:600}.editorial-quiz .quiz-score{font-weight:700}</style>
+<div class="editorial-quiz" id="editorial-quiz">
+<?php $pilotQuestions = [
+['She ___ English every day.', ['study','studies','studying'], 1, 'Con she, study cambia a studies.'],
+['He ___ on Sundays.', ["don't work","doesn't works","doesn't work"], 2, "Después de doesn't usamos el verbo base: work."],
+['___ you live in Argentina?', ['Do','Does','Are'], 0, 'Con you usamos Do para formular preguntas en presente simple.'],
+['My brother ___ TV at night.', ['watch','watches','watchs'], 1, 'Con he, watch agrega -es.'],
+['Does she ___ coffee?', ['drinks','drink','drinking'], 1, 'Después de Does usamos drink, sin -s.']
+]; foreach ($pilotQuestions as $qi => [$sentence,$options,$correct,$explanation]): ?>
+<fieldset data-correct="<?= (int)$correct ?>" data-explanation="<?= e($explanation) ?>"><legend><?= $qi+1 ?>. <?= e($sentence) ?></legend>
+<?php foreach ($options as $oi => $option): ?><label><input type="radio" name="pilot-<?= $qi ?>" value="<?= $oi ?>"> <?= e($option) ?></label><?php endforeach; ?>
+<div><button type="button" class="btn btn-sm" data-check>Comprobar</button></div><p class="quiz-feedback" role="status"></p></fieldset>
+<?php endforeach; ?>
+<p class="quiz-score" aria-live="polite">0 de 5 correctas</p>
+</div>
+<script>
+(function(){const quiz=document.getElementById('editorial-quiz');if(!quiz)return;const fields=[...quiz.querySelectorAll('fieldset')];function score(){quiz.querySelector('.quiz-score').textContent=fields.filter(f=>f.dataset.passed==='1').length+' de '+fields.length+' correctas';}fields.forEach(f=>{const feedback=f.querySelector('.quiz-feedback');f.addEventListener('change',()=>{delete f.dataset.passed;feedback.textContent='';score();});f.querySelector('[data-check]').addEventListener('click',()=>{const selected=f.querySelector('input:checked');if(!selected){feedback.textContent='Elegí una opción primero.';return;}const ok=selected.value===f.dataset.correct;f.dataset.passed=ok?'1':'0';feedback.textContent=(ok?'✓ Correcto. ':'Intentá nuevamente. ')+f.dataset.explanation;feedback.style.color=ok?'#17633c':'#9a3412';score();});});})();
+</script>
 <h2>04 · Use it</h2><p>Contá tres cosas que hacés todos los días y una que hace otra persona. Leelas en voz alta. Mañana, intentá recordarlas sin mirar.</p>
 <p><a class="btn" href="/unit.php?id=<?= (int)$chapterUnit['id'] ?>#t-practice">Continuar con la práctica →</a></p>
 <details class="edition-foot"><summary>Material complementario y progreso</summary><p><a href="/book-pdf.php?code=a1&amp;chapter=a1-present-simple">Descargar PDF</a> · <a href="/stats.php">Mi progreso</a></p><section id="chapter-theory"><?= book_theory($chapterUnit['theory_html'], ['unit'=>(int)$chapterUnit['position'],'title'=>$chapterUnit['title']]) ?></section><?php if ($chapter): require __DIR__ . '/study_chapter.php'; endif; ?></details>
