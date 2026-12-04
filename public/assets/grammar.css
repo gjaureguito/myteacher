@@ -39,3 +39,20 @@ html[data-theme=dark] .site-modern .grammar-page .grammar-full-theory .tip{backg
 html[data-theme=dark] .site-modern .grammar-page .grammar-full-theory .warn{background:#3d3424;border-color:#786035;color:#f4e0ba}
 html[data-theme=dark] .site-modern .grammar-page .grammar-full-theory table th{background:#25445e;color:#d6ebfc}
 html[data-theme=dark] .site-modern .grammar-page .grammar-full-theory table tbody tr:nth-child(even){background:#1a3348}
+
+/* Cuaderno guiado: una ruta clara y apoyos visuales para cada tema. */
+.grammar-learning-route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 28px}
+.grammar-learning-route>a{display:grid;grid-template-columns:34px 1fr;column-gap:10px;align-content:start;min-height:96px;padding:15px;border:1px solid #d8e5f0;border-radius:14px;background:linear-gradient(145deg,#fff,#f5faff);color:#20384f;text-decoration:none}
+.grammar-learning-route>a:hover,.grammar-learning-route>a:focus-visible{border-color:#8db9df;box-shadow:0 8px 22px #145ba51a}
+.grammar-learning-route>a>span{grid-row:span 2;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#e6f1fb;color:#145ba5;font-weight:800}
+.grammar-learning-route strong{font-size:.91rem;line-height:1.35}
+.grammar-learning-route small{margin-top:5px;color:#536a80;font-size:.76rem;line-height:1.5}
+.grammar-error-example{margin:18px 0;padding:17px;border:1px solid #f2d9cf;border-left:4px solid #d36a42;border-radius:12px;background:#fff8f4}
+.grammar-error-example>strong{display:block;margin-bottom:9px;color:#8f3d20}
+.grammar-error-example p{margin:6px 0;font-weight:700}
+.grammar-error-example del{color:#a74635;text-decoration-thickness:2px}
+.grammar-error-example ins{color:#187650;text-decoration:none}
+.grammar-error-example small{display:block;margin-top:8px;color:#526276;line-height:1.55}
+.grammar-think-first{padding:10px 13px;border-radius:9px;background:#f3f8fd;color:#405b73;font-size:.88rem;line-height:1.6}
+@media(max-width:900px){.grammar-learning-route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.grammar-learning-route{grid-template-columns:1fr;gap:8px}.grammar-learning-route>a{min-height:0}}
