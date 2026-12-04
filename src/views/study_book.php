@@ -27,7 +27,18 @@
         <style>
           .book-page:has(.learning-unit) .book-cover{display:none}
           .learning-unit{--lu-ink:#28323a;--lu-muted:#5b6268;--lu-accent:#285d64;--lu-line:#d8d5cc;--lu-soft:#f5f3ed;max-width:860px;margin:0 auto;padding:0 clamp(8px,2vw,22px);color:var(--lu-ink);font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.78}
-          .lu-header{padding:12px 0 24px;border-radius:0;background:transparent;color:var(--lu-ink);border-bottom:2px solid #285d64;margin:0 0 20px}
+          .lu-header{padding:18px 0 26px;border-radius:0;background:transparent;color:var(--lu-ink);border-bottom:2px solid #285d64;margin:0 0 20px}
+          .lu-cover-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr);gap:clamp(22px,4vw,42px);align-items:center}
+          .lu-cover-copy{max-width:620px}
+          .lu-photo{margin:0;padding:8px;border:1px solid #d8d5cc;border-radius:4px;background:#fff;box-shadow:0 15px 35px rgba(24,49,65,.12);transform:rotate(1deg)}
+          .lu-photo img{display:block;width:100%;height:320px;max-height:none;object-fit:cover;border-radius:2px}
+          .lu-photo figcaption{padding:9px 6px 2px;color:#5b6268;font-size:.82rem;font-style:italic}
+          .lu-discovery{position:relative;margin:28px 0 36px;padding:22px clamp(18px,4vw,30px);border-top:1px solid #c8d8cf;border-bottom:1px solid #c8d8cf;background:linear-gradient(110deg,#f4f7f2,#eef4f6);scroll-margin-top:100px}
+          .lu-discovery-kicker{font-family:system-ui,sans-serif;color:#42665f;font-size:.72rem;letter-spacing:.13em;font-weight:850;text-transform:uppercase}
+          .lu-discovery h2{margin:.3rem 0 .6rem!important;color:#173e51;font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.3rem,2.6vw,1.8rem)}
+          .lu-discovery-prompt{padding:14px 18px;background:white;border-left:4px solid #c99a42;font-size:1.08rem;font-weight:700}
+          .lu-discovery details{margin-top:12px}
+          .lu-discovery details[open]{padding-top:12px;border-top:1px solid #d8d5cc}
           .lu-kicker{font-family:system-ui,sans-serif;font-size:.72rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#526f70;margin:0 0 12px}
           .lu-header h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.1rem,5vw,3rem);line-height:1.08;margin:.15em 0 .35em;color:#173f49}
           .lu-header p{max-width:68ch;margin:.4em 0;line-height:1.65}
@@ -37,9 +48,6 @@
           .lu-route a{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--lu-line);border-radius:999px;color:var(--lu-accent);background:#fff;text-decoration:none;font-size:.88rem;font-weight:750}
           .lu-route a:hover,.lu-route a:focus-visible{background:var(--lu-soft);text-decoration:underline}
           .lu-route b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e3eef1;font-size:.75rem}
-          .lu-photo{margin:0 0 30px;padding:10px;border:1px solid var(--lu-line);border-radius:18px;background:#fff;box-shadow:0 12px 32px rgba(24,49,65,.07)}
-          .lu-photo img{display:block;width:100%;height:auto;max-height:450px;object-fit:cover;border-radius:12px}
-          .lu-photo figcaption{padding:10px 8px 2px;color:var(--lu-muted);font-size:.9rem}
           .lu-section{margin:32px 0;padding:0 0 28px;border-bottom:1px solid var(--lu-line);scroll-margin-top:100px}
           .lu-section:last-of-type{border-bottom:0}
           .lu-section-heading{display:flex;align-items:flex-start;gap:14px;margin:0 0 16px}
@@ -65,14 +73,19 @@
           .learning-unit .book-section{margin-top:20px}
           .learning-unit .book-next-actions{gap:10px}
           .learning-unit .book-glossary{margin-top:14px}
-          @media(max-width:650px){.learning-unit{font-size:16px}.lu-route{gap:6px}.lu-route a{font-size:.82rem;padding:7px 10px}.lu-section-intro{margin-left:0}.lu-photo img{max-height:280px}}
+          @media(max-width:650px){.learning-unit{font-size:16px}.lu-route{gap:6px}.lu-route a{font-size:.82rem;padding:7px 10px}.lu-section-intro{margin-left:0}.lu-cover-grid{grid-template-columns:1fr}.lu-photo{transform:none}.lu-photo img{height:250px}}
           @media print{.lu-route,.lu-example button,.book-next-actions{display:none!important}.lu-header{background:white;color:#111;border-bottom:2px solid #555;padding:18px 0}.lu-header h1{color:#111}.lu-photo,.lu-rule-card,.lu-apply,.lu-example{break-inside:avoid;box-shadow:none}}
         </style>
         <article class="learning-unit">
           <header class="lu-header">
-            <p class="lu-kicker">MyTeacher · Libro de estudio · <?= e(strtoupper($code)) ?> · Unidad <?= (int) $chapterUnit['position'] ?></p>
-            <h1><?= e($chapterUnit['title']) ?></h1>
-            <div class="lu-objective"><strong>Al terminar vas a poder</strong><?= e($chapter['goal'] ?? $chapterUnit['summary']) ?></div>
+            <div class="lu-cover-grid">
+              <div class="lu-cover-copy">
+                <p class="lu-kicker">MyTeacher · Libro de estudio · <?= e(strtoupper($code)) ?> · Unidad <?= (int) $chapterUnit['position'] ?></p>
+                <h1><?= e($chapterUnit['title']) ?></h1>
+                <div class="lu-objective"><strong>En esta unidad vas a descubrir</strong><?= e($chapter['goal'] ?? $chapterUnit['summary']) ?></div>
+              </div>
+              <?php if ($bookIllustration): ?><figure class="lu-photo"><img src="<?= e($bookIllustration['src']) ?>" alt="<?= e($bookIllustration['alt']) ?>" width="1200" height="600" loading="lazy" decoding="async"><figcaption><?= e($bookIllustration['caption']) ?></figcaption></figure><?php endif; ?>
+            </div>
           </header>
 
           <nav class="chapter-contents" aria-label="Contenido de la unidad">
@@ -88,7 +101,15 @@
             </ol>
           </nav>
 
-          <?php if ($bookIllustration): ?><figure class="lu-photo"><img src="<?= e($bookIllustration['src']) ?>" alt="<?= e($bookIllustration['alt']) ?>" width="1200" height="600" loading="lazy" decoding="async"><figcaption><?= e($bookIllustration['caption']) ?></figcaption></figure><?php endif; ?>
+          <?php if ($chapter && !empty($chapter['practice'])): [$hookPrompt, $hookAnswer, $hookWhy] = $chapter['practice'][0]; ?>
+          <section class="lu-discovery" aria-label="Desafío de entrada">
+            <p class="lu-discovery-kicker">Un desafío para empezar</p>
+            <h2>¿Qué respuesta elegirías?</h2>
+            <p class="lu-discovery-prompt"><?= e($hookPrompt) ?></p>
+            <p>Probá resolverlo antes de leer la explicación. Después abrí la respuesta para comparar tu razonamiento.</p>
+            <details><summary>Revelar respuesta explicada</summary><p><strong>Respuesta:</strong> <?= e($hookAnswer) ?></p><p><?= e($hookWhy) ?></p></details>
+          </section>
+          <?php endif; ?>
 
           <section class="lu-section" id="lu-example">
             <div class="lu-section-heading"><span class="lu-section-number">1</span><h2>Observá el inglés en contexto</h2></div>
@@ -118,7 +139,7 @@
           <section class="lu-section" id="lu-practice">
             <div class="lu-section-heading"><span class="lu-section-number">4</span><h2>Actividades guiadas</h2></div>
             <p class="lu-section-intro">Resolvé cada consigna, comprobá tu respuesta y leé por qué es correcta. Si te equivocás, volvé a la regla y probá de nuevo.</p>
-            <?php if ($chapter): $editorialPracticeOnly = true; require __DIR__ . '/study_chapter.php'; unset($editorialPracticeOnly); else: ?><a class="btn" href="/unit.php?id=<?= (int)$chapterUnit['id'] ?>#t-practice">Abrir la práctica guiada →</a><?php endif; ?>
+            <?php if ($chapter): $editorialPracticeOnly = true; $editorialSkipPracticeCount = 1; require __DIR__ . '/study_chapter.php'; unset($editorialPracticeOnly, $editorialSkipPracticeCount); else: ?><a class="btn" href="/unit.php?id=<?= (int)$chapterUnit['id'] ?>#t-practice">Abrir la práctica guiada →</a><?php endif; ?>
           </section>
 
           <section class="lu-section" id="lu-apply">
