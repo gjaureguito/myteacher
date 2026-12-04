@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="/assets/book.css?v=9">
+<link rel="stylesheet" href="/assets/book.css?v=10">
 <link rel="stylesheet" href="/assets/book-theory.css?v=1">
 <?php require_once ROOT . '/src/book_theory.php'; require_once ROOT . '/src/unit_illustration.php'; ?>
 <style>
