@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="/assets/book.css?v=12">
+<link rel="stylesheet" href="/assets/book.css?v=13">
 <link rel="stylesheet" href="/assets/book-theory.css?v=1">
 <?php require_once ROOT . '/src/book_theory.php'; require_once ROOT . '/src/unit_illustration.php'; ?>
 <style>
@@ -88,18 +88,8 @@
             </div>
           </header>
 
-          <nav class="chapter-contents" aria-label="Contenido de la unidad">
-            <strong>Contenido de la unidad</strong>
-            <p class="chapter-progress-help">Recorrido del capítulo</p>
-            <ol>
-              <li><a href="#lu-example">Inglés en contexto</a></li>
-              <li><a href="#lu-rule">Desarrollo teórico</a></li>
-              <li><a href="#lu-vocabulary">Vocabulario clave</a></li>
-              <li><a href="#lu-practice">Actividades guiadas</a></li>
-              <li><a href="#lu-apply">Producción personal</a></li>
-              <li><a href="#lu-review">Repaso de la unidad</a></li>
-            </ol>
-          </nav>
+          <div class="book-x-layout">
+          <div class="book-x-feed" aria-label="Contenido de la unidad">
 
           <?php if ($chapter && !empty($chapter['practice'])): [$hookPrompt, $hookAnswer, $hookWhy] = $chapter['practice'][0]; ?>
           <section class="lu-discovery" aria-label="Desafío de entrada">
@@ -156,7 +146,34 @@
           </section>
 
           <section class="book-section book-practice" id="chapter-platform-practice"><h3>Seguí practicando</h3><p>Reforzá el contenido con los ejercicios de la unidad, el cuaderno de gramática o el material descargable.</p><div class="book-next-actions"><a class="btn" href="/unit.php?id=<?= (int) $chapterUnit['id'] ?>#t-practice">Continuar con ejercicios →</a><a class="btn btn-ghost" href="/grammar.php?id=<?= (int) $chapterUnit['id'] ?>">Abrir cuaderno de gramática</a><a class="btn btn-ghost" href="/book-pdf.php?code=<?= e($code) ?>&amp;chapter=<?= e($chapterUnit['slug']) ?>">Descargar PDF</a></div></section>
-          <p class="edition-foot"><a href="/dashboard.php">Volver al panel de aprendizaje</a></p>
+          <p class="edition-foot"><a href="/dashboard.php">Volver al panel de aprendizaje</a></p></p>
+        </div>
+        <aside class="book-x-rail" aria-label="Panel de estudio">
+          <nav class="chapter-contents" aria-label="Contenido de la unidad">
+            <strong>Contenido de la unidad</strong>
+            <p class="chapter-progress-help">Recorrido del capítulo</p>
+            <ol>
+              <li><a href="#lu-example">Inglés en contexto</a></li>
+              <li><a href="#lu-rule">Desarrollo teórico</a></li>
+              <li><a href="#lu-vocabulary">Vocabulario clave</a></li>
+              <li><a href="#lu-practice">Actividades guiadas</a></li>
+              <li><a href="#lu-apply">Producción personal</a></li>
+              <li><a href="#lu-review">Repaso de la unidad</a></li>
+            </ol>
+          </nav>
+          <section class="book-x-rail-card">
+            <p class="book-x-rail-label">HERRAMIENTAS</p>
+            <h2>Seguí practicando</h2>
+            <a href="/unit.php?id=<?= (int) $chapterUnit['id'] ?>#t-practice">Ejercicios interactivos <span aria-hidden="true">↗</span></a>
+            <a href="/grammar.php?id=<?= (int) $chapterUnit['id'] ?>">Cuaderno de gramática <span aria-hidden="true">↗</span></a>
+            <a href="/book-pdf.php?code=<?= e($code) ?>&amp;chapter=<?= e($chapterUnit['slug']) ?>">Descargar PDF <span aria-hidden="true">↓</span></a>
+          </section>
+          <section class="book-x-rail-card book-x-study-note">
+            <p class="book-x-rail-label">UNA SUGERENCIA</p>
+            <p>Leé el ejemplo, encontrá la regla y probá usarla con una frase propia.</p>
+          </section>
+        </aside>
+      </div>
         </article>
         <nav class="book-pagination" aria-label="Capítulos"><?php if ($previous): ?><a href="/book.php?code=<?= e($code) ?>&amp;chapter=<?= e($previous['slug']) ?>">← <?= e($previous['title']) ?></a><?php endif; ?><?php if ($next): ?><a href="/book.php?code=<?= e($code) ?>&amp;chapter=<?= e($next['slug']) ?>"><?= e($next['title']) ?> →</a><?php else: ?><a href="/book.php?code=<?= e($code) ?>#project">Proyecto de cierre →</a><?php endif; ?></nav>
       <?php else: ?><ul><?php foreach ($book['outcomes'] as $outcome): ?><li><?= e($outcome) ?></li><?php endforeach; ?></ul>
