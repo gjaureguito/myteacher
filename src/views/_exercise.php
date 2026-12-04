@@ -4,6 +4,7 @@
  * Espera $exList: filas con id, type, prompt, data_json, skill, solved (y opcionalmente unit_title/unit_id).
  * $groupBySkill: muestra encabezados de sección cuando cambia la habilidad.
  */
+$grammarNotebook = $grammarNotebook ?? false;
 $labels = skill_labels();
 $prevPassage = null;
 $prevSkill = null;
@@ -69,7 +70,7 @@ $n = 0;
     <p class="ex-instruction"><?= e($instruction) ?></p>
 
     <?php if ($type === 'cloze'): $gapIndex = 0; ?>
-      <p class="cloze-passage" lang="en"><?= nl2br(preg_replace_callback('/_{3,}/', static function () use (&$gapIndex) { $i = $gapIndex++; return '<input class="gap cloze-gap" data-gap="' . $i . '" aria-label="Palabra faltante ' . ($i + 1) . '" autocomplete="off" autocapitalize="off" spellcheck="false">'; }, e($data['paragraph'] ?? ''))) ?></p>
+      <p class="cloze-passage" lang="en"><?= nl2br(preg_replace_callback('/_{3,}/', static function () use (&$gapIndex, $ex, $grammarNotebook) { $i = $gapIndex++; if (!empty($grammarNotebook) && !empty($ex['notebook_gaps'][$i])) { $options = '<option value="">Elegí…</option>' . implode('', array_map(static fn($option) => '<option value="' . e($option) . '">' . e($option) . '</option>', $ex['notebook_gaps'][$i])); return '<select class="gap cloze-gap" data-gap="' . $i . '" aria-label="Elegí la palabra ' . ($i + 1) . '">' . $options . '</select>'; } return '<input class="gap cloze-gap" data-gap="' . $i . '" aria-label="Palabra faltante ' . ($i + 1) . '" autocomplete="off" autocapitalize="off" spellcheck="false">'; }, e($data['paragraph'] ?? ''))) ?></p>
     <?php endif; ?>
 
     <?php if (in_array($type, ['listen', 'dictation', 'speak'], true)): ?>
