@@ -5,7 +5,11 @@ $total = count($exercises);
 <link rel="stylesheet" href="/assets/book.css?v=2">
 <link rel="stylesheet" href="/assets/practice-reference.css?v=3">
 <link rel="stylesheet" href="/assets/book-theory.css?v=1">
-<?php require_once ROOT . '/src/book_theory.php'; ?>
+<?php
+require_once ROOT . '/src/book_theory.php';
+require_once ROOT . '/src/unit_illustration.php';
+$illustration = unit_illustration($unit);
+?>
 <section class="wrap page unit-page" style="--lv: <?= e($color) ?>">
   <p class="crumbs"><a href="/dashboard.php">Mis niveles</a> / <a href="/level.php?code=<?= e($unit['level_code']) ?>"><?= e(strtoupper($unit['level_code'])) ?></a> / Unidad <?= (int) $unit['position'] ?></p>
   <header class="unit-head">
@@ -42,6 +46,12 @@ $total = count($exercises);
 
   <div class="tabpanel theory" id="t-theory" role="tabpanel" aria-labelledby="tab-theory">
     <h2>Teoría de esta unidad</h2><p class="muted">Leé el desarrollo del libro para estudiar el tema de forma ordenada. Este apartado sirve como consulta rápida antes de resolver los ejercicios.</p><p><a class="btn btn-sm" href="/book.php?code=<?= e($unit['level_code']) ?>&amp;chapter=<?= e($unit['slug']) ?>">Leer el capítulo completo en el libro</a></p>
+    <?php if ($illustration): ?>
+    <figure class="unit-visual" style="max-width:900px;margin:20px auto 28px">
+      <img src="<?= e($illustration['src']) ?>" alt="<?= e($illustration['alt']) ?>" width="1200" height="600" loading="lazy" style="display:block;width:100%;height:auto;max-height:440px;object-fit:cover;border-radius:16px">
+      <figcaption style="margin-top:8px;text-align:center;color:#64748b;font-size:.95rem"><?= e($illustration['caption']) ?></figcaption>
+    </figure>
+    <?php endif; ?>
     <?= book_theory($unit['theory_html'], ['unit' => (int) $unit['position'], 'title' => $unit['title']]) /* contenido propio cargado por el admin */ ?>
     <?php require_once ROOT . '/src/study_book.php'; $chapter = study_chapter($unit['slug']); if ($chapter): ?>
     <details class="book-unit-expansion"><summary>Ampliar explicación y ver ejemplos resueltos</summary><?php require __DIR__ . '/study_chapter.php'; ?></details>
