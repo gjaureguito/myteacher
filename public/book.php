@@ -19,6 +19,23 @@ if ($chapterUnit && !can_access_unit($u, $chapterUnit)) {
     redirect('/account.php');
 }
 $chapter = $chapterUnit ? study_chapter($chapterUnit['slug']) : null;
+// Persist editorial quiz attempts independently of the legacy exercise engine.
+$pilotSaved = [];
+if ($chapterUnit && $slug === 'a1-present-simple') {
+    q("CREATE TABLE IF NOT EXISTS editorial_quiz_attempts (user_id INT NOT NULL, unit_id INT NOT NULL, question_no INT NOT NULL, selected_option INT NOT NULL, correct INT NOT NULL, created_at VARCHAR(19) NOT NULL)");
+    $pilotParams = [(int)$u['id'], (int)$chapterUnit['id']];
+    if (is_post() && isset($_POST['editorial_question'])) {
+        csrf_check();
+        $question = filter_var($_POST['editorial_question'], FILTER_VALIDATE_INT);
+        $option = filter_var($_POST['editorial_option'] ?? null, FILTER_VALIDATE_INT);
+        $keys = [1,2,0,1,1];
+        if ($question === false || !isset($keys[$question]) || $option === false || $option < 0 || $option > 2) { http_response_code(400); exit; }
+        q('INSERT INTO editorial_quiz_attempts (user_id,unit_id,question_no,selected_option,correct,created_at) VALUES (?,?,?,?,?,?)', array_merge($pilotParams, [$question,$option,(int)($keys[$question] === $option),now_utc()]));
+        header('Content-Type: application/json');
+        echo json_encode(['saved'=>true]); exit;
+    }
+    $pilotSaved = array_column(q_all('SELECT question_no, MAX(correct) AS mastered FROM editorial_quiz_attempts WHERE user_id=? AND unit_id=? GROUP BY question_no', $pilotParams), 'mastered', 'question_no');
+}
 $sectionKeys = ['theory', 'foundation', 'example', 'practice', 'writing', 'check'];
 $sectionDone = [];
 $practiceDone = false;
@@ -55,5 +72,5 @@ if ($chapterUnit) {
     $previous = $units[$index - 1] ?? null;
     $next = $units[$index + 1] ?? null;
 }
-render('study_book', compact('u', 'book', 'level', 'units', 'code', 'chapterUnit', 'chapter', 'previous', 'next', 'sectionDone', 'practiceDone', 'guidedSolved', 'guidedTotal'), 'Libro de estudio ' . strtoupper($code));
+render('study_book', compact('u', 'book', 'level', 'units', 'code', 'chapterUnit', 'chapter', 'previous', 'next', 'sectionDone', 'practiceDone', 'guidedSolved', 'guidedTotal', 'pilotSaved'), 'Libro de estudio ' . strtoupper($code));
 
