@@ -50,8 +50,8 @@
 (function(){const quiz=document.getElementById('editorial-quiz');if(!quiz)return;const fields=[...quiz.querySelectorAll('fieldset')];function score(){quiz.querySelector('.quiz-score').textContent=fields.filter(f=>f.dataset.passed==='1').length+' de '+fields.length+' correctas';}fields.forEach(f=>{const feedback=f.querySelector('.quiz-feedback');f.addEventListener('change',()=>{delete f.dataset.passed;feedback.textContent='';score();});f.querySelector('[data-check]').addEventListener('click',()=>{const selected=f.querySelector('input:checked');if(!selected){feedback.textContent='Elegí una opción primero.';return;}const ok=selected.value===f.dataset.correct;f.dataset.passed=ok?'1':'0';feedback.textContent=(ok?'✓ Correcto. ':'Intentá nuevamente. ')+f.dataset.explanation;feedback.style.color=ok?'#17633c':'#9a3412';score();});});})();
 </script>
 <h2>04 · Use it</h2><p>Contá tres cosas que hacés todos los días y una que hace otra persona. Leelas en voz alta. Mañana, intentá recordarlas sin mirar.</p>
-<p><a class="btn" href="/unit.php?id=<?= (int)$chapterUnit['id'] ?>#t-practice">Continuar con la práctica →</a></p>
-<details class="edition-foot"><summary>Material complementario y progreso</summary><p><a href="/book-pdf.php?code=a1&amp;chapter=a1-present-simple">Descargar PDF</a> · <a href="/stats.php">Mi progreso</a></p><section id="chapter-theory"><?= book_theory($chapterUnit['theory_html'], ['unit'=>(int)$chapterUnit['position'],'title'=>$chapterUnit['title']]) ?></section><?php if ($chapter): require __DIR__ . '/study_chapter.php'; endif; ?></details>
+<p><a class="btn" href="/unit.php?id=<?= (int)$chapterUnit['id'] ?>#t-practice">Continuar aprendiendo →</a></p>
+
 <p class="edition-foot"><a href="/dashboard.php">Volver a mi sesión</a></p>
 </article>
 <?php elseif ($chapterUnit): ?>
