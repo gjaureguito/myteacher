@@ -19,7 +19,7 @@ $n = 0;
       'mcq', 'image' => 'Elegí una opción. Al tocarla vas a ver si es correcta y por qué.',
       'listen' => 'Escuchá el audio —si hace falta, usá “Más lento”— y elegí una respuesta.',
       'reading' => 'Leé el texto y buscá en él una pista antes de elegir tu respuesta.',
-      'fill' => 'Escribí la palabra que falta y después tocá “Comprobar”.',
+      'fill' => !empty($grammarNotebook) ? 'Elegí la opción que completa la oración y después tocá “Comprobar”.' : 'Escribí la palabra que falta y después tocá “Comprobar”.',
       'cloze' => 'Leé el párrafo completo, completá los espacios y tocá “Comprobar”.',
       'order' => 'Tocá las palabras en el orden correcto. Si querés empezar de nuevo, tocá “Reiniciar”.',
       'dictation' => 'Escuchá el audio y escribí lo que entendés. Podés reproducirlo más lento.',
@@ -61,7 +61,7 @@ $n = 0;
     </div>
     <p class="ex-prompt">
       <?php if ($type === 'fill'): ?>
-        <?= preg_replace('/_{3,}/', '<input class="gap" aria-label="Completar" autocomplete="off" autocapitalize="off" spellcheck="false">', e($ex['prompt']), 1) ?>
+        <?php if (!empty($grammarNotebook) && !empty($ex['notebook_options'])): ?><?= preg_replace('/_{3,}/', '<select class="gap" aria-label="Elegí una opción"><option value="">Elegí…</option>' . implode('', array_map(static fn($option) => '<option value="' . e($option) . '">' . e($option) . '</option>', $ex['notebook_options'])) . '</select>', e($ex['prompt']), 1) ?><?php else: ?><?= preg_replace('/_{3,}/', '<input class="gap" aria-label="Completar" autocomplete="off" autocapitalize="off" spellcheck="false">', e($ex['prompt']), 1) ?><?php endif; ?>
       <?php else: ?>
         <?= e($ex['prompt']) ?>
       <?php endif; ?>
