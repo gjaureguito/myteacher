@@ -331,3 +331,128 @@ html[data-theme=dark] .learning-unit .book-theory>.giu{
   .learning-unit .lu-photo{max-width:420px!important;justify-self:start!important}
   .learning-unit .chapter-contents{padding:18px!important}
 }
+
+
+/* Portada editorial inspirada en páginas de producto: foco, aire y navegación breve */
+.learning-unit .lu-header{
+  max-width:920px!important;
+  padding:clamp(28px,4vw,46px) 28px 24px!important;
+  margin:10px auto 22px!important;
+  border:1px solid #e2e8e8!important;
+  border-radius:26px!important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(214,238,230,.55),transparent 52%),linear-gradient(180deg,#f8fbfb 0%,#ffffff 100%)!important;
+  box-shadow:0 16px 38px rgba(24,52,66,.055)!important;
+  text-align:center!important;
+}
+.learning-unit .lu-cover-grid{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  gap:22px!important;
+}
+.learning-unit .lu-cover-copy{
+  width:100%!important;
+  max-width:760px!important;
+  text-align:center!important;
+}
+.learning-unit .lu-kicker{
+  margin:0 0 14px!important;
+  font-size:.7rem!important;
+  letter-spacing:.18em!important;
+}
+.learning-unit .lu-header h1{
+  max-width:19ch!important;
+  margin:.12em auto .28em!important;
+  font-size:clamp(2.35rem,5.2vw,3.7rem)!important;
+  line-height:1.02!important;
+  letter-spacing:-.055em!important;
+  text-wrap:balance;
+}
+.learning-unit .lu-objective{
+  max-width:610px!important;
+  margin:18px auto 0!important;
+  padding:12px 18px!important;
+  border:0!important;
+  border-radius:14px!important;
+  background:rgba(255,255,255,.84)!important;
+  box-shadow:inset 0 0 0 1px rgba(31,77,78,.09)!important;
+  font-size:.96rem!important;
+  line-height:1.55!important;
+}
+.learning-unit .lu-objective strong{
+  margin-bottom:3px!important;
+  font-size:.68rem!important;
+}
+.learning-unit .lu-photo{
+  width:min(100%,560px)!important;
+  max-width:560px!important;
+  margin:0 auto!important;
+  justify-self:center!important;
+  align-self:center!important;
+  padding:7px!important;
+  border:1px solid rgba(18,61,77,.1)!important;
+  border-radius:20px!important;
+  background:#fff!important;
+  box-shadow:0 14px 30px rgba(19,55,72,.1)!important;
+  transform:none!important;
+}
+.learning-unit .lu-photo img{
+  width:100%!important;
+  height:auto!important;
+  max-height:none!important;
+  aspect-ratio:2 / 1!important;
+  object-fit:cover!important;
+  border-radius:14px!important;
+}
+.learning-unit .lu-photo figcaption{
+  padding:8px 8px 2px!important;
+  text-align:center!important;
+  font-size:.76rem!important;
+}
+.learning-unit .chapter-contents{
+  max-width:920px!important;
+  padding:20px 24px!important;
+  margin:18px auto 28px!important;
+  border:1px solid #e2e7e8!important;
+  border-radius:18px!important;
+  background:#f7f8f9!important;
+  box-shadow:0 8px 24px rgba(24,52,66,.035)!important;
+}
+.learning-unit .chapter-contents>strong{font-size:1rem!important}
+.learning-unit .chapter-contents .chapter-progress-help{margin-bottom:12px!important}
+.learning-unit .chapter-contents ol{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:8px!important;
+}
+.learning-unit .chapter-contents li{
+  padding:0!important;
+  list-style-position:inside!important;
+}
+.learning-unit .chapter-contents a{
+  display:inline-block!important;
+  width:calc(100% - 24px)!important;
+  padding:9px 10px!important;
+  border:1px solid #e4e9ea!important;
+  border-radius:10px!important;
+  background:#fff!important;
+  color:#176b72!important;
+  font-size:.88rem!important;
+  line-height:1.35!important;
+  transition:background-color .18s ease,border-color .18s ease,transform .18s ease!important;
+}
+.learning-unit .chapter-contents a:hover{
+  border-color:#a8cfca!important;
+  background:#f1f8f7!important;
+  transform:translateY(-1px)!important;
+}
+@media(max-width:700px){
+  .learning-unit .lu-header{padding:26px 18px 20px!important}
+  .learning-unit .lu-header h1{font-size:clamp(2.15rem,8vw,3rem)!important}
+  .learning-unit .lu-photo{width:min(100%,520px)!important}
+  .learning-unit .chapter-contents{padding:17px!important}
+  .learning-unit .chapter-contents ol{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .learning-unit .chapter-contents a{width:calc(100% - 18px)!important;padding:9px 7px!important;font-size:.82rem!important}
+}
+@media(max-width:430px){
+  .learning-unit .chapter-contents ol{grid-template-columns:1fr!important}
+}
