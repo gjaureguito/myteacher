@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="/assets/grammar.css?v=3">
+<link rel="stylesheet" href="/assets/grammar.css?v=4">
 <link rel="stylesheet" href="/assets/book-theory.css?v=1">
 <?php require_once ROOT . '/src/book_theory.php'; ?>
 <section class="wrap page grammar-page">
