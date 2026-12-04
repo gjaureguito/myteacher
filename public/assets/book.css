@@ -62,7 +62,7 @@ html[data-theme=dark] .book-page{--book-paper:#182b2d;--book-ink:#e9eee6;--book-
 .learning-unit .lu-cover-grid{grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr)!important;gap:clamp(24px,4vw,48px)!important}
 .learning-unit .lu-header h1{
   font-family:Inter,"Aptos",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
-  font-size:clamp(2.4rem,5.5vw,4.15rem)!important;line-height:1.02!important;letter-spacing:-.055em!important;
+  font-size:clamp(2rem,4.5vw,3.35rem)!important;line-height:1.04!important;letter-spacing:-.055em!important;
   font-weight:820!important;color:#123d4d!important;margin:.15em 0 .32em!important
 }
 .learning-unit .lu-kicker,.learning-unit .lu-objective strong,.learning-unit .lu-discovery-kicker{
