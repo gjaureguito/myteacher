@@ -59,3 +59,22 @@ html[data-theme=dark] .giu{--giu-paper:#13202c;--giu-rule:#2f4558;--giu-ink:#dbe
 html[data-theme=dark] .theory .giu .ex .es,html[data-theme=dark] .giu-foot{color:#a9bccd}
 html[data-theme=dark] .giu .tip{background:#182c3d!important;border-color:#3b5a75}
 html[data-theme=dark] .giu .warn{background:#2c1d1b!important;border-color:#6b3b31}
+
+
+/* Guía común para entender todas las unidades paso a paso */
+.giu-simple{margin:18px 0 8px;padding:16px 18px;background:#edf5ff;border:1px solid #c7dbf1;border-left:5px solid var(--giu-accent);border-radius:12px}
+.giu-simple-label{display:block;color:var(--giu-accent);font-size:.72rem;letter-spacing:.09em;font-weight:800;margin-bottom:5px}
+.giu-simple p{margin:0 0 5px;font-weight:700;line-height:1.55}
+.giu-simple small{display:block;color:#52657a;line-height:1.5}
+.giu-step-num{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--giu-accent);color:#fff;font-weight:800;font-size:1rem;line-height:1;position:sticky;top:96px}
+.giu-step-label{display:block;margin:0 0 4px;color:var(--giu-accent);font-size:.68rem;letter-spacing:.1em;font-weight:800}
+.theory .giu .ex{background:#f5f8fc!important;border:1px solid #e0e8f0!important;border-left:4px solid var(--giu-accent)!important;border-radius:10px!important;box-shadow:none!important;padding:12px 14px 12px 48px!important;margin:8px 0 10px!important;font-weight:700;min-height:48px;position:relative}
+.theory .giu .ex:hover{background:#eef4fa!important;border-left-color:var(--giu-accent)!important}
+.theory .giu .ex .es{display:block;margin-top:4px;font-weight:400;font-style:italic;color:#5a6674;font-size:.93rem}
+.theory .giu .ex .ex-say{top:12px;left:12px}
+.giu-compact .giu-step-num{width:26px;height:26px;font-size:.85rem;position:static}
+.giu-compact .giu-step-label{font-size:.62rem}
+@media(max-width:640px){.giu-step-num{width:26px;height:26px;font-size:.85rem;position:static}}
+html[data-theme=dark] .giu-simple{background:#172b3d;border-color:#35536d}
+html[data-theme=dark] .giu-simple small{color:#b4c6d6}
+html[data-theme=dark] .theory .giu .ex{background:#192b3b!important;border-color:#30495e!important}

@@ -1,21 +1,16 @@
 <?php
 /**
- * Presentación de la teoría de una unidad como página de libro de gramática
- * (secciones A, B, C… con letra al margen, al estilo de los libros de gramática
- * de referencia por unidades).
- *
- * No modifica el contenido: solo agrupa cada <h2> con lo que sigue hasta el
- * próximo <h2> y lo envuelve en una sección con letra. El orden de los
- * ejemplos (.ex) se conserva, así que /api/book-voice.php sigue contando igual.
+ * Renders each unit's existing theory with one shared, learner-friendly structure:
+ * a plain-language key idea, numbered steps, readable examples, and clear notes.
+ * The lesson text and its order stay intact.
  */
-
 function book_theory_sections(string $html): array
 {
-    $parts = preg_split('/(?=<h2[\s>])/i', $html) ?: [$html];
+    $parts = preg_split('/(?=<h2[\\s>])/i', $html) ?: [$html];
     $intro = '';
     $sections = [];
     foreach ($parts as $part) {
-        if (preg_match('/^<h2[\s>]/i', $part)) {
+        if (preg_match('/^<h2[\\s>]/i', $part)) {
             $sections[] = $part;
         } else {
             $intro .= $part;
@@ -25,16 +20,18 @@ function book_theory_sections(string $html): array
 }
 
 /**
- * @param array{unit?:int|null,title?:string|null,compact?:bool} $opts
- *   unit/title: muestran la cabecera "Unidad N" de la página.
- *   compact: versión reducida para paneles de consulta.
+ * @param array{unit?:int|null,title?:string|null,summary?:string|null,compact?:bool} $opts
  */
 function book_theory(string $html, array $opts = []): string
 {
     [$intro, $sections] = book_theory_sections($html);
-    if (!$sections) return $html; // sin títulos: se muestra tal cual
+    if (!$sections && trim($intro) !== '') {
+        $sections[] = $intro;
+        $intro = '';
+    }
 
-    $classes = 'giu' . (!empty($opts['compact']) ? ' giu-compact' : '');
+    $compact = !empty($opts['compact']);
+    $classes = 'giu' . ($compact ? ' giu-compact' : '');
     $out = '<div class="' . $classes . '">';
 
     if (!empty($opts['unit']) || !empty($opts['title'])) {
@@ -44,13 +41,20 @@ function book_theory(string $html, array $opts = []): string
         $out .= '</header>';
     }
 
+    if (!$compact && !empty($opts['summary'])) {
+        $out .= '<aside class="giu-simple"><span class="giu-simple-label">EN POCAS PALABRAS</span>'
+            . '<p>' . e((string) $opts['summary']) . '</p>'
+            . '<small>Avanzá paso a paso. Prestá atención a los ejemplos y a las notas de uso.</small></aside>';
+    }
+
     if ($intro !== '') $out .= '<div class="giu-intro">' . $intro . '</div>';
 
     foreach ($sections as $i => $section) {
-        $letter = $i < 26 ? chr(65 + $i) : (string) ($i + 1);
+        $step = $i + 1;
         $out .= '<section class="giu-sec">'
-            . '<span class="giu-letter" aria-hidden="true">' . $letter . '</span>'
-            . '<div class="giu-body">' . trim($section) . '</div>'
+            . '<span class="giu-step-num" aria-label="Paso ' . $step . '">' . $step . '</span>'
+            . '<div class="giu-body"><span class="giu-step-label">PASO ' . $step . '</span>'
+            . trim($section) . '</div>'
             . '</section>';
     }
 

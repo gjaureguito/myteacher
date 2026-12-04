@@ -4,7 +4,7 @@ $total = count($exercises);
 ?>
 <link rel="stylesheet" href="/assets/book.css?v=2">
 <link rel="stylesheet" href="/assets/practice-reference.css?v=3">
-<link rel="stylesheet" href="/assets/book-theory.css?v=1">
+<link rel="stylesheet" href="/assets/book-theory.css?v=2">
 <?php
 require_once ROOT . '/src/book_theory.php';
 require_once ROOT . '/src/unit_illustration.php';
@@ -52,7 +52,7 @@ $illustration = unit_illustration($unit);
       <figcaption style="margin-top:8px;text-align:center;color:#64748b;font-size:.95rem"><?= e($illustration['caption']) ?></figcaption>
     </figure>
     <?php endif; ?>
-    <?= book_theory($unit['theory_html'], ['unit' => (int) $unit['position'], 'title' => $unit['title']]) /* contenido propio cargado por el admin */ ?>
+    <?= book_theory($unit['theory_html'], ['unit' => (int) $unit['position'], 'title' => $unit['title'], 'summary' => $unit['summary']]) /* contenido propio cargado por el admin */ ?>
     <?php require_once ROOT . '/src/study_book.php'; $chapter = study_chapter($unit['slug']); if ($chapter): ?>
     <details class="book-unit-expansion"><summary>Ampliar explicación y ver ejemplos resueltos</summary><?php require __DIR__ . '/study_chapter.php'; ?></details>
     <?php endif; ?>
