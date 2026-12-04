@@ -9,6 +9,7 @@ return [
         'wake up' => '⏰', 'get up' => '🛏️', 'have breakfast' => '🥐', 'commute' => '🚇', 'usually' => '🔁', 'often' => '📆', 'never' => '🚫', 'weekend' => '🎉',
         'go to work' => '💼', 'finish work' => '🏁', 'cook dinner' => '🍳', 'watch TV' => '📺', 'go to bed' => '🌙', 'take a shower' => '🚿', 'do the shopping' => '🛒', 'sometimes' => '🤷',
     ],
+    'theory_extra' => '<figure class="unit-visual"><img src="/assets/images/units/a1-present-simple.jpg" alt="Una estudiante desayuna, estudia con una computadora y lee en su tiempo libre" width="1200" height="600" loading="lazy" style="display:block;width:100%;height:auto;max-width:900px;border-radius:12px;margin:16px auto"><figcaption>Una rutina diaria: desayuno, estudio y lectura.</figcaption></figure>',
     'readings' => [
         'day' => [
             'kind' => 'article',
