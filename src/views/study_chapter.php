@@ -26,7 +26,7 @@
   <?php if (empty($editorialPracticeOnly)): ?><h2 id="chapter-practice">3. Práctica guiada y razonada</h2><?php endif; ?>
   <p>Elegí la respuesta que corresponde, comprobá tu elección y leé la explicación. También podés abrir la solución comentada. Estas actividades son de autoestudio y no modifican las calificaciones de la unidad.</p>
   <ol class="book-activities" data-book-quiz data-unit-id="<?= (int)$quizUnit['id'] ?>">
-    <?php foreach ($chapter['practice'] as $quizIndex => [$prompt, $answer, $why]): $quizHash = hash('sha256', $prompt . "\n" . $answer); $isQuizDone = isset($quizDone[$quizHash]); ?>
+    <?php foreach (array_slice($chapter['practice'], (int) ($editorialSkipPracticeCount ?? 0), null, true) as $quizIndex => [$prompt, $answer, $why]): $quizHash = hash('sha256', $prompt . "\n" . $answer); $isQuizDone = isset($quizDone[$quizHash]); ?>
     <li class="book-quiz-question" data-prompt="<?= e($prompt) ?>" data-answer="<?= e($answer) ?>" data-index="<?= (int)$quizIndex ?>" data-done="<?= $isQuizDone ? '1' : '0' ?>">
       <p><?= e($prompt) ?> <span class="book-quiz-done"<?= $isQuizDone ? '' : ' hidden' ?>>✓ Completado</span></p>
       <div class="book-quiz-options" role="group" aria-label="Elegí una respuesta"></div>
