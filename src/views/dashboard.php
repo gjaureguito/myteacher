@@ -63,6 +63,23 @@ $first = explode(' ', $u['name'])[0];
       </a>
     </div>
   </div>
+  <section class="mt-daily" aria-labelledby="daily-title">
+    <header><div><p class="eyebrow">ENTRENAMIENTO DIARIO</p><h2 id="daily-title">Tu sesión de hoy</h2><p>30 minutos sugeridos para aprender con variedad.</p></div><span class="mt-daily-time">30 min</span></header>
+    <?php if ($routeTarget): ?>
+    <div class="mt-daily-grid">
+      <a href="/book.php?code=<?= e($routeTarget['level_code']) ?>&amp;chapter=<?= e($routeTarget['slug']) ?>"><span>01 · 5 min</span><strong>Comprender</strong><small>Teoría y ejemplos</small></a>
+      <a href="/english-dialogues.php"><span>02 · 5 min</span><strong>Leer y escuchar</strong><small>Explorá los diálogos</small></a>
+      <a href="/unit.php?id=<?= (int)$routeTarget['id'] ?>#t-practice"><span>03 · 10 min</span><strong>Practicar</strong><small>Ejercicios de tu unidad</small></a>
+      <a href="/profesor.php"><span>04 · 5 min</span><strong>Conversar</strong><small>Práctica oral con IA</small></a>
+      <a href="/review.php"><span>05 · 5 min</span><strong>Reforzar</strong><small>Repasá tus errores</small></a>
+    </div>
+    <?php else: ?><a class="btn" href="/placement.php">Encontrá tu nivel</a><?php endif; ?>
+  </section>
+  <style>
+  .mt-daily{margin:24px 0;padding:clamp(20px,3vw,34px);border-radius:26px;background:linear-gradient(135deg,#eef4ff,#f5efff 55%,#ecfaf5);border:1px solid #dce5f4;color:#172b50}
+  .mt-daily header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}.mt-daily h2{font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:-.04em;margin:.25rem 0}.mt-daily header p{margin:.3rem 0}.mt-daily-time{background:#fff;border-radius:99px;padding:10px 16px;font-weight:700;white-space:nowrap}
+  .mt-daily-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.mt-daily-grid a{display:flex;flex-direction:column;gap:10px;min-height:130px;padding:18px;border-radius:18px;background:#fff;color:#172b50;text-decoration:none;border:1px solid #dce5f4;box-shadow:0 8px 20px #243b6410;transition:transform .2s,box-shadow .2s}.mt-daily-grid a:nth-child(2n){background:#f9f5ff}.mt-daily-grid a:nth-child(3n){background:#effbf6}.mt-daily-grid a span{font-size:.75rem;font-weight:750;color:#4559a4}.mt-daily-grid a strong{font-size:1.1rem}.mt-daily-grid a small{color:#46566c}.mt-daily-grid a:hover{transform:translateY(-4px);box-shadow:0 12px 25px #243b6422}.mt-daily-grid a:focus-visible{outline:3px solid #4559a4;outline-offset:3px}@media(prefers-reduced-motion:reduce){.mt-daily-grid a{transition:none}.mt-daily-grid a:hover{transform:none}}
+  </style>
   <section class="mt-roadmap" aria-labelledby="roadmap-heading">
     <p class="eyebrow">TU MAPA DE APRENDIZAJE</p>
     <h2 id="roadmap-heading">Tu recorrido de A1 a C2</h2>
