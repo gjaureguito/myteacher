@@ -193,7 +193,7 @@
             <ul class="lu-review"><li>Explicar la idea principal con tus palabras.</li><li>Crear un ejemplo propio y justificar la forma que elegiste.</li><li>Usar el inglés de esta unidad en una situación cotidiana.</li></ul>
           </section>
 
-          <section class="book-section book-practice" id="chapter-platform-practice"><h3>Seguí practicando</h3><p>Reforzá el contenido con los ejercicios de la unidad, el cuaderno de gramática o el material descargable.</p><div class="book-next-actions"><a class="btn" href="/unit.php?id=<?= (int) $chapterUnit['id'] ?>#t-practice">Continuar con ejercicios →</a><a class="btn btn-ghost" href="/grammar.php?id=<?= (int) $chapterUnit['id'] ?>">Abrir cuaderno de gramática</a><a class="btn btn-ghost" href="/book-pdf.php?code=<?= e($code) ?>&amp;chapter=<?= e($chapterUnit['slug']) ?>">Descargar PDF</a></div></section>
+          <section class="book-section book-practice" id="chapter-platform-practice"><h3>Seguí practicando</h3><p>Reforzá lo aprendido con los ejercicios de la unidad y el cuaderno de gramática, siempre desde la plataforma.</p><div class="book-next-actions"><a class="btn" href="/unit.php?id=<?= (int) $chapterUnit['id'] ?>#t-practice">Continuar con ejercicios →</a><a class="btn btn-ghost" href="/grammar.php?id=<?= (int) $chapterUnit['id'] ?>">Abrir cuaderno de gramática</a></div></section>
           <p class="edition-foot"><a href="/dashboard.php">Volver al panel de aprendizaje</a></p></p>
         </div>
         <aside class="book-editorial-nav" aria-label="Panel de estudio">
@@ -214,7 +214,7 @@
             <h2>Seguí practicando</h2>
             <a href="/unit.php?id=<?= (int) $chapterUnit['id'] ?>#t-practice">Ejercicios interactivos <span aria-hidden="true">↗</span></a>
             <a href="/grammar.php?id=<?= (int) $chapterUnit['id'] ?>">Cuaderno de gramática <span aria-hidden="true">↗</span></a>
-            <a href="/book-pdf.php?code=<?= e($code) ?>&amp;chapter=<?= e($chapterUnit['slug']) ?>">Descargar PDF <span aria-hidden="true">↓</span></a>
+            
           </section>
           <section class="book-editorial-extra book-editorial-note">
             <p class="book-editorial-nav-label">UNA SUGERENCIA</p>
