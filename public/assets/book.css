@@ -41,3 +41,99 @@ html[data-theme=dark] .book-page{--book-paper:#182b2d;--book-ink:#e9eee6;--book-
 @media(max-width:600px){.book-dialogue-scene{margin:1.1rem 0}.book-dialogue-scene img{max-height:280px}}
 @media print{.book-dialogue-scene{break-inside:avoid}}
 
+
+
+/* Identidad visual moderna para el libro de estudio */
+.learning-unit{
+  --lu-ink:#172b3d;--lu-muted:#56697a;--lu-accent:#176b72;--lu-line:#dce6ea;--lu-soft:#f2f7f8;
+  max-width:980px!important;color:var(--lu-ink)!important;
+  font-family:Inter,"Aptos",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  font-size:16.5px!important;line-height:1.75!important;letter-spacing:.005em
+}
+.learning-unit p,.learning-unit li,.learning-unit dd,.learning-unit summary,.learning-unit table{
+  font-family:Inter,"Aptos",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important
+}
+.learning-unit .lu-header{
+  padding:clamp(24px,4vw,48px)!important;margin:0 0 26px!important;
+  border:1px solid #d7e5e8!important;border-bottom:0!important;border-radius:26px 26px 0 0!important;
+  background:radial-gradient(ellipse at 90% 5%,rgba(205,233,220,.72),transparent 38%),linear-gradient(135deg,#f2f8fa 0%,#fbfcf8 70%)!important;
+  color:#172b3d!important
+}
+.learning-unit .lu-cover-grid{grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr)!important;gap:clamp(24px,4vw,48px)!important}
+.learning-unit .lu-header h1{
+  font-family:Inter,"Aptos",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  font-size:clamp(2.4rem,5.5vw,4.15rem)!important;line-height:1.02!important;letter-spacing:-.055em!important;
+  font-weight:820!important;color:#123d4d!important;margin:.15em 0 .32em!important
+}
+.learning-unit .lu-kicker,.learning-unit .lu-objective strong,.learning-unit .lu-discovery-kicker{
+  font-family:Inter,"Aptos",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important
+}
+.learning-unit .lu-kicker{font-size:.72rem!important;letter-spacing:.16em!important;color:#397279!important;font-weight:800!important}
+.learning-unit .lu-objective{
+  padding:16px 19px!important;border:1px solid #dce7e4!important;border-left:4px solid #49a38a!important;
+  border-radius:0 14px 14px 0!important;background:rgba(255,255,255,.8)!important;line-height:1.65!important
+}
+.learning-unit .lu-photo{
+  padding:9px!important;border:1px solid rgba(18,61,77,.12)!important;border-radius:22px!important;
+  background:#fff!important;box-shadow:0 22px 48px rgba(19,55,72,.15)!important;transform:none!important
+}
+.learning-unit .lu-photo img{height:clamp(270px,34vw,390px)!important;border-radius:15px!important}
+.learning-unit .lu-photo figcaption{font-family:Inter,"Aptos",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;font-style:normal!important;font-size:.82rem!important;color:#657684!important;padding:12px 7px 3px!important}
+.learning-unit .chapter-contents{
+  padding:clamp(20px,3vw,30px)!important;margin:26px 0 34px!important;border:1px solid #dce6ea!important;border-radius:20px!important;
+  background:linear-gradient(140deg,#f6f9fa,#f4f7f2)!important;box-shadow:0 12px 30px rgba(24,52,66,.045)
+}
+.learning-unit .chapter-contents>strong{font-size:1.12rem!important;letter-spacing:-.02em;color:#183f50}
+.learning-unit .chapter-contents ol{gap:10px 24px!important}
+.learning-unit .chapter-contents li{padding:5px 0!important;color:#496172}
+.learning-unit .chapter-contents a{color:#176b72!important;font-weight:700!important;text-decoration:none!important;text-underline-offset:4px}
+.learning-unit .chapter-contents a:hover{text-decoration:underline!important}
+.learning-unit .lu-discovery{
+  margin:30px 0 42px!important;padding:clamp(22px,4vw,34px)!important;border:1px solid #d8e8e3!important;border-radius:22px!important;
+  background:linear-gradient(120deg,#edf7f2,#f4f8fb)!important;box-shadow:0 14px 34px rgba(24,74,75,.07)
+}
+.learning-unit .lu-discovery h2,.learning-unit .lu-section h2,.learning-unit .lu-apply h3{
+  font-family:Inter,"Aptos",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  letter-spacing:-.035em!important;font-weight:760!important
+}
+.learning-unit .lu-discovery h2{font-size:clamp(1.45rem,3vw,2rem)!important;color:#153e50!important}
+.learning-unit .lu-discovery-prompt{border-left-color:#e2a63c!important;border-radius:0 12px 12px 0!important;color:#213949!important;font-size:1.13rem!important}
+.learning-unit .lu-section{margin:42px 0!important;padding-bottom:34px!important;border-color:#e3e9e9!important}
+.learning-unit .lu-section-heading{align-items:center!important;gap:15px!important;margin-bottom:18px!important}
+.learning-unit .lu-section-number{flex-basis:42px!important;width:42px!important;height:42px!important;border-radius:14px!important;background:#e6f2f0!important;color:#176b72!important;font-size:.95rem!important}
+.learning-unit .lu-section h2{font-size:clamp(1.45rem,3vw,1.9rem)!important;line-height:1.2!important;color:#173f51!important}
+.learning-unit .lu-section-intro{color:#5b6c79!important;font-size:.98rem!important}
+.learning-unit .lu-example{
+  border:1px solid #d9e9e2!important;border-left:5px solid #46a181!important;border-radius:18px!important;
+  background:linear-gradient(135deg,#f1f8f4,#fbfdfb)!important;box-shadow:0 8px 22px rgba(24,68,52,.05)
+}
+.learning-unit .lu-example blockquote,.learning-unit .lu-model>p[lang=en]{
+  font-family:Inter,"Aptos",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  font-weight:720!important;letter-spacing:-.025em!important;color:#164c50!important
+}
+.learning-unit .lu-note{border-radius:0 14px 14px 0!important;background:#fff8e9!important}
+.learning-unit .lu-rule-card,.learning-unit .lu-apply,.learning-unit .book-section{
+  border-radius:18px!important
+}
+.learning-unit .lu-rule-card{border-color:#e0e8e9!important;box-shadow:0 8px 22px rgba(24,52,66,.04)}
+.learning-unit .lu-apply{background:#f3f8f7!important;border-color:#d9e8e5!important}
+.learning-unit .book-glossary div{padding:12px 14px!important;border:1px solid #e2e9eb!important;border-radius:12px!important;background:#fbfcfc}
+.learning-unit .book-glossary dt{font-weight:750!important;color:#174d57}
+.learning-unit .book-activities>li{padding:18px!important;margin:14px 0!important;border:1px solid #e1e9eb!important;border-radius:16px!important;background:#fff}
+.learning-unit .book-next-actions .btn{border-radius:12px!important}
+.learning-unit .edition-foot{color:#70808b}
+@media(max-width:650px){
+ .learning-unit .lu-header{padding:22px!important;border-radius:20px 20px 0 0!important}
+ .learning-unit .lu-cover-grid{grid-template-columns:1fr!important}
+ .learning-unit .lu-photo img{height:250px!important}
+ .learning-unit .chapter-contents ol{grid-template-columns:1fr!important}
+ .learning-unit .lu-section{margin:32px 0!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ .learning-unit .lu-photo,.learning-unit .chapter-contents,.learning-unit .lu-example{transition:box-shadow .2s ease,transform .2s ease}
+ .learning-unit .lu-photo:hover{transform:translateY(-2px)!important;box-shadow:0 26px 52px rgba(19,55,72,.18)!important}
+}
+html[data-theme=dark] .learning-unit .lu-header{background:linear-gradient(135deg,#182f3a,#1d3637)!important;color:#e8f1f1!important;border-color:#36545a!important}
+html[data-theme=dark] .learning-unit .lu-header h1,html[data-theme=dark] .learning-unit .lu-section h2,html[data-theme=dark] .learning-unit .lu-discovery h2{color:#e4f3f0!important}
+html[data-theme=dark] .learning-unit .chapter-contents,html[data-theme=dark] .learning-unit .lu-discovery,html[data-theme=dark] .learning-unit .lu-apply{background:#1b3038!important;border-color:#36505a!important}
+html[data-theme=dark] .learning-unit .book-glossary div,html[data-theme=dark] .learning-unit .book-activities>li{background:#162930!important;border-color:#344a50!important}
