@@ -26,13 +26,13 @@
         <?php $bookIllustration = ($chapterUnit['slug'] ?? '') === 'a1-present-simple' ? ['src' => '/assets/images/units/a1-present-simple-photo.php', 'alt' => 'Fotografía de escenas cotidianas: desayuno, trabajo y lectura.', 'caption' => 'Una rutina diaria: desayuno, trabajo y lectura.'] : unit_illustration($chapterUnit); ?>
         <style>
           .book-page:has(.learning-unit) .book-cover{display:none}
-          .learning-unit{--lu-ink:#1d2b3a;--lu-muted:#536579;--lu-accent:#1d5570;--lu-line:#dce5eb;--lu-soft:#f2f7f8;max-width:920px;margin:0 auto;color:var(--lu-ink);font-size:17px;line-height:1.72}
-          .lu-header{padding:clamp(24px,5vw,48px);border-radius:22px;background:linear-gradient(130deg,#153c52,#28667a);color:#fff;margin:0 0 24px}
-          .lu-kicker{font-size:.76rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#b9dfd0;margin:0 0 12px}
-          .lu-header h1{font-size:clamp(2.1rem,5vw,3.4rem);line-height:1.08;margin:.15em 0 .35em;color:#fff}
+          .learning-unit{--lu-ink:#28323a;--lu-muted:#5b6268;--lu-accent:#285d64;--lu-line:#d8d5cc;--lu-soft:#f5f3ed;max-width:860px;margin:0 auto;padding:0 clamp(8px,2vw,22px);color:var(--lu-ink);font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.78}
+          .lu-header{padding:12px 0 24px;border-radius:0;background:transparent;color:var(--lu-ink);border-bottom:2px solid #285d64;margin:0 0 20px}
+          .lu-kicker{font-family:system-ui,sans-serif;font-size:.72rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#526f70;margin:0 0 12px}
+          .lu-header h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.1rem,5vw,3rem);line-height:1.08;margin:.15em 0 .35em;color:#173f49}
           .lu-header p{max-width:68ch;margin:.4em 0;line-height:1.65}
-          .lu-objective{margin:20px 0 0;padding:16px 18px;border-left:4px solid #c5df8a;background:rgba(255,255,255,.1);border-radius:0 12px 12px 0}
-          .lu-objective strong{display:block;font-size:.76rem;letter-spacing:.09em;text-transform:uppercase;color:#d9edb8}
+          .lu-objective{margin:18px 0 0;padding:12px 16px;border-left:3px solid #74938a;background:#f5f3ed;border-radius:0}
+          .lu-objective strong{display:block;font-family:system-ui,sans-serif;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:#42665f}
           .lu-route{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 30px;padding:0;list-style:none}
           .lu-route a{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--lu-line);border-radius:999px;color:var(--lu-accent);background:#fff;text-decoration:none;font-size:.88rem;font-weight:750}
           .lu-route a:hover,.lu-route a:focus-visible{background:var(--lu-soft);text-decoration:underline}
@@ -44,7 +44,7 @@
           .lu-section:last-of-type{border-bottom:0}
           .lu-section-heading{display:flex;align-items:flex-start;gap:14px;margin:0 0 16px}
           .lu-section-number{flex:0 0 38px;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#e7f0f2;color:var(--lu-accent);font-size:1rem;font-weight:850}
-          .lu-section h2{margin:0!important;padding:0!important;border:0!important;font-size:clamp(1.3rem,2.5vw,1.7rem);line-height:1.25;color:#173e51}
+          .lu-section h2{margin:0!important;padding:0!important;border:0!important;font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.3rem,2.5vw,1.65rem);line-height:1.25;color:#173e51}
           .lu-section-intro{margin:-6px 0 18px 52px;color:var(--lu-muted);font-size:.96rem;line-height:1.6}
           .lu-example{margin:16px 0;padding:clamp(18px,4vw,28px);border:1px solid #dce7e9;border-left:5px solid #589078;border-radius:14px;background:#f5f9f6}
           .lu-example-label{display:block;margin-bottom:8px;color:#416e5a;font-size:.74rem;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
@@ -59,14 +59,14 @@
           .lu-model{margin:14px 0;padding:16px 18px;background:#fff;border-radius:12px;border:1px solid var(--lu-line)}
           .lu-model summary,.learning-unit details summary{cursor:pointer;font-weight:750;color:var(--lu-accent)}
           .lu-model p[lang=en]{font-family:Georgia,serif;line-height:1.75}
-          .lu-review{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 0;padding:0;list-style:none}
-          .lu-review li{padding:13px 14px;border:1px solid var(--lu-line);border-radius:12px;background:#fff;line-height:1.5;font-size:.92rem}
+          .lu-review{margin:12px 0 0;padding-left:1.4rem}
+          .lu-review li{padding:5px 0;line-height:1.6;font-size:1rem}
           .learning-unit .editorial-theory{margin:20px 0}
           .learning-unit .book-section{margin-top:20px}
           .learning-unit .book-next-actions{gap:10px}
           .learning-unit .book-glossary{margin-top:14px}
-          @media(max-width:650px){.learning-unit{font-size:16px}.lu-route{gap:6px}.lu-route a{font-size:.82rem;padding:7px 10px}.lu-section-intro{margin-left:0}.lu-review{grid-template-columns:1fr}.lu-photo img{max-height:280px}}
-          @media print{.lu-route,.lu-example button,.book-next-actions{display:none!important}.lu-header{background:white;color:#111;border:1px solid #aaa;padding:18px}.lu-header h1{color:#111}.lu-photo,.lu-rule-card,.lu-apply,.lu-example{break-inside:avoid;box-shadow:none}}
+          @media(max-width:650px){.learning-unit{font-size:16px}.lu-route{gap:6px}.lu-route a{font-size:.82rem;padding:7px 10px}.lu-section-intro{margin-left:0}.lu-photo img{max-height:280px}}
+          @media print{.lu-route,.lu-example button,.book-next-actions{display:none!important}.lu-header{background:white;color:#111;border-bottom:2px solid #555;padding:18px 0}.lu-header h1{color:#111}.lu-photo,.lu-rule-card,.lu-apply,.lu-example{break-inside:avoid;box-shadow:none}}
         </style>
         <article class="learning-unit">
           <header class="lu-header">
@@ -75,9 +75,18 @@
             <div class="lu-objective"><strong>Al terminar vas a poder</strong><?= e($chapter['goal'] ?? $chapterUnit['summary']) ?></div>
           </header>
 
-          <nav aria-label="Recorrido de aprendizaje"><ol class="lu-route">
-            <li><a href="#lu-example"><b>1</b> Observá</a></li><li><a href="#lu-rule"><b>2</b> Comprendé</a></li><li><a href="#lu-practice"><b>3</b> Practicá</a></li><li><a href="#lu-apply"><b>4</b> Aplicá</a></li>
-          </ol></nav>
+          <nav class="chapter-contents" aria-label="Contenido de la unidad">
+            <strong>Contenido de la unidad</strong>
+            <p class="chapter-progress-help">Recorrido del capítulo</p>
+            <ol>
+              <li><a href="#lu-example">Inglés en contexto</a></li>
+              <li><a href="#lu-rule">Desarrollo teórico</a></li>
+              <li><a href="#lu-vocabulary">Vocabulario clave</a></li>
+              <li><a href="#lu-practice">Actividades guiadas</a></li>
+              <li><a href="#lu-apply">Producción personal</a></li>
+              <li><a href="#lu-review">Repaso de la unidad</a></li>
+            </ol>
+          </nav>
 
           <?php if ($bookIllustration): ?><figure class="lu-photo"><img src="<?= e($bookIllustration['src']) ?>" alt="<?= e($bookIllustration['alt']) ?>" width="1200" height="600" loading="lazy" decoding="async"><figcaption><?= e($bookIllustration['caption']) ?></figcaption></figure><?php endif; ?>
 
@@ -91,33 +100,36 @@
           </section>
 
           <section class="lu-section" id="lu-rule">
-            <div class="lu-section-heading"><span class="lu-section-number">2</span><h2>Comprendé la regla paso a paso</h2></div>
-            <?php if ($chapter): ?>
-            <div class="lu-rule-card"><h3>La idea principal</h3><p><?= e($chapter['explain']) ?></p></div>
-            <div class="lu-rule-card"><h3>Cómo elegir la forma correcta</h3><p><?= e($chapter['contrast']) ?></p></div>
-            <?php $visual = study_visual($chapterUnit['slug'] ?? ''); if ($visual): ?><div class="lu-rule-card"><h3>Por qué se construye así</h3><p><?= e($visual['foundation']) ?></p></div><?php endif; ?>
-            <?php else: ?><div class="lu-rule-card"><h3>Idea principal</h3><p><?= e($chapterUnit['summary']) ?></p></div><?php endif; ?>
-            <details class="editorial-theory"><summary>Ver explicación ampliada, formas y más ejemplos</summary>
-              <section class="theory book-theory" id="chapter-theory" data-unit-id="<?= (int)$chapterUnit['id'] ?>"><h3>Desarrollo completo de la unidad</h3><?= book_theory($chapterUnit['theory_html'], ['unit' => (int) $chapterUnit['position'], 'title' => $chapterUnit['title'], 'summary' => $chapterUnit['summary']]) ?></section>
-            </details>
+            <div class="lu-section-heading"><span class="lu-section-number">2</span><h2>Desarrollo teórico</h2></div>
+            <p class="lu-section-intro">Leé la explicación en orden. Las tablas resumen las formas y los ejemplos muestran cómo se usan en una situación real.</p>
+            <section class="theory book-theory" id="chapter-theory" data-unit-id="<?= (int)$chapterUnit['id'] ?>">
+              <?= book_theory($chapterUnit['theory_html'], ['unit' => (int) $chapterUnit['position'], 'title' => $chapterUnit['title'], 'summary' => $chapterUnit['summary']]) ?>
+            </section>
           </section>
 
+          <?php $words = json_decode($chapterUnit['vocab_json'], true) ?: []; if ($words): ?>
+          <section class="lu-section" id="lu-vocabulary">
+            <div class="lu-section-heading"><span class="lu-section-number">3</span><h2>Vocabulario clave</h2></div>
+            <p class="lu-section-intro">Palabras y expresiones para comprender los ejemplos y completar las actividades.</p>
+            <dl class="book-glossary"><?php foreach ($words as $word): ?><div><dt lang="en"><?= e($word[0]) ?></dt><dd><?= e($word[1]) ?></dd></div><?php endforeach; ?></dl>
+          </section>
+          <?php endif; ?>
+
           <section class="lu-section" id="lu-practice">
-            <div class="lu-section-heading"><span class="lu-section-number">3</span><h2>Practicá con orientación</h2></div>
+            <div class="lu-section-heading"><span class="lu-section-number">4</span><h2>Actividades guiadas</h2></div>
             <p class="lu-section-intro">Resolvé cada consigna, comprobá tu respuesta y leé por qué es correcta. Si te equivocás, volvé a la regla y probá de nuevo.</p>
             <?php if ($chapter): $editorialPracticeOnly = true; require __DIR__ . '/study_chapter.php'; unset($editorialPracticeOnly); else: ?><a class="btn" href="/unit.php?id=<?= (int)$chapterUnit['id'] ?>#t-practice">Abrir la práctica guiada →</a><?php endif; ?>
           </section>
 
           <section class="lu-section" id="lu-apply">
-            <div class="lu-section-heading"><span class="lu-section-number">4</span><h2>Usá lo aprendido para comunicar</h2></div>
+            <div class="lu-section-heading"><span class="lu-section-number">5</span><h2>Producción personal</h2></div>
             <?php if ($chapter): ?>
             <div class="lu-apply"><h3>Tu producción</h3><p><?= e($chapter['task']) ?></p><details class="lu-model"><summary>Ver un modelo y tomar ideas</summary><p lang="en"><?= e($chapter['model']) ?></p></details><h3>Ahora hablá</h3><p><?= e($chapter['speaking']) ?></p></div>
             <?php else: ?><div class="lu-apply"><p>Escribí y decí tres oraciones propias para aplicar lo que aprendiste.</p></div><?php endif; ?>
-            <?php $words = json_decode($chapterUnit['vocab_json'], true) ?: []; if ($words): ?><details><summary>Vocabulario clave de la unidad</summary><dl class="book-glossary"><?php foreach ($words as $word): ?><div><dt lang="en"><?= e($word[0]) ?></dt><dd><?= e($word[1]) ?></dd></div><?php endforeach; ?></dl></details><?php endif; ?>
           </section>
 
           <section class="lu-section" id="lu-review">
-            <div class="lu-section-heading"><span class="lu-section-number">5</span><h2>Repasá antes de avanzar</h2></div>
+            <div class="lu-section-heading"><span class="lu-section-number">6</span><h2>Repaso de la unidad</h2></div>
             <p>Tapá la regla y comprobá si podés:</p>
             <ul class="lu-review"><li>Explicar la idea principal con tus palabras.</li><li>Crear un ejemplo propio y justificar la forma que elegiste.</li><li>Usar el inglés de esta unidad en una situación cotidiana.</li></ul>
           </section>
