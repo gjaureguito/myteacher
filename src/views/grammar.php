@@ -27,8 +27,8 @@
    <section class="grammar-task"><h2><?= ++$sectionNumber ?>. <?= e($heading[0]) ?></h2><p><?= e($heading[1]) ?></p><?php $exList=$groups[$kind];$groupBySkill=false;require __DIR__.'/_exercise.php'; ?></section>
    <?php endforeach; ?>
    <?php if ($chapter): ?><section class="grammar-task" id="grammar-recall"><h2><?= ++$sectionNumber ?>. Transformá, corregí y justificá</h2><p>Respondé antes de desplegar el solucionario. Estas respuestas abiertas son de autoestudio y no suman puntos.</p>
-   <?php foreach ($chapter['practice'] as $i=>[$prompt,$answer,$reason]): ?><div class="grammar-open"><label><span><?= $i+1 ?>. <?= e($prompt) ?></span><textarea rows="2" lang="en" spellcheck="false" placeholder="Escribí tu respuesta…"></textarea></label><details><summary>Solución y explicación</summary><p lang="en"><?= e($answer) ?></p><p><?= e($reason) ?></p></details></div><?php endforeach; ?>
-   <p class="fine">Compará el sentido y la estructura; puede haber otras respuestas válidas. Los borradores no se guardan: copialos antes de salir.</p></section><?php endif; ?>
+   <?php foreach ($chapter['practice'] as $i=>[$prompt,$answer,$reason]): ?><div class="grammar-open"><p><strong><?= $i+1 ?>. <?= e($prompt) ?></strong></p><p class="grammar-think-first">Pensá la respuesta o decila en voz alta. Después abrí la solución para comparar tu razonamiento.</p><details><summary>Ver solución y explicación</summary><p lang="en"><?= e($answer) ?></p><p><?= e($reason) ?></p></details></div><?php endforeach; ?>
+   <p class="fine">Estas consignas son para razonar y repasar sin escribir respuestas en la plataforma.</p></section><?php endif; ?>
    <div class="grammar-return"><a class="btn" href="/unit.php?id=<?= (int)$unit['id'] ?>#t-practice">Seguir con todas las habilidades →</a><p>Retomá vocabulario, comprensión, escritura y expresión oral en la práctica de la unidad.</p></div>
   </article>
  </div>
