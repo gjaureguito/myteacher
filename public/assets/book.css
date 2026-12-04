@@ -456,3 +456,167 @@ html[data-theme=dark] .learning-unit .book-theory>.giu{
 @media(max-width:430px){
   .learning-unit .chapter-contents ol{grid-template-columns:1fr!important}
 }
+
+
+/* Paleta clara inspirada en Apple: grafito, blanco, gris y azul */
+html:not([data-theme="dark"]) .learning-unit{
+  --lu-ink:#1d1d1f!important;
+  --lu-muted:#6e6e73!important;
+  --lu-accent:#06c!important;
+  --lu-line:#d2d2d7!important;
+  --lu-soft:#f5f5f7!important;
+  color:#1d1d1f!important;
+}
+html:not([data-theme="dark"]) .learning-unit .lu-header{
+  color:#1d1d1f!important;
+  border-color:#e5e5ea!important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.95),transparent 52%),linear-gradient(180deg,#f5f5f7 0%,#fafafa 100%)!important;
+  box-shadow:0 14px 34px rgba(0,0,0,.045)!important;
+}
+html:not([data-theme="dark"]) .learning-unit .lu-kicker,
+html:not([data-theme="dark"]) .learning-unit .lu-objective strong{
+  color:#6e6e73!important;
+}
+html:not([data-theme="dark"]) .learning-unit .lu-header h1,
+html:not([data-theme="dark"]) .learning-unit .lu-section h2,
+html:not([data-theme="dark"]) .learning-unit .lu-discovery h2,
+html:not([data-theme="dark"]) .learning-unit .lu-apply h3{
+  color:#1d1d1f!important;
+}
+html:not([data-theme="dark"]) .learning-unit .lu-objective{
+  color:#424245!important;
+  background:#fff!important;
+  box-shadow:inset 0 0 0 1px #e5e5ea!important;
+}
+html:not([data-theme="dark"]) .learning-unit .lu-photo{
+  border-color:#e5e5ea!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.08)!important;
+}
+html:not([data-theme="dark"]) .learning-unit .chapter-contents{
+  color:#1d1d1f!important;
+  border-color:#e5e5ea!important;
+  background:#f5f5f7!important;
+  box-shadow:none!important;
+}
+html:not([data-theme="dark"]) .learning-unit .chapter-contents>strong{
+  color:#1d1d1f!important;
+}
+html:not([data-theme="dark"]) .learning-unit .chapter-contents li::marker{
+  color:#6e6e73!important;
+}
+html:not([data-theme="dark"]) .learning-unit .chapter-contents a,
+html:not([data-theme="dark"]) .learning-unit .book-next-actions a{
+  color:#06c!important;
+}
+html:not([data-theme="dark"]) .learning-unit .chapter-contents a{
+  border-color:#e5e5ea!important;
+  background:#fff!important;
+}
+html:not([data-theme="dark"]) .learning-unit .chapter-contents a:hover{
+  border-color:#9cc8ff!important;
+  background:#f5f9ff!important;
+}
+html:not([data-theme="dark"]) .learning-unit .lu-section{
+  border-color:#e5e5ea!important;
+}
+html:not([data-theme="dark"]) .learning-unit .lu-section-number{
+  color:#06c!important;
+  background:#eaf3ff!important;
+}
+html:not([data-theme="dark"]) .learning-unit .lu-section-intro,
+html:not([data-theme="dark"]) .learning-unit .edition-foot,
+html:not([data-theme="dark"]) .learning-unit .edition-foot a{
+  color:#6e6e73!important;
+}
+html:not([data-theme="dark"]) .learning-unit .lu-example,
+html:not([data-theme="dark"]) .learning-unit .lu-rule-card,
+html:not([data-theme="dark"]) .learning-unit .book-activities>li,
+html:not([data-theme="dark"]) .learning-unit .book-glossary div{
+  color:#1d1d1f!important;
+  border-color:#e5e5ea!important;
+  background:#fff!important;
+  box-shadow:none!important;
+}
+html:not([data-theme="dark"]) .learning-unit .lu-example{
+  border-left:4px solid #06c!important;
+}
+html:not([data-theme="dark"]) .learning-unit .lu-example-label,
+html:not([data-theme="dark"]) .learning-unit .lu-example blockquote,
+html:not([data-theme="dark"]) .learning-unit .book-glossary dt{
+  color:#1d1d1f!important;
+}
+html:not([data-theme="dark"]) .learning-unit .lu-note{
+  color:#424245!important;
+  border:1px solid #e5e5ea!important;
+  border-left:4px solid #06c!important;
+  background:#f5f5f7!important;
+}
+html:not([data-theme="dark"]) .learning-unit .lu-discovery,
+html:not([data-theme="dark"]) .learning-unit .lu-apply{
+  color:#1d1d1f!important;
+  border-color:#e5e5ea!important;
+  background:#f5f5f7!important;
+  box-shadow:none!important;
+}
+html:not([data-theme="dark"]) .learning-unit .lu-discovery-kicker{
+  color:#6e6e73!important;
+}
+html:not([data-theme="dark"]) .learning-unit .lu-discovery-prompt{
+  color:#1d1d1f!important;
+  border-left-color:#06c!important;
+  background:#fff!important;
+}
+html:not([data-theme="dark"]) .learning-unit .lu-model{
+  border-color:#e5e5ea!important;
+  background:#fff!important;
+}
+html:not([data-theme="dark"]) .learning-unit details summary,
+html:not([data-theme="dark"]) .learning-unit .lu-model summary{
+  color:#06c!important;
+}
+html:not([data-theme="dark"]) .learning-unit .book-theory>.giu{
+  --giu-accent:#06c!important;
+  --giu-paper:#fff!important;
+  --giu-rule:#e5e5ea!important;
+  --giu-ink:#1d1d1f!important;
+  --giu-soft:#f5f5f7!important;
+  color:#1d1d1f!important;
+  background:#fff!important;
+  border-color:#e5e5ea!important;
+}
+html:not([data-theme="dark"]) .learning-unit .book-theory .giu-tab,
+html:not([data-theme="dark"]) .learning-unit .book-theory .giu-tab b,
+html:not([data-theme="dark"]) .learning-unit .book-theory .giu-step-label{
+  color:#06c!important;
+}
+html:not([data-theme="dark"]) .learning-unit .book-theory .giu .tbl th{
+  color:#fff!important;
+  background:#06c!important;
+}
+html:not([data-theme="dark"]) .learning-unit .book-theory .giu .tbl td{
+  color:#1d1d1f!important;
+  border-color:#e5e5ea!important;
+}
+html:not([data-theme="dark"]) .learning-unit .book-theory .giu .tbl tr:nth-child(even) td{
+  background:#f5f5f7!important;
+}
+html:not([data-theme="dark"]) .learning-unit .book-theory .giu .tip{
+  color:#424245!important;
+  border-color:#d6e6fa!important;
+  border-left-color:#06c!important;
+  background:#f5f9ff!important;
+}
+html:not([data-theme="dark"]) .learning-unit .book-theory .giu .ex .ex-say{
+  color:#fff!important;
+  background:#06c!important;
+  border-color:#06c!important;
+}
+html:not([data-theme="dark"]) .learning-unit .book-theory .giu .ex{
+  color:#1d1d1f!important;
+  border-color:#e5e5ea!important;
+  background:#f5f5f7!important;
+}
+html:not([data-theme="dark"]) .learning-unit .book-activities>li button,
+html:not([data-theme="dark"]) .learning-unit .lu-example button{
+  border-color:#06c!important;
+}
