@@ -585,7 +585,9 @@ html:not([data-theme="dark"]) .learning-unit .book-theory>.giu{
   border-color:#e5e5ea!important;
 }
 html:not([data-theme="dark"]) .learning-unit .book-theory .giu-tab,
-html:not([data-theme="dark"]) .learning-unit .book-theory .giu-tab b,
+html:not([data-theme="dark"]) .learning-unit .book-theory .giu-tab b{
+  color:#fff!important;
+}
 html:not([data-theme="dark"]) .learning-unit .book-theory .giu-step-label{
   color:#06c!important;
 }
