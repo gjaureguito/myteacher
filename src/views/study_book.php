@@ -22,48 +22,8 @@
   </header>
   <div class="book-layout">
     <article class="book-paper">
-      <?php if ($chapterUnit && $chapterUnit['slug'] === 'a1-present-simple'): ?>
-<style>
-.book-page:has(.editorial-lesson) .book-cover{display:none}.editorial-lesson{max-width:850px;margin:auto;color:#233047;font-family:inherit;font-size:17px;line-height:1.7}.editorial-lesson h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1;margin:.3em 0}.editorial-lesson h2{font-size:1.55rem;border-bottom:1px solid #d9e0e7;padding-bottom:.35em;margin-top:1.6em}.editorial-lesson .edition{font:700 12px/1.5 system-ui;letter-spacing:.15em;color:#356b83}.editorial-lesson table{width:100%;border-collapse:collapse;font:inherit}.editorial-lesson td,.editorial-lesson th{padding:10px;text-align:left;border-bottom:1px solid #d9e0e7}.editorial-lesson th{background:#edf3f7}.editorial-lesson aside{border-left:4px solid #b88b42;background:#fff9ed;padding:14px 20px;margin:20px 0}.editorial-lesson .speak{font:600 13px system-ui;margin-left:8px}.editorial-lesson details{margin:16px 0}.editorial-lesson summary{cursor:pointer;font-weight:bold}.editorial-lesson .edition-foot{border-top:1px solid #d9e0e7;padding-top:20px}.editorial-lesson svg{width:100%;height:auto;max-height:150px}
-.editorial-lesson .editorial-listen-heading{display:flex;align-items:center;gap:12px}.editorial-lesson .editorial-audio{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid #d9e0e7;border-radius:50%;background:#f5f8fa;color:#356b83;cursor:pointer;margin:0;flex:none;transition:background .18s,color .18s}.editorial-lesson .editorial-audio:hover{background:#356b83;color:white}.editorial-lesson .editorial-audio:focus-visible{outline:2px solid #356b83;outline-offset:3px}.editorial-lesson .editorial-audio svg{width:22px;height:22px}</style>
-<article class="editorial-lesson">
-<p class="edition">MYTEACHER · A1 · STUDY GUIDE</p>
-<h1>Present simple</h1><p><em>Everyday routines and facts</em></p>
-<p>Al terminar esta unidad podrás describir hábitos, expresar hechos y formular preguntas sobre rutinas.</p>
-<figure class="routine-photo"><img src="/assets/images/units/a1-present-simple-photo.php" alt="Fotografía en tres escenas: desayuno por la mañana, trabajo con una computadora y lectura por la noche." width="1200" height="600" loading="lazy" style="display:block;width:100%;height:auto;max-width:900px;border-radius:14px;margin:18px auto"><figcaption>Una rutina diaria: desayuno, trabajo y lectura.</figcaption></figure>
-<h2 class="editorial-listen-heading">01 · Read and listen <button type="button" class="speak editorial-audio" aria-label="Escuchar la lectura en inglés" title="Escuchar la lectura" data-say="I wake up at seven. I work from nine to five. My sister works at home. We read in the evening."><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button></h2><p lang="en">I wake up at seven. I work from nine to five. My sister works at home. We read in the evening. </p>
-<details><summary>Traducción</summary><p>Me despierto a las siete. Trabajo de nueve a cinco. Mi hermana trabaja en casa. Leemos por la noche.</p></details>
-<h2>02 · Grammar in context</h2><p>Usamos el presente simple para hábitos, rutinas y hechos generales. En afirmaciones con he, she o it, el verbo normalmente termina en -s.</p>
-<table><thead><tr><th>Forma</th><th>Ejemplo</th></tr></thead><tbody><tr><td>I / you / we / they + verb</td><td>I work.</td></tr><tr><td>He / she / it + verb + s</td><td>She works.</td></tr><tr><td>Don't / doesn't + verb</td><td>She doesn't work.</td></tr><tr><td>Do / does + subject + verb?</td><td>Does she work?</td></tr></tbody></table>
-<aside><strong>Remember</strong><br>Después de does o doesn't, el verbo vuelve a su forma base: Does she work? No: Does she works?</aside>
-<p>Algunos verbos agregan -es (go → goes, watch → watches); consonante + y cambia a -ies (study → studies). Have cambia a has.</p>
-<h2>03 · Recall and practise</h2>
-<p>Elegí la opción correcta. Recibí la corrección al instante.</p>
-<style>.editorial-quiz fieldset{border:0;border-bottom:1px solid #e4e9ee;padding:12px 0;margin:0;min-width:0}.editorial-quiz legend{font-size:1rem;font-weight:600;padding-top:10px}.editorial-quiz label{display:inline-flex;align-items:center;gap:6px;border:1px solid #d5dfe7;border-radius:7px;padding:5px 12px;margin:4px 5px 4px 0;cursor:pointer;font-size:.9rem;line-height:1.5;transition:background .15s,border-color .15s}.editorial-quiz label input{width:14px;height:14px;margin:0;accent-color:#356b83}.editorial-quiz label:hover{background:#f0f5f8}.editorial-quiz label:has(input:checked){background:#e8f2ff;border-color:#356b83}.editorial-quiz label.is-right{background:#e8f6ee;border-color:#27834d;color:#17633c}.editorial-quiz label.is-wrong{background:#fff1ed;border-color:#c56a50;color:#9a3412}.editorial-quiz .quiz-feedback{margin:4px 0;font-size:.85rem;font-weight:500}.editorial-quiz .quiz-score{font-size:.9rem;font-weight:650}</style>
-<div class="editorial-quiz" id="editorial-quiz"><form hidden id="editorial-token"><?= csrf_field() ?></form><p class="quiz-save" role="status"></p>
-<?php $pilotQuestions = [
-['She ___ English every day.', ['study','studies','studying'], 1, 'Con she, study cambia a studies.'],
-['He ___ on Sundays.', ["don't work","doesn't works","doesn't work"], 2, "Después de doesn't usamos el verbo base: work."],
-['___ you live in Argentina?', ['Do','Does','Are'], 0, 'Con you usamos Do para formular preguntas en presente simple.'],
-['My brother ___ TV at night.', ['watch','watches','watchs'], 1, 'Con he, watch agrega -es.'],
-['Does she ___ coffee?', ['drinks','drink','drinking'], 1, 'Después de Does usamos drink, sin -s.']
-]; foreach ($pilotQuestions as $qi => [$sentence,$options,$correct,$explanation]): ?>
-<fieldset data-question="<?= (int)$qi ?>" data-passed="<?= !empty($pilotSaved[$qi]) ? 1 : 0 ?>" data-correct="<?= (int)$correct ?>" data-explanation="<?= e($explanation) ?>"><legend><?= $qi+1 ?>. <?= e($sentence) ?></legend>
-<?php foreach ($options as $oi => $option): ?><label><input type="radio" name="pilot-<?= $qi ?>" value="<?= $oi ?>"<?= !empty($pilotSaved[$qi]) && $oi === $correct ? " checked" : "" ?>> <?= e($option) ?></label><?php endforeach; ?>
-<p class="quiz-feedback" role="status"></p></fieldset>
-<?php endforeach; ?>
-<p class="quiz-score" aria-live="polite">0 de 5 correctas</p>
-</div>
-<script>
-(function(){const quiz=document.getElementById('editorial-quiz');if(!quiz)return;const fields=[...quiz.querySelectorAll('fieldset')];function score(){quiz.querySelector('.quiz-score').textContent=fields.filter(f=>f.dataset.passed==='1').length+' de '+fields.length+' correctas';}let pending=0,failed=false;const status=quiz.querySelector('.quiz-save');function save(f,selected){const body=new FormData(document.getElementById('editorial-token'));body.set('editorial_question',f.dataset.question);body.set('editorial_option',selected.value);pending++;status.textContent='Guardando…';fetch(location.href,{method:'POST',body,credentials:'same-origin'}).then(async r=>{if(!r.ok||!(await r.json()).saved)throw Error('save');}).catch(()=>{failed=true;}).finally(()=>{pending--;if(!pending)status.textContent=failed?'Algún intento no se pudo guardar.':'Progreso guardado.';});}fields.forEach(f=>{const feedback=f.querySelector('.quiz-feedback');f.addEventListener('change',()=>{const selected=f.querySelector('input:checked');if(!selected)return;const ok=selected.value===f.dataset.correct;f.querySelectorAll('label').forEach(l=>l.classList.remove('is-right','is-wrong'));selected.closest('label').classList.add(ok?'is-right':'is-wrong');if(ok)f.dataset.passed='1';save(f,selected);feedback.textContent=ok?'✓ Correcto. '+f.dataset.explanation:'✕ Incorrecto. Intentá otra opción.';feedback.style.color=ok?'#17633c':'#9a3412';score();});});score();})();
-</script>
-<h2>04 · Use it</h2><p>Contá tres cosas que hacés todos los días y una que hace otra persona. Leelas en voz alta. Mañana, intentá recordarlas sin mirar.</p>
-<p><a class="btn" href="/unit.php?id=<?= (int)$chapterUnit['id'] ?>#t-practice">Continuar aprendiendo →</a></p>
-
-<p class="edition-foot"><a href="/dashboard.php">Volver a mi sesión</a></p>
-</article>
-<?php elseif ($chapterUnit): ?>
-        <?php $bookIllustration = unit_illustration($chapterUnit); ?>
+      <?php if ($chapterUnit): ?>
+        <?php $bookIllustration = ($chapterUnit['slug'] ?? '') === 'a1-present-simple' ? ['src' => '/assets/images/units/a1-present-simple-photo.php', 'alt' => 'Fotografía de escenas cotidianas: desayuno, trabajo y lectura.', 'caption' => 'Una rutina diaria: desayuno, trabajo y lectura.'] : unit_illustration($chapterUnit); ?>
         <style>
           .book-page:has(.editorial-lesson) .book-cover{display:none}
           .editorial-lesson{max-width:850px;margin:auto;color:#233047;font-family:inherit;font-size:17px;line-height:1.7}
