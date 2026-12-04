@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="/assets/book-quiz.css?v=2">
 <script src="/assets/book-quiz.js?v=3" defer></script>
 <section class="book-section book-chapter-developed" aria-label="Desarrollo y práctica guiada">
+  <?php if (empty($editorialPracticeOnly)): ?>
   <p class="eyebrow">COMPRENDER ANTES DE MEMORIZAR</p>
   <h2 id="chapter-foundation">1. Comprender el concepto</h2>
   <p class="book-section-lead">Primero identificá qué expresa la estructura, cuándo se utiliza y qué cambia si elegís otra forma.</p>
@@ -20,7 +21,9 @@
     <p><?= e($chapter['reason']) ?></p>
     <?php $markSection('example', 'ejemplo comentado', 'chapter-example'); ?>
   </figure>
-  <h2 id="chapter-practice">3. Práctica guiada y razonada</h2>
+  <?php endif; ?>
+
+  <?php if (empty($editorialPracticeOnly)): ?><h2 id="chapter-practice">3. Práctica guiada y razonada</h2><?php endif; ?>
   <p>Elegí la respuesta que corresponde, comprobá tu elección y leé la explicación. También podés abrir la solución comentada. Estas actividades son de autoestudio y no modifican las calificaciones de la unidad.</p>
   <ol class="book-activities" data-book-quiz data-unit-id="<?= (int)$quizUnit['id'] ?>">
     <?php foreach ($chapter['practice'] as $quizIndex => [$prompt, $answer, $why]): $quizHash = hash('sha256', $prompt . "\n" . $answer); $isQuizDone = isset($quizDone[$quizHash]); ?>
@@ -34,6 +37,7 @@
     <?php endforeach; ?>
   </ol>
   <?php if ($visual): require __DIR__ . '/study_visual.php'; endif; ?>
+  <?php if (empty($editorialPracticeOnly)): ?>
   <h2 id="chapter-writing">4. Aplicación: escritura y expresión oral</h2>
   <h3>Escribí una respuesta propia</h3>
   <p><?= e($chapter['task']) ?></p>
@@ -44,5 +48,6 @@
   <p><?= e($chapter['speaking']) ?></p>
   <div class="book-recall" id="chapter-check"><h3>5. Comprobá lo aprendido antes de seguir</h3><ol><li>Explicá la regla con tus palabras, sin mirar.</li><li>Inventá dos ejemplos distintos de los del capítulo.</li><li>Justificá una elección de estructura o vocabulario.</li><li>Volvé mañana a una actividad que te haya costado.</li></ol></div>
   <?php $markSection('check', 'repaso final', 'chapter-check'); ?>
+  <?php endif; ?>
 </section>
 

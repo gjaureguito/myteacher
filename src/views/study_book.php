@@ -64,75 +64,57 @@
 </article>
 <?php elseif ($chapterUnit): ?>
         <?php $bookIllustration = unit_illustration($chapterUnit); ?>
-        <div class="focus-study">
-          <a href="/dashboard.php">← Volver a mi sesión</a>
-          <?php if ($chapter): ?>
-          <p class="eyebrow">LO ESENCIAL</p>
-          <h2><?= e($chapter['goal']) ?></h2>
-          <p><?= e($chapter['explain']) ?></p>
-          <figure><blockquote lang="en"><?= e($chapter['example']) ?></blockquote><button type="button" class="btn btn-sm speak" data-say="<?= e($chapter['example']) ?>">Escuchar ejemplo</button><figcaption><?= e($chapter['reason']) ?></figcaption></figure>
-          <a class="btn" href="/unit.php?id=<?= (int)$chapterUnit['id'] ?>#t-practice">Practicar lo aprendido →</a>
+        <style>
+          .book-page:has(.editorial-lesson) .book-cover{display:none}
+          .editorial-lesson{max-width:850px;margin:auto;color:#233047;font-family:inherit;font-size:17px;line-height:1.7}
+          .editorial-lesson h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1;margin:.3em 0}
+          .editorial-lesson h2{font-size:1.55rem;border-bottom:1px solid #d9e0e7;padding-bottom:.35em;margin-top:1.6em}
+          .editorial-lesson h3{font-size:1.15rem;margin-top:1.3em}
+          .editorial-lesson .edition{font:700 12px/1.5 system-ui;letter-spacing:.15em;color:#356b83}
+          .editorial-lesson .editorial-example{padding:clamp(18px,4vw,30px);background:#f5f8fa;border:1px solid #d9e0e7;border-radius:16px}
+          .editorial-lesson .editorial-example blockquote{margin:0;font-size:clamp(1.2rem,3vw,1.55rem);font-weight:650;line-height:1.55;color:#173d68}
+          .editorial-lesson .editorial-photo{margin:22px 0;padding:10px;background:#fff;border:1px solid #d9e0e7;border-radius:16px}
+          .editorial-lesson .editorial-photo img{display:block;width:100%;height:auto;max-height:430px;object-fit:cover;border-radius:10px}
+          .editorial-lesson .editorial-photo figcaption{padding:9px 5px 2px;color:#526276;font-size:.92rem}
+          .editorial-lesson aside{border-left:4px solid #b88b42;background:#fff9ed;padding:14px 20px;margin:20px 0}
+          .editorial-lesson details{margin:16px 0;padding:12px 16px;border:1px solid #d9e0e7;border-radius:10px;background:#fff}
+          .editorial-lesson summary{cursor:pointer;font-weight:700;color:#244b77}
+          .editorial-lesson .edition-foot{border-top:1px solid #d9e0e7;padding-top:20px;margin-top:30px}
+          .editorial-lesson .book-chapter-developed{font:inherit;color:inherit}
+          .editorial-lesson .book-chapter-developed h2{font-size:1.55rem;border-bottom:1px solid #d9e0e7;padding-bottom:.35em;margin-top:1.6em}
+          .editorial-lesson .book-chapter-developed h3{font-size:1.15rem}
+          @media(max-width:650px){.editorial-lesson{font-size:16px}}
+        </style>
+        <article class="editorial-lesson">
+          <p class="edition">MYTEACHER · <?= e(strtoupper($code)) ?> · STUDY GUIDE</p>
+          <h1><?= e($chapterUnit['title']) ?></h1>
+          <?php if ($chapter): ?><p><em><?= e($chapter['goal']) ?></em></p><?php endif; ?>
+          <p><?= e($chapterUnit['summary']) ?></p>
+          <?php if ($bookIllustration): ?>
+          <figure class="editorial-photo"><img src="<?= e($bookIllustration['src']) ?>" alt="<?= e($bookIllustration['alt']) ?>" width="1200" height="600" loading="lazy" decoding="async"><figcaption><?= e($bookIllustration['caption']) ?></figcaption></figure>
           <?php endif; ?>
-        </div>
-        <?php if ($bookIllustration): ?>
-        <figure class="book-study-visual">
-          <img src="<?= e($bookIllustration['src']) ?>" alt="<?= e($bookIllustration['alt']) ?>" width="1200" height="600" loading="lazy" decoding="async">
-          <figcaption><?= e($bookIllustration['caption']) ?></figcaption>
-        </figure>
-        <?php endif; ?>
-        <nav class="book-learning-route" aria-label="Ruta de aprendizaje del capítulo">
-          <strong>Estudiá el tema en tres pasos</strong>
-          <ol><li>Comprendé la idea y cuándo se usa.</li><li>Observá los ejemplos explicados y el contexto.</li><li>Practicá, revisá las respuestas y usá el inglés.</li></ol>
-        </nav>
-        <details class="focus-extra" id="chapter-contents"><summary>Mi progreso y secciones del capítulo</summary>
-        <nav class="chapter-contents"  aria-label="Índice de lectura del capítulo">
-          <strong>Contenido de este capítulo</strong>
-          <p class="chapter-progress-help">Podés marcar las secciones de lectura que terminaste. Los intentos de pronunciación cuentan aunque la pronunciación no sea perfecta.</p>
-          <ol>
-            <?php
-            $sections = ['theory' => ['chapter-theory', 'Fundamentos y reglas']];
-            if ($chapter) $sections += [
-              'foundation' => ['chapter-foundation', 'Explicación y diferencias'],
-              'example' => ['chapter-example', 'Ejemplo comentado'],
-              'practice' => ['chapter-practice', 'Ejercicios con soluciones'],
-              'writing' => ['chapter-writing', 'Escritura y conversación'],
-              'check' => ['chapter-check', 'Repaso final'],
-            ];
-            foreach ($sections as $key => [$anchor, $label]): $done = !empty($sectionDone[$key]); ?>
-            <li class="chapter-progress-item"><a href="#<?= e($anchor) ?>"><?= e($label) ?></a><?php if ($key === 'practice'): $guidedDone = $guidedTotal > 0 && $guidedSolved === $guidedTotal; ?><span class="chapter-status<?= $guidedDone ? ' is-complete' : '' ?>" data-guided-status aria-live="polite"><?= $guidedDone ? '✓ Hecho' : '○ Pendiente' ?> (<?= (int)$guidedSolved ?>/<?= (int)$guidedTotal ?>)</span><?php else: ?><form method="post"><?= csrf_field() ?><input type="hidden" name="section" value="<?= e($key) ?>"><input type="hidden" name="done" value="<?= $done ? '0' : '1' ?>"><button type="submit" class="chapter-status<?= $done ? ' is-complete' : '' ?>" aria-label="<?= $done ? 'Marcar como pendiente' : 'Marcar como completado' ?>: <?= e($label) ?>"><?= $done ? '✓ Hecho' : '○ Pendiente' ?></button></form><?php endif; ?></li>
-            <?php endforeach; ?>
-            <li class="chapter-progress-item"><a href="#chapter-platform-practice">Práctica interactiva</a><span class="chapter-status<?= $practiceDone ? ' is-complete' : '' ?>"><?= $practiceDone ? '✓ Hecho' : '○ Pendiente' ?></span></li>
-          </ol>
-        </nav>
-
-        </details>
-        <details class="focus-extra"<?= $chapter ? "" : " open" ?>><summary>Material de estudio ampliado</summary>
-        <p><a href="/book-pdf.php?code=<?= e($code) ?>&amp;chapter=<?= e($chapterUnit['slug']) ?>">Descargar material en PDF</a></p>
-        <?php require __DIR__ . '/_mic_notice.php'; ?>
-<?php
-        // Escenas locales asociadas al capítulo: no se genera IA durante la visita.
-        $dialogueScenes = [
-          'a1-greetings-introductions' => [
-            'file' => 'a1-maya-tom.webp',
-            'alt' => 'Maya y Tom se presentan en su primer día de clase de inglés.',
-            'caption' => 'Maya y Tom se conocen durante su primer día de curso. Observá la escena antes de leer la conversación.',
-          ],
-        ];
-        $scene = $dialogueScenes[$chapterUnit['slug']] ?? null;
-        $scenePath = $scene ? ROOT . '/public/assets/images/dialogues/' . $scene['file'] : '';
-        if ($scene && is_file($scenePath)): ?>
-        <figure class="book-dialogue-scene">
-          <img src="/assets/images/dialogues/<?= e($scene['file']) ?>" alt="<?= e($scene['alt']) ?>" width="788" height="479" loading="lazy" decoding="async">
-          <figcaption><?= e($scene['caption']) ?></figcaption>
-        </figure>
-        <?php endif; ?>
-<section class="theory book-theory" id="chapter-theory" data-unit-id="<?= (int)$chapterUnit['id'] ?>"><h2>Fundamentos: qué significa y cómo se utiliza</h2><p class="book-section-lead">Leé las explicaciones en orden. Identificá la regla, observá la estructura y compará los ejemplos antes de pasar a los ejercicios.</p><?= book_theory($chapterUnit['theory_html'], ['unit' => (int) $chapterUnit['position'], 'title' => $chapterUnit['title'], 'summary' => $chapterUnit['summary']]) /* trusted published curriculum */ ?></section>
-        <?php if ($chapter): require __DIR__ . '/study_chapter.php'; else: ?><section class="book-section"><h2>Comprobá lo aprendido</h2><p>Explicá con tus palabras cuándo se utiliza la estructura de este capítulo. Creá dos ejemplos propios y luego resolvé la práctica de la unidad.</p></section><?php endif; ?>
-        <?php $words = json_decode($chapterUnit['vocab_json'], true) ?: []; if ($words): ?>
-        <section class="book-section"><h2>Vocabulario para usar en contexto</h2><p>Elegí cinco expresiones e inventá una oración que las conecte con tu vida o con el tema del capítulo.</p><dl class="book-glossary"><?php foreach ($words as $word): ?><div><dt lang="en"><?= e($word[0]) ?></dt><dd><?= e($word[1]) ?></dd></div><?php endforeach; ?></dl></section>
-        <?php endif; ?>
-        <section class="book-section book-practice" id="chapter-platform-practice"><h2>Aplicá lo aprendido en la plataforma</h2><p>Ahora resolvé la práctica de la unidad: gramática, vocabulario, comprensión, escritura y expresión oral. Los ejercicios de la unidad conservan tu progreso y sus correcciones.</p><div class="book-next-actions"><a class="btn" href="/unit.php?id=<?= (int) $chapterUnit['id'] ?>#t-practice">Resolver ejercicios del capítulo</a><a class="btn btn-ghost" href="/grammar.php?id=<?= (int) $chapterUnit['id'] ?>">Consultar gramática</a></div></section>
-        </details>
+          <h2>01 · Read and listen</h2>
+          <?php if ($chapter): ?>
+          <div class="editorial-example"><blockquote lang="en"><?= e($chapter['example']) ?></blockquote><button type="button" class="speak" data-say="<?= e($chapter['example']) ?>">▶ Escuchar el ejemplo</button></div>
+          <details><summary>¿Qué expresa este ejemplo?</summary><p><?= e($chapter['reason']) ?></p></details>
+          <?php else: ?><p>Leé los ejemplos de la regla y escuchá las oraciones de la unidad.</p><?php endif; ?>
+          <h2>02 · Grammar in context</h2>
+          <?php if ($chapter): ?><p><?= e($chapter['explain']) ?></p><p><?= e($chapter['contrast']) ?></p><?php else: ?><p><?= e($chapterUnit['summary']) ?></p><?php endif; ?>
+          <details class="editorial-theory"><summary>Ver la regla completa y sus ejemplos</summary>
+            <section class="theory book-theory" id="chapter-theory" data-unit-id="<?= (int)$chapterUnit['id'] ?>"><h3>Fundamentos de la unidad</h3><p>Leé esta explicación después de identificar la idea principal. Observá las formas y compará los ejemplos.</p>
+              <?= book_theory($chapterUnit['theory_html'], ['unit' => (int) $chapterUnit['position'], 'title' => $chapterUnit['title'], 'summary' => $chapterUnit['summary']]) /* contenido publicado */ ?>
+            </section>
+          </details>
+          <h2>03 · Recall and practise</h2>
+          <p>Elegí una respuesta, comprobá tu elección y leé la explicación. Si te equivocás, revisá la regla y volvé a intentarlo.</p>
+          <?php if ($chapter): $editorialPracticeOnly = true; require __DIR__ . '/study_chapter.php'; unset($editorialPracticeOnly); else: ?><p><a class="btn" href="/unit.php?id=<?= (int)$chapterUnit['id'] ?>#t-practice">Abrir la práctica guiada →</a></p><?php endif; ?>
+          <h2>04 · Use it</h2>
+          <?php if ($chapter): ?><h3>Write your own answer</h3><p><?= e($chapter['task']) ?></p><details><summary>Leer un ejemplo para empezar</summary><p lang="en"><?= e($chapter['model']) ?></p></details><h3>Speak</h3><p><?= e($chapter['speaking']) ?></p>
+          <?php else: ?><p>Creá tres oraciones propias para aplicar lo aprendido y después comprobá tus respuestas en la práctica.</p><?php endif; ?>
+          <?php $words = json_decode($chapterUnit['vocab_json'], true) ?: []; if ($words): ?><details><summary>Words to use in context</summary><dl class="book-glossary"><?php foreach ($words as $word): ?><div><dt lang="en"><?= e($word[0]) ?></dt><dd><?= e($word[1]) ?></dd></div><?php endforeach; ?></dl></details><?php endif; ?>
+          <section class="book-section book-practice" id="chapter-platform-practice"><h3>Continue practising</h3><p>Resolvé ahora los ejercicios de la unidad para reforzar gramática, vocabulario, comprensión y expresión.</p><div class="book-next-actions"><a class="btn" href="/unit.php?id=<?= (int) $chapterUnit['id'] ?>#t-practice">Continuar con la práctica →</a><a class="btn btn-ghost" href="/grammar.php?id=<?= (int) $chapterUnit['id'] ?>">Abrir el cuaderno de gramática</a><a class="btn btn-ghost" href="/book-pdf.php?code=<?= e($code) ?>&amp;chapter=<?= e($chapterUnit['slug']) ?>">Descargar material en PDF</a></div></section>
+          <p class="edition-foot"><a href="/dashboard.php">Volver a mi sesión</a></p>
+        </article>
         <nav class="book-pagination" aria-label="Capítulos"><?php if ($previous): ?><a href="/book.php?code=<?= e($code) ?>&amp;chapter=<?= e($previous['slug']) ?>">← <?= e($previous['title']) ?></a><?php endif; ?><?php if ($next): ?><a href="/book.php?code=<?= e($code) ?>&amp;chapter=<?= e($next['slug']) ?>"><?= e($next['title']) ?> →</a><?php else: ?><a href="/book.php?code=<?= e($code) ?>#project">Proyecto de cierre →</a><?php endif; ?></nav>
       <?php else: ?>
         <h2>Qué vas a aprender</h2><ul><?php foreach ($book['outcomes'] as $outcome): ?><li><?= e($outcome) ?></li><?php endforeach; ?></ul>
