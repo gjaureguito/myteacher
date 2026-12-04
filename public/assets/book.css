@@ -231,3 +231,19 @@ html[data-theme=dark] .learning-unit .book-theory>.giu{
   --giu-paper:#13202c!important;--giu-rule:#2f4558!important;
   --giu-ink:#dbe7f2!important;--giu-soft:#1d3142!important;
 }
+
+
+/* Ajuste final de tablas e iconos de audio */
+.learning-unit .book-theory .giu table.tbl{
+  display:table!important;width:100%!important;max-width:100%!important;
+  table-layout:auto!important;
+}
+.learning-unit .book-theory .giu .ex .ex-say{
+  background:#176b72!important;color:#fff!important;border-color:#176b72!important;
+  box-shadow:none!important;border-radius:50%!important;
+}
+@media(max-width:640px){
+ .learning-unit .book-theory .giu table.tbl{
+  display:block!important;overflow-x:auto!important;
+ }
+}
