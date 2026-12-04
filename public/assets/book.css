@@ -191,3 +191,43 @@ html[data-theme=dark] .learning-unit .book-glossary div,html[data-theme=dark] .l
   width:28px!important;height:28px!important;min-width:28px!important;font-size:.82rem!important
  }
 }
+
+
+/* Alineación completa de teoría y sistema cromático unificado */
+.learning-unit .book-theory{
+  width:100%!important;max-width:none!important;margin:0!important;
+}
+.learning-unit .book-theory>.giu{
+  width:100%!important;max-width:none!important;
+  --giu-accent:#176b72!important;
+  --giu-paper:#ffffff!important;--giu-rule:#dce6ea!important;
+  --giu-ink:#172b3d!important;--giu-soft:#edf5f4!important;
+}
+.learning-unit .book-theory .giu-tab{
+  padding:5px 10px!important;border-radius:8px!important;
+  font-size:.7rem!important;letter-spacing:.07em!important;
+}
+.learning-unit .book-theory .giu-tab b{
+  font-size:1.05rem!important;
+}
+.learning-unit .book-theory .giu-intro{
+  padding-left:48px!important;
+}
+.learning-unit .book-theory .giu .tbl{
+  width:100%!important;max-width:100%!important;
+}
+.learning-unit .book-theory .giu .tbl th{
+  background:#176b72!important;
+}
+.learning-unit .book-theory .giu .tip{
+  background:#f1f8f7!important;border-color:#b7d6d1!important;
+  border-left-color:#176b72!important;
+}
+.learning-unit .book-theory .giu-step-label{color:#176b72!important}
+@media(max-width:640px){
+ .learning-unit .book-theory .giu-intro{padding-left:40px!important}
+}
+html[data-theme=dark] .learning-unit .book-theory>.giu{
+  --giu-paper:#13202c!important;--giu-rule:#2f4558!important;
+  --giu-ink:#dbe7f2!important;--giu-soft:#1d3142!important;
+}
