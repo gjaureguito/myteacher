@@ -30,8 +30,8 @@
 <aside><strong>Remember</strong><br>Después de does o doesn't, el verbo vuelve a su forma base: Does she work? No: Does she works?</aside>
 <p>Algunos verbos agregan -es (go → goes, watch → watches); consonante + y cambia a -ies (study → studies). Have cambia a has.</p>
 <h2>03 · Recall and practise</h2>
-<p>Elegí la opción correcta para completar cada frase. Comprobá tu respuesta y leé la explicación.</p>
-<style>.editorial-quiz fieldset{border:0;border-bottom:1px solid #d9e0e7;padding:16px 0;margin:0;min-width:0}.editorial-quiz legend{font-weight:650;padding-top:12px}.editorial-quiz label{display:inline-flex;align-items:center;gap:8px;border:1px solid #cbd5e1;border-radius:8px;padding:8px 14px;margin:5px 5px 5px 0;cursor:pointer}.editorial-quiz label:has(input:checked){background:#e8f2ff;border-color:#356b83}.editorial-quiz .quiz-feedback{margin:8px 0;font-weight:600}.editorial-quiz .quiz-score{font-weight:700}</style>
+<p>Elegí la opción correcta. Recibí la corrección al instante.</p>
+<style>.editorial-quiz fieldset{border:0;border-bottom:1px solid #e4e9ee;padding:12px 0;margin:0;min-width:0}.editorial-quiz legend{font-size:1rem;font-weight:600;padding-top:10px}.editorial-quiz label{display:inline-flex;align-items:center;gap:6px;border:1px solid #d5dfe7;border-radius:7px;padding:5px 12px;margin:4px 5px 4px 0;cursor:pointer;font-size:.9rem;line-height:1.5;transition:background .15s,border-color .15s}.editorial-quiz label input{width:14px;height:14px;margin:0;accent-color:#356b83}.editorial-quiz label:hover{background:#f0f5f8}.editorial-quiz label:has(input:checked){background:#e8f2ff;border-color:#356b83}.editorial-quiz label.is-right{background:#e8f6ee;border-color:#27834d;color:#17633c}.editorial-quiz label.is-wrong{background:#fff1ed;border-color:#c56a50;color:#9a3412}.editorial-quiz .quiz-feedback{margin:4px 0;font-size:.85rem;font-weight:500}.editorial-quiz .quiz-score{font-size:.9rem;font-weight:650}</style>
 <div class="editorial-quiz" id="editorial-quiz">
 <?php $pilotQuestions = [
 ['She ___ English every day.', ['study','studies','studying'], 1, 'Con she, study cambia a studies.'],
@@ -42,12 +42,12 @@
 ]; foreach ($pilotQuestions as $qi => [$sentence,$options,$correct,$explanation]): ?>
 <fieldset data-correct="<?= (int)$correct ?>" data-explanation="<?= e($explanation) ?>"><legend><?= $qi+1 ?>. <?= e($sentence) ?></legend>
 <?php foreach ($options as $oi => $option): ?><label><input type="radio" name="pilot-<?= $qi ?>" value="<?= $oi ?>"> <?= e($option) ?></label><?php endforeach; ?>
-<div><button type="button" class="btn btn-sm" data-check>Comprobar</button></div><p class="quiz-feedback" role="status"></p></fieldset>
+<p class="quiz-feedback" role="status"></p></fieldset>
 <?php endforeach; ?>
 <p class="quiz-score" aria-live="polite">0 de 5 correctas</p>
 </div>
 <script>
-(function(){const quiz=document.getElementById('editorial-quiz');if(!quiz)return;const fields=[...quiz.querySelectorAll('fieldset')];function score(){quiz.querySelector('.quiz-score').textContent=fields.filter(f=>f.dataset.passed==='1').length+' de '+fields.length+' correctas';}fields.forEach(f=>{const feedback=f.querySelector('.quiz-feedback');f.addEventListener('change',()=>{delete f.dataset.passed;feedback.textContent='';score();});f.querySelector('[data-check]').addEventListener('click',()=>{const selected=f.querySelector('input:checked');if(!selected){feedback.textContent='Elegí una opción primero.';return;}const ok=selected.value===f.dataset.correct;f.dataset.passed=ok?'1':'0';feedback.textContent=(ok?'✓ Correcto. ':'Intentá nuevamente. ')+f.dataset.explanation;feedback.style.color=ok?'#17633c':'#9a3412';score();});});})();
+(function(){const quiz=document.getElementById('editorial-quiz');if(!quiz)return;const fields=[...quiz.querySelectorAll('fieldset')];function score(){quiz.querySelector('.quiz-score').textContent=fields.filter(f=>f.dataset.passed==='1').length+' de '+fields.length+' correctas';}fields.forEach(f=>{const feedback=f.querySelector('.quiz-feedback');f.addEventListener('change',()=>{const selected=f.querySelector('input:checked');if(!selected)return;const ok=selected.value===f.dataset.correct;f.querySelectorAll('label').forEach(l=>l.classList.remove('is-right','is-wrong'));selected.closest('label').classList.add(ok?'is-right':'is-wrong');f.dataset.passed=ok?'1':'0';feedback.textContent=ok?'✓ Correcto. '+f.dataset.explanation:'✕ Incorrecto. Intentá otra opción.';feedback.style.color=ok?'#17633c':'#9a3412';score();});});})();
 </script>
 <h2>04 · Use it</h2><p>Contá tres cosas que hacés todos los días y una que hace otra persona. Leelas en voz alta. Mañana, intentá recordarlas sin mirar.</p>
 <p><a class="btn" href="/unit.php?id=<?= (int)$chapterUnit['id'] ?>#t-practice">Continuar aprendiendo →</a></p>
