@@ -1,6 +1,9 @@
 <link rel="stylesheet" href="/assets/book.css?v=3">
 <link rel="stylesheet" href="/assets/book-theory.css?v=1">
 <?php require_once ROOT . '/src/book_theory.php'; ?>
+<style>
+.focus-study{padding:clamp(20px,4vw,38px);border-radius:24px;background:linear-gradient(135deg,#eef4ff,#f1faf7);color:#172b50;margin-bottom:18px}.focus-study h2{font-size:clamp(1.4rem,3vw,2rem);line-height:1.3}.focus-study p{line-height:1.7;max-width:70ch}.focus-study figure{margin:20px 0;padding:20px;background:#fff;border-radius:16px}.focus-study blockquote{font-size:1.4rem;font-weight:700;margin:0 0 12px}.focus-study figcaption{margin-top:12px;line-height:1.6}.focus-extra{margin:12px 0;border:1px solid #dce5ef;border-radius:14px;padding:16px}.focus-extra>summary{cursor:pointer;font-weight:700;color:#244b77}.focus-extra[open]>summary{margin-bottom:16px}
+</style>
 <section class="wrap page book-page">
   <nav class="crumbs" aria-label="Ruta"><a href="/dashboard.php">Mis niveles</a> / <a href="/level.php?code=<?= e($code) ?>"><?= e(strtoupper($code)) ?></a> / <a href="/book.php?code=<?= e($code) ?>">Libro de estudio</a></nav>
   <header class="book-cover">
@@ -12,10 +15,18 @@
   <div class="book-layout">
     <article class="book-paper">
       <?php if ($chapterUnit): ?>
-        <p class="book-chapter-meta">Nivel <?= e(strtoupper($code)) ?> · Capítulo <?= (int)$chapterUnit['position'] ?> · Lectura y aplicación</p>
-        <p><a class="btn btn-sm btn-ghost" href="/book-pdf.php?code=<?= e($code) ?>&amp;chapter=<?= e($chapterUnit['slug']) ?>">Descargar esta unidad en PDF</a></p>
-        <p class="eyebrow">CAPÍTULO <?= (int) $chapterUnit['position'] ?></p>
-        <nav class="chapter-contents" id="chapter-contents" aria-label="Índice de lectura del capítulo">
+        <div class="focus-study">
+          <a href="/dashboard.php">← Volver a mi sesión</a>
+          <?php if ($chapter): ?>
+          <p class="eyebrow">LO ESENCIAL</p>
+          <h2><?= e($chapter['goal']) ?></h2>
+          <p><?= e($chapter['explain']) ?></p>
+          <figure><blockquote lang="en"><?= e($chapter['example']) ?></blockquote><button type="button" class="btn btn-sm speak" data-say="<?= e($chapter['example']) ?>">Escuchar ejemplo</button><figcaption><?= e($chapter['reason']) ?></figcaption></figure>
+          <a class="btn" href="/unit.php?id=<?= (int)$chapterUnit['id'] ?>#t-practice">Practicar lo aprendido →</a>
+          <?php endif; ?>
+        </div>
+        <details class="focus-extra" id="chapter-contents"><summary>Mi progreso y secciones del capítulo</summary>
+        <nav class="chapter-contents"  aria-label="Índice de lectura del capítulo">
           <strong>Contenido de este capítulo</strong>
           <p class="chapter-progress-help">Podés marcar las secciones de lectura que terminaste. Los intentos de pronunciación cuentan aunque la pronunciación no sea perfecta.</p>
           <ol>
@@ -34,6 +45,10 @@
             <li class="chapter-progress-item"><a href="#chapter-platform-practice">Práctica interactiva</a><span class="chapter-status<?= $practiceDone ? ' is-complete' : '' ?>"><?= $practiceDone ? '✓ Hecho' : '○ Pendiente' ?></span></li>
           </ol>
         </nav>
+
+        </details>
+        <details class="focus-extra"<?= $chapter ? "" : " open" ?>><summary>Material de estudio ampliado</summary>
+        <p><a href="/book-pdf.php?code=<?= e($code) ?>&amp;chapter=<?= e($chapterUnit['slug']) ?>">Descargar material en PDF</a></p>
         <?php require __DIR__ . '/_mic_notice.php'; ?>
 <?php
         // Escenas locales asociadas al capítulo: no se genera IA durante la visita.
@@ -58,6 +73,7 @@
         <section class="book-section"><h2>Vocabulario para usar en contexto</h2><p>Elegí cinco expresiones e inventá una oración que las conecte con tu vida o con el tema del capítulo.</p><dl class="book-glossary"><?php foreach ($words as $word): ?><div><dt lang="en"><?= e($word[0]) ?></dt><dd><?= e($word[1]) ?></dd></div><?php endforeach; ?></dl></section>
         <?php endif; ?>
         <section class="book-section book-practice" id="chapter-platform-practice"><h2>Aplicá lo aprendido en la plataforma</h2><p>Ahora resolvé la práctica de la unidad: gramática, vocabulario, comprensión, escritura y expresión oral. Los ejercicios de la unidad conservan tu progreso y sus correcciones.</p><div class="book-next-actions"><a class="btn" href="/unit.php?id=<?= (int) $chapterUnit['id'] ?>#t-practice">Resolver ejercicios del capítulo</a><a class="btn btn-ghost" href="/grammar.php?id=<?= (int) $chapterUnit['id'] ?>">Consultar gramática</a></div></section>
+        </details>
         <nav class="book-pagination" aria-label="Capítulos"><?php if ($previous): ?><a href="/book.php?code=<?= e($code) ?>&amp;chapter=<?= e($previous['slug']) ?>">← <?= e($previous['title']) ?></a><?php endif; ?><?php if ($next): ?><a href="/book.php?code=<?= e($code) ?>&amp;chapter=<?= e($next['slug']) ?>"><?= e($next['title']) ?> →</a><?php else: ?><a href="/book.php?code=<?= e($code) ?>#project">Proyecto de cierre →</a><?php endif; ?></nav>
       <?php else: ?>
         <h2>Qué vas a aprender</h2><ul><?php foreach ($book['outcomes'] as $outcome): ?><li><?= e($outcome) ?></li><?php endforeach; ?></ul>
