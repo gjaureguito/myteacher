@@ -26,7 +26,7 @@ $choiceOptions = static function (string $answer): array {
         $candidate = trim($candidate);
         if ($candidate !== '' && mb_strtolower($candidate) !== mb_strtolower($answer) && !in_array(mb_strtolower($candidate), array_map('mb_strtolower', $wrong), true)) $wrong[] = $candidate;
     };
-    if (preg_match('/\\b(not)\\b/i', $answer)) {
+    if (preg_match('/\\bnot\\b/i', $answer)) {
         $add(preg_replace('/\\s+not\\b/i', '', $answer, 1));
         $add(preg_replace_callback('/\\b(am|is|are|do|does|did|was|were|has|have|had|will|would|can|could)\\b/i', static function ($m) {
             $pairs = ['am'=>'is','is'=>'are','are'=>'is','do'=>'does','does'=>'do','did'=>'does','was'=>'were','were'=>'was','has'=>'have','have'=>'has','had'=>'have','will'=>'would','would'=>'will','can'=>'could','could'=>'can'];
@@ -39,8 +39,9 @@ $choiceOptions = static function (string $answer): array {
     } elseif (preg_match('/^[a-z]+$/i', $answer)) {
         $add(preg_match('/s$/i', $answer) ? substr($answer, 0, -1) : $answer . 's');
         $add($answer . 'ed');
+    } else {
+        $add(preg_replace_callback('/([a-z]+)([.!?]?)$/i', static fn($m) => (preg_match('/s$/i', $m[1]) ? substr($m[1], 0, -1) : $m[1] . 's') . $m[2], $answer));
     }
-    foreach ([$answer . ' (incorrect form)', 'not ' . $answer] as $fallback) $add($fallback);
     return array_slice($wrong, 0, 2);
 };
 foreach ($exercises as $exercise) {
@@ -50,10 +51,7 @@ foreach ($exercises as $exercise) {
         if ($correct !== '') {
             $choices = [$correct, ...$choiceOptions($correct)];
             $offset = (int) $exercise['id'] % count($choices);
-            $choices = [...array_slice($choices, $offset), ...array_slice($choices, 0, $offset)];
-            $exercise['type'] = 'mcq';
-            $exercise['data_json'] = json_encode(['options' => $choices], JSON_UNESCAPED_UNICODE);
-            $exercise['answer_json'] = json_encode(['index' => array_search($correct, $choices, true)], JSON_UNESCAPED_UNICODE);
+            $exercise['notebook_options'] = [...array_slice($choices, $offset), ...array_slice($choices, 0, $offset)];
         }
     }
     $groups[$exercise['type']][] = $exercise;
