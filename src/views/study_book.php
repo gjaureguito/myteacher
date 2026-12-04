@@ -14,7 +14,30 @@
   </header>
   <div class="book-layout">
     <article class="book-paper">
-      <?php if ($chapterUnit): ?>
+      <?php if ($chapterUnit && $chapterUnit['slug'] === 'a1-present-simple'): ?>
+<style>
+.book-page:has(.editorial-lesson) .book-cover{display:none}.editorial-lesson{max-width:850px;margin:auto;color:#233047;font:17px/1.7 Georgia,serif}.editorial-lesson h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1;margin:.3em 0}.editorial-lesson h2{font-size:1.55rem;border-bottom:1px solid #d9e0e7;padding-bottom:.35em;margin-top:1.6em}.editorial-lesson .edition{font:700 12px/1.5 system-ui;letter-spacing:.15em;color:#356b83}.editorial-lesson table{width:100%;border-collapse:collapse;font:inherit}.editorial-lesson td,.editorial-lesson th{padding:10px;text-align:left;border-bottom:1px solid #d9e0e7}.editorial-lesson th{background:#edf3f7}.editorial-lesson aside{border-left:4px solid #b88b42;background:#fff9ed;padding:14px 20px;margin:20px 0}.editorial-lesson .speak{font:600 13px system-ui;margin-left:8px}.editorial-lesson details{margin:16px 0}.editorial-lesson summary{cursor:pointer;font-weight:bold}.editorial-lesson .edition-foot{border-top:1px solid #d9e0e7;padding-top:20px}.editorial-lesson svg{width:100%;height:auto;max-height:150px}
+</style>
+<article class="editorial-lesson">
+<p class="edition">MYTEACHER · A1 · STUDY GUIDE</p>
+<h1>Present simple</h1><p><em>Everyday routines and facts</em></p>
+<p>Al terminar esta unidad podrás describir hábitos, expresar hechos y formular preguntas sobre rutinas.</p>
+<figure><svg viewBox="0 0 600 120" role="img" aria-label="Rutina diaria: desayuno, trabajo y lectura"><rect width="600" height="120" rx="8" fill="#edf3f7"/><g fill="none" stroke="#356b83" stroke-width="3"><circle cx="100" cy="48" r="24"/><path d="M100 30v18l12 8 M275 30h50v35h-50z M270 70h60 M475 30h25v40h-25z M500 30h25v40h-25z"/></g><g font-size="14" text-anchor="middle" fill="#233047"><text x="100" y="98">7 am · breakfast</text><text x="300" y="98">9 am · work</text><text x="500" y="98">8 pm · reading</text></g></svg><figcaption>Una rutina diaria: acciones que se repiten.</figcaption></figure>
+<h2>01 · Read and listen</h2><p lang="en">I wake up at seven. I work from nine to five. My sister works at home. We read in the evening. <button type="button" class="linkbtn speak" data-say="I wake up at seven. I work from nine to five. My sister works at home. We read in the evening.">▶ Escuchar</button></p>
+<details><summary>Traducción</summary><p>Me despierto a las siete. Trabajo de nueve a cinco. Mi hermana trabaja en casa. Leemos por la noche.</p></details>
+<h2>02 · Grammar in context</h2><p>Usamos el presente simple para hábitos, rutinas y hechos generales. En afirmaciones con he, she o it, el verbo normalmente termina en -s.</p>
+<table><thead><tr><th>Forma</th><th>Ejemplo</th></tr></thead><tbody><tr><td>I / you / we / they + verb</td><td>I work.</td></tr><tr><td>He / she / it + verb + s</td><td>She works.</td></tr><tr><td>Don't / doesn't + verb</td><td>She doesn't work.</td></tr><tr><td>Do / does + subject + verb?</td><td>Does she work?</td></tr></tbody></table>
+<aside><strong>Remember</strong><br>Después de does o doesn't, el verbo vuelve a su forma base: Does she work? No: Does she works?</aside>
+<p>Algunos verbos agregan -es (go → goes, watch → watches); consonante + y cambia a -ies (study → studies). Have cambia a has.</p>
+<h2>03 · Recall and practise</h2><p>Sin mirar la tabla, completá las frases. Después abrí las respuestas.</p>
+<ol><li>She ___ (study) English every day.</li><li>He ___ (not work) on Sundays.</li><li>___ you live in Argentina?</li></ol>
+<details><summary>Comprobar respuestas</summary><p>1. studies · 2. doesn't work · 3. Do.</p></details>
+<h2>04 · Use it</h2><p>Contá tres cosas que hacés todos los días y una que hace otra persona. Leelas en voz alta. Mañana, intentá recordarlas sin mirar.</p>
+<p><a class="btn" href="/unit.php?id=<?= (int)$chapterUnit['id'] ?>#t-practice">Continuar con la práctica →</a></p>
+<details class="edition-foot"><summary>Material complementario y progreso</summary><p><a href="/book-pdf.php?code=a1&amp;chapter=a1-present-simple">Descargar PDF</a> · <a href="/stats.php">Mi progreso</a></p><section id="chapter-theory"><?= book_theory($chapterUnit['theory_html'], ['unit'=>(int)$chapterUnit['position'],'title'=>$chapterUnit['title']]) ?></section><?php if ($chapter): require __DIR__ . '/study_chapter.php'; endif; ?></details>
+<p class="edition-foot"><a href="/dashboard.php">Volver a mi sesión</a></p>
+</article>
+<?php elseif ($chapterUnit): ?>
         <div class="focus-study">
           <a href="/dashboard.php">← Volver a mi sesión</a>
           <?php if ($chapter): ?>
