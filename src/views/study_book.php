@@ -11,6 +11,54 @@
 .book-learning-route ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding-left:22px}
 .book-learning-route li{padding-right:10px;line-height:1.55}
 @media(max-width:650px){.book-learning-route ol{grid-template-columns:1fr;gap:8px}}
+
+/* Teoría: una sola superficie de lectura, con jerarquía clara. */
+.book-editorial-feed #lu-rule .book-theory{margin:18px 0 0!important}
+.book-editorial-feed #lu-rule .book-theory>.giu{
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;background:transparent!important;
+  color:#1d1d1f!important;font-family:Inter,Aptos,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+}
+.book-editorial-feed #lu-rule .book-theory .giu-head{
+  align-items:center!important;gap:12px!important;padding:0 0 16px!important;
+  margin:0 0 4px!important;border-bottom:1px solid #e5e5ea!important;
+}
+.book-editorial-feed #lu-rule .book-theory .giu-tab,
+.book-editorial-feed #lu-rule .book-theory .giu-tab b{
+  color:#fff!important;background:#06c!important;
+}
+.book-editorial-feed #lu-rule .book-theory .giu-tab{
+  padding:7px 12px!important;border-radius:999px!important;
+  font-size:.69rem!important;letter-spacing:.06em!important;
+}
+.book-editorial-feed #lu-rule .book-theory .giu-tab b{font-size:1rem!important}
+.book-editorial-feed #lu-rule .book-theory .giu-title{
+  color:#1d1d1f!important;font-family:inherit!important;
+  font-size:clamp(1.2rem,2.3vw,1.5rem)!important;line-height:1.25!important;
+  letter-spacing:-.025em!important;
+}
+.book-editorial-feed #lu-rule .book-theory .giu-simple{
+  margin:18px 0 10px!important;padding:17px 19px!important;
+  border:1px solid #dce8f7!important;border-left:4px solid #06c!important;
+  border-radius:14px!important;background:#f5f9ff!important;
+}
+.book-editorial-feed #lu-rule .book-theory .giu-simple-label{color:#06c!important}
+.book-editorial-feed #lu-rule .book-theory .giu-simple p{color:#1d1d1f!important;font-size:1rem!important}
+.book-editorial-feed #lu-rule .book-theory .giu-sec{
+  border-top-color:#e5e5ea!important;padding:21px 0 14px!important;
+}
+.book-editorial-feed #lu-rule .book-theory .giu-body>h2{
+  color:#1d1d1f!important;font-family:inherit!important;
+  font-size:1.18rem!important;line-height:1.35!important;
+}
+.book-editorial-feed #lu-rule .book-theory .giu-body p{
+  color:#3a3a3c!important;line-height:1.75!important;
+}
+@media(max-width:650px){
+  .book-editorial-feed #lu-rule .book-theory .giu-head{align-items:flex-start!important}
+  .book-editorial-feed #lu-rule .book-theory .giu-title{font-size:1.17rem!important}
+  .book-editorial-feed #lu-rule .book-theory .giu-simple{padding:15px!important}
+}
 </style>
 <section class="wrap page book-page">
   <nav class="crumbs" aria-label="Ruta"><a href="/dashboard.php">Mis niveles</a> / <a href="/level.php?code=<?= e($code) ?>"><?= e(strtoupper($code)) ?></a> / <a href="/book.php?code=<?= e($code) ?>">Libro de estudio</a></nav>
