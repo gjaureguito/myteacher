@@ -45,13 +45,21 @@ $choiceOptions = static function (string $answer): array {
     return array_slice($wrong, 0, 2);
 };
 foreach ($exercises as $exercise) {
+    $accepted = json_decode($exercise['answer_json'], true)['accept'] ?? [];
     if ($exercise['type'] === 'fill') {
-        $accepted = json_decode($exercise['answer_json'], true)['accept'] ?? [];
         $correct = (string) ($accepted[0] ?? '');
         if ($correct !== '') {
             $choices = [$correct, ...$choiceOptions($correct)];
             $offset = (int) $exercise['id'] % count($choices);
             $exercise['notebook_options'] = [...array_slice($choices, $offset), ...array_slice($choices, 0, $offset)];
+        }
+    } elseif ($exercise['type'] === 'cloze') {
+        $exercise['notebook_gaps'] = [];
+        foreach ($accepted as $gapIndex => $word) {
+            $word = (string) $word;
+            $choices = [$word, ...$choiceOptions($word)];
+            $offset = ((int) $exercise['id'] + $gapIndex) % count($choices);
+            $exercise['notebook_gaps'][] = [...array_slice($choices, $offset), ...array_slice($choices, 0, $offset)];
         }
     }
     $groups[$exercise['type']][] = $exercise;
