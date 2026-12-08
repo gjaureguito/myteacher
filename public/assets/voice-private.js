@@ -117,7 +117,7 @@ async function persistAll(call){
  for(const turn of turns.values())persistTurn(call,turn);
  await notebookQueue;
 }
-function highlightWords(node,text,corrections){
+function highlightWords(node,text,corrections,highlights=[]){
  const spans=[];
  for(const c of corrections||[]){
   if(typeof c.original!=='string'||!c.original)continue;
@@ -125,14 +125,36 @@ function highlightWords(node,text,corrections){
   if(start<0)continue;
   spans.push({start,end:start+c.original.length,correction:c});
  }
+ for(const h of highlights){
+  if(typeof h.original!=='string'||!h.original)continue;
+  const start=text.indexOf(h.original);if(start<0)continue;
+  const end=start+h.original.length;
+  if(spans.some(s=>start<s.end&&end>s.start))continue;
+  spans.push({start,end,highlight:h});
+ }
  spans.sort((a,b)=>a.start-b.start||b.end-a.end);
  let pos=0;node.replaceChildren();
  for(const span of spans){
   if(span.start<pos)continue;
   node.append(document.createTextNode(text.slice(pos,span.start)));
-  const mark=document.createElement('mark');mark.className='correction-highlight';mark.textContent=text.slice(span.start,span.end);mark.title='Corrección: '+span.correction.corrected;node.append(mark);pos=span.end;
+  const mark=document.createElement('mark');mark.className=span.highlight?'study-highlight':'correction-highlight';mark.textContent=text.slice(span.start,span.end);mark.title=span.highlight?span.highlight.spanish+' · '+span.highlight.explanation:'Corrección: '+span.correction.corrected;node.append(mark);pos=span.end;
  }
  node.append(document.createTextNode(text.slice(pos)));
+}
+function renderStudyHighlights(target,items){
+ if(!target||!Array.isArray(items)||!items.length)return;
+ const section=document.createElement('section');section.className='study-notes';
+ paragraph(section,'h3','Recordá para tu próxima conversación');
+ paragraph(section,'p','Las expresiones resaltadas en verde fluorescente son modelos útiles para reutilizar. El amarillo señala correcciones.');
+ const labels={grammar:'Gramática',vocabulary:'Vocabulario',conversation:'Conversación'};
+ for(const h of items){
+  const row=document.createElement('div');row.className='study-note';
+  paragraph(row,'small',labels[h.category]||'Expresión útil');
+  const p=document.createElement('p'),mark=document.createElement('mark');mark.className='study-highlight';mark.textContent=h.original;p.append(mark);row.append(p);
+  paragraph(row,'p',h.spanish,'study-translation');
+  paragraph(row,'p',h.explanation,'study-explanation');section.append(row);
+ }
+ target.append(section);
 }
 function renderCorrections(target,items){
  if(!target||!Array.isArray(items)||!items.length)return;
@@ -149,9 +171,8 @@ function renderCorrections(target,items){
 }
 function annotateLive(summary){
  for(const turn of turns.values()){
-  if(turn.role!=='student')continue;
   const corrections=(summary.corrections||[]).filter(c=>c.turn_id===turn.key);
-  turn.corrections=corrections;renderBilingualTurn(turn);
+  turn.corrections=corrections;turn.highlights=(summary.highlights||[]).filter(h=>h.turn_id===turn.key);renderBilingualTurn(turn);
  }
 }
 async function loadNotebook(){
@@ -174,10 +195,11 @@ async function loadNotebook(){
       const article=document.createElement('article');article.className='transcript-turn '+(t.role==='student'?'student':'teacher');
       const label=document.createElement('strong');label.textContent=(t.role==='student'?'Vos':'Emma')+(t.complete?'':' · transcripción parcial');
       const words=document.createElement('p');
-      highlightWords(words,t.text,(result.summary?.corrections||[]).filter(c=>c.turn_id===t.turn_id));
+      highlightWords(words,t.text,(result.summary?.corrections||[]).filter(c=>c.turn_id===t.turn_id),(result.summary?.highlights||[]).filter(h=>h.turn_id===t.turn_id));
       article.append(label,words);pane.append(article);
      }
      const theory=document.createElement('section');theory.className='guide-content';renderGuide(theory,result.plan,result.summary);details.append(theory);
+     renderStudyHighlights(details,result.summary?.highlights);
      renderCorrections(details,result.summary?.corrections);
     }catch(e){pane.textContent='No se pudo abrir la conversación: '+e.message;details.dataset.loaded='0';}
    });
@@ -243,7 +265,7 @@ function renderBilingualTurn(turn){
  for(let i=0;i<turn.lines.length;i++){
   const pair=document.createElement('div');pair.className='bilingual-pair';
   const en=document.createElement('p');en.className='bilingual-en';en.lang='en';
-  highlightWords(en,turn.lines[i],turn.corrections||[]);
+  highlightWords(en,turn.lines[i],turn.corrections||[],turn.highlights||[]);
   const es=document.createElement('p');es.className='bilingual-es';es.lang='es';
   es.textContent=turn.translations[i]|| (turn.translationPending?'Traduciendo…':'Traducción no disponible');
   pair.append(en,es);turn.words.append(pair);
