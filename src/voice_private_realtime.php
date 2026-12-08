@@ -1,0 +1,66 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/voice_academy.php';
+function private_voice_authenticated(): bool {
+    if(env('VOICE_STAGING')!=='1'||env('VOICE_TEST_PRIVATE_ACCESS')!=='1'||!is_https())return false;
+    $secret=getenv('VOICE_TEST_PASSWORD');$hash=(string)env('VOICE_TEST_PASSWORD_HASH','');
+    $plain=is_string($secret)&&strlen($secret)>=20&&strlen($secret)<=128;
+    if(!$plain&&(strlen($hash)<50||!password_get_info($hash)['algo']))return false;
+    $stamp=hash('sha256',$plain?'password:'.$secret:'hash:'.$hash);
+    return isset($_SESSION['voice_private_stamp'],$_SESSION['voice_private_until'])&&hash_equals($stamp,(string)$_SESSION['voice_private_stamp'])&&(int)$_SESSION['voice_private_until']>time();
+}
+function private_voice_db_guard(): void {
+    $expected=env('VOICE_STAGING_DB_NAME','');
+    if(env('VOICE_STAGING')!=='1'||!preg_match('/^myteacher_voice_stage_[a-z0-9_]+$/D',$expected)||db_is_sqlite()||q_val('SELECT DATABASE()')!==$expected)throw new RuntimeException('Not isolated staging');
+}
+function private_voice_schema(): void {
+    private_voice_db_guard();
+    db()->exec("CREATE TABLE IF NOT EXISTS voice_private_call (id CHAR(48) PRIMARY KEY, created_at BIGINT NOT NULL, deadline BIGINT NOT NULL, provider_id VARCHAR(200) NULL, state VARCHAR(24) NOT NULL) ENGINE=InnoDB");
+    db()->exec("CREATE TABLE IF NOT EXISTS voice_private_watchdog (id INT PRIMARY KEY, heartbeat BIGINT NOT NULL) ENGINE=InnoDB");
+    q('INSERT IGNORE INTO voice_private_watchdog VALUES(1,0)');
+}
+function private_voice_request(?string $offer=null,?string $call=null): array {
+    $key=env('VOICE_TEST_OPENAI_API_KEY');
+    if(!$key)throw new RuntimeException('Provider key missing');
+    $url='https://api.openai.com/v1/realtime/calls';
+    $headers=[];
+    if($offer!==null){
+        $session=['type'=>'realtime','model'=>'gpt-realtime-2.1-mini','instructions'=>voice_academy_instructions('emma','B1').' Keep replies short, one question at a time.','output_modalities'=>['audio'],'max_output_tokens'=>256,'audio'=>['output'=>['voice'=>'marin']]];
+        $body=['sdp'=>$offer,'session'=>json_encode($session,JSON_THROW_ON_ERROR)];
+    }else{
+        if(!$call||!preg_match('/^[A-Za-z0-9_-]{1,200}$/D',$call))throw new RuntimeException('Invalid call ID');
+        $url.='/'.rawurlencode($call).'/hangup';$body='';
+    }
+    $ch=curl_init($url);
+    curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$body,CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>10,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$key,'OpenAI-Safety-Identifier: myteacher-private-staging'],CURLOPT_HEADERFUNCTION=>static function($ch,$line)use(&$headers){if(str_contains($line,':')){[$k,$v]=explode(':',$line,2);$headers[strtolower(trim($k))]=trim($v);}return strlen($line);}]);
+    try{$answer=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);return ['status'=>$status,'answer'=>$answer,'location'=>$headers['location']??''];}finally{curl_close($ch);}
+}
+function private_voice_start(string $offer): array {
+    private_voice_db_guard();
+    if(env('VOICE_TEST_REALTIME_ENABLED','0')!=='1'||env('VOICE_ACADEMY_ENABLED','0')==='1'||env('VOICE_PAYMENTS_ENABLED','0')==='1'||!env('VOICE_TEST_OPENAI_API_KEY'))throw new RuntimeException('Private provider disabled');
+    if(strlen($offer)>65536||!str_starts_with($offer,'v=0'))throw new InvalidArgumentException('Invalid SDP');
+    $pdo=db();$pdo->beginTransaction();
+    try{
+        $hb=(int)q_val('SELECT heartbeat FROM voice_private_watchdog WHERE id=1 FOR UPDATE');
+        if($hb<time()-8)throw new RuntimeException('Watchdog offline');
+        if(q_val("SELECT COUNT(*) FROM voice_private_call WHERE state IN ('creating','active','stop_requested','uncertain') OR created_at>?",[time()-86400]))throw new RuntimeException('Daily test used or unresolved call');
+        $id=bin2hex(random_bytes(24));$now=time();$deadline=$now+60;
+        q("INSERT INTO voice_private_call VALUES(?,?,?,NULL,'creating')",[$id,$now,$deadline]);$pdo->commit();
+    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
+    try{
+        $r=private_voice_request($offer);
+        if(!preg_match('~^(?:https://api[.]openai[.]com)?/v1/realtime/calls/([A-Za-z0-9_-]{1,200})$~D',$r['location'],$m))throw new RuntimeException('Uncertain provider outcome');
+        q("UPDATE voice_private_call SET provider_id=?,state='stop_requested' WHERE id=?",[$m[1],$id]);
+        if($r['status']!==201||!is_string($r['answer'])||!str_starts_with($r['answer'],'v=0')||time()>=$deadline)throw new RuntimeException('Invalid provider answer');
+        q("UPDATE voice_private_call SET state='active' WHERE id=? AND state='stop_requested'",[$id]);
+        return ['id'=>$id,'deadline'=>$deadline,'sdp'=>$r['answer']];
+    }catch(Throwable $e){q("UPDATE voice_private_call SET state='uncertain' WHERE id=? AND provider_id IS NULL",[$id]);throw $e;}
+}
+function private_voice_watchdog_tick(): void {
+    private_voice_db_guard();
+    q('UPDATE voice_private_watchdog SET heartbeat=? WHERE id=1',[time()]);
+    foreach(q_all("SELECT id,provider_id FROM voice_private_call WHERE provider_id IS NOT NULL AND (state='stop_requested' OR (state='active' AND deadline<=?))",[time()]) as $s){
+        try{$r=private_voice_request(null,$s['provider_id']);if($r['status']>=200&&$r['status']<300)q("UPDATE voice_private_call SET state='hangup_accepted' WHERE id=?",[$s['id']]);}
+        catch(Throwable $e){error_log('Private voice hangup retry required');}
+    }
+}
