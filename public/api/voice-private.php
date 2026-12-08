@@ -24,7 +24,9 @@ try{
     if(($body['action']??null)==='curriculum'){
         $level=$body['level']??'B1';$seconds=$body['seconds']??300;
         if(!is_string($level)||!isset(private_curriculum_catalog()[$level])||!is_int($seconds)||!in_array($seconds,private_voice_allowed_seconds(),true))json_out(['error'=>'Nivel o duración inválidos.'],400);
-        json_out(['plan'=>private_curriculum_plan($level,$seconds)]);
+        $dialogue=$body['dialogue']??null;
+        if($dialogue!==null&&(!is_string($dialogue)||!preg_match('/^'.preg_quote($level,'/').'-0[1-8]-D[1-4]$/D',$dialogue)))json_out(['error'=>'Diálogo inválido para este nivel.'],400);
+        json_out(['plan'=>private_curriculum_plan($level,$seconds,$dialogue)]);
     }
     if(($body['action']??null)==='notebook_save'){
         $id=$body['id']??null;$turns=$body['turns']??null;
@@ -119,7 +121,9 @@ try{
     if(!is_int($seconds)||!in_array($seconds,private_voice_allowed_seconds(),true))json_out(['error'=>'Duración no autorizada'],400);
     $level=$body['level']??'B1';
     if(!is_string($level)||!isset(private_curriculum_catalog()[$level]))json_out(['error'=>'Nivel inválido.'],400);
-    json_out(private_voice_start($offer,$seconds,$level),201);
+    $dialogue=$body['dialogue']??null;
+    if($dialogue!==null&&(!is_string($dialogue)||!preg_match('/^'.preg_quote($level,'/').'-0[1-8]-D[1-4]$/D',$dialogue)))json_out(['error'=>'Diálogo inválido para este nivel.'],400);
+    json_out(private_voice_start($offer,$seconds,$level,$dialogue),201);
  }catch(Throwable $e){
     $known=['Study transcript unavailable'=>'Todavía no hay intervenciones completas de Emma.','Study analysis pending'=>'El análisis ya está en curso.','Study quota reached'=>'Límite de 12 análisis de repaso en 24 horas alcanzado.','Study provider unavailable'=>'El servicio de análisis no está disponible.','Evaluation quota reached'=>'Límite de evaluaciones pedagógicas alcanzado.','Evaluation already attempted'=>'La evaluación anterior no está disponible.','Unresolved call'=>'Hay una conversación anterior pendiente de cierre. No inicies otra.','Daily quota exhausted'=>'La cuota privada de 60 minutos en 24 horas está agotada para esta duración.','Watchdog offline'=>'El supervisor no está disponible. No se inició la llamada.','Private provider disabled'=>'El motor privado no está disponible.'];
     $message=$e instanceof RuntimeException?($known[$e->getMessage()]??null):null;
