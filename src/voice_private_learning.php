@@ -23,13 +23,13 @@ function private_learning_memory(): string {
 }
 function private_learning_evaluate(string $id,array $turns): array {
     private_learning_schema();
-    if(!preg_match('/^[a-f0-9]{48}$/D',$id)||count($turns)>100)throw new InvalidArgumentException('Invalid lesson');
+    if(!preg_match('/^[a-f0-9]{48}$/D',$id)||count($turns)>300)throw new InvalidArgumentException('Invalid lesson');
     if(env('VOICE_TEST_REALTIME_ENABLED','0')!=='1'||!env('VOICE_TEST_OPENAI_API_KEY'))throw new RuntimeException('Evaluation disabled');
     $clean=[];$size=0;$student=0;
     foreach($turns as $t){
         if(!is_array($t)||!in_array($t['role']??null,['student','emma'],true)||!is_string($t['text']??null))throw new InvalidArgumentException('Invalid turn');
         $words=trim($t['text']);if($words==='')continue;
-        $size+=strlen($words);if($size>18000||strlen($words)>3000)throw new InvalidArgumentException('Transcript too long');
+        $size+=strlen($words);if($size>60000||strlen($words)>3000)throw new InvalidArgumentException('Transcript too long');
         if($t['role']==='student')$student++;
         $clean[]=['role'=>$t['role'],'text'=>$words];
     }
@@ -37,7 +37,7 @@ function private_learning_evaluate(string $id,array $turns): array {
     $pdo=db();$pdo->beginTransaction();
     try{
         q_val('SELECT heartbeat FROM voice_private_watchdog WHERE id=1 FOR UPDATE');
-        $call=q_one("SELECT id FROM voice_private_call WHERE id=? AND state IN ('stop_requested','hangup_accepted','closure_review','manual_reviewed')",[$id]);
+        $call=q_one("SELECT id FROM voice_private_call WHERE id=? AND state IN ('stop_requested','hangup_accepted','closure_review','manual_reviewed','expired_provider_limit')",[$id]);
         if(!$call)throw new RuntimeException('Lesson not ended');
         $existing=q_one('SELECT state,summary FROM voice_private_lesson WHERE call_id=?',[$id]);
         if($existing){
