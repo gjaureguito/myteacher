@@ -13,6 +13,9 @@ $raw=file_get_contents('php://input',false,null,0,131073);
 if(!is_string($raw)||strlen($raw)>131072)json_out(['error'=>'Solicitud demasiado grande'],413);
 try{$body=json_decode($raw,true,16,JSON_THROW_ON_ERROR);}catch(Throwable $e){json_out(['error'=>'JSON inválido'],400);}
 if(!is_array($body))json_out(['error'=>'Solicitud inválida'],400);
+// Renew only after authenticated, CSRF-validated requests; a 30-minute
+// class must not lose authorization before its final evaluation.
+$_SESSION['voice_private_until']=time()+3600;
 session_write_close();
 try{
     private_voice_db_guard();
