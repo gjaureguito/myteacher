@@ -59,15 +59,15 @@ function bilingual(parent,title,items){
 function renderGuide(target,plan,summary){
  if(!target)return;target.replaceChildren();
  if(plan){
-  paragraph(target,'p','Nivel '+plan.level+' · '+plan.id+' · '+plan.completed+'/'+plan.total+' unidades superadas','eyebrow');
+  paragraph(target,'p','Nivel '+plan.level+' · '+plan.id+' · '+(plan.visited??0)+'/'+plan.total+' unidades estudiadas · '+plan.completed+' objetivos demostrados','eyebrow');
   paragraph(target,'h3',plan.title);
   paragraph(target,'p',plan.objective);
   paragraph(target,'h4','Estructura gramatical prevista');
   paragraph(target,'p',plan.grammar,'guide-pattern');
   bilingual(target,'Ejemplo bilingüe',plan.examples);
   bilingual(target,'Vocabulario previsto',plan.vocabulary);
-  if(plan.review)paragraph(target,'p','Repaso sugerido: '+plan.review);
-  if(plan.course_review)paragraph(target,'p','Repaso de cierre del programa inicial.');
+  if(plan.review)paragraph(target,'p','Repaso breve de conceptos anteriores: '+plan.review);
+  if(plan.course_review)paragraph(target,'p','Nueva situación práctica: aplicá lo aprendido con ejemplos diferentes.');
  }
  if(summary?.theory?.length){
   paragraph(target,'h3','Lo trabajado en la conversación');
