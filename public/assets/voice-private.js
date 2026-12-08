@@ -216,6 +216,8 @@ async function loadNotebook(){
       analyze.click();
      }
      const theory=document.createElement('section');theory.className='guide-content';renderGuide(theory,result.plan,result.summary);details.append(theory);
+     if(result.summary){const evaluation=document.createElement('section');evaluation.className='lesson-evaluation';renderLesson(evaluation,result.summary);details.append(evaluation);}
+     else{paragraph(details,'p','Esta conversación todavía no tiene evaluación pedagógica disponible.','muted');}
      renderCorrections(details,result.summary?.corrections);
     }catch(e){pane.textContent='No se pudo abrir la conversación: '+e.message;details.dataset.loaded='0';}
    });
@@ -226,6 +228,12 @@ void loadNotebook();
 const learningStatus=document.getElementById('learning-status'),learningResult=document.getElementById('learning-result'),learningHistory=document.getElementById('learning-history');
 function renderLesson(target,summary){
  if(!target||!summary)return;
+ target.hidden=false;
+ const heading=document.createElement('h3');heading.textContent='Resultado de la clase';target.append(heading);
+ const states={achieved:'Objetivo demostrado',needs_review:'Objetivo en desarrollo · requiere refuerzo',insufficient_evidence:'Evidencia insuficiente para confirmar el objetivo'};
+ paragraph(target,'p',states[summary.unit_status]||'Evaluación orientativa','guide-result');
+ paragraph(target,'p','Evaluación basada en la transcripción, no en la pronunciación.','muted');
+ paragraph(target,'h4','Conceptos trabajados');
  const labels={introduced:'Presentado',practiced:'Practicado',needs_review:'Requiere refuerzo'};
  const list=document.createElement('div');list.className='concept-list';
  for(const concept of summary.concepts||[]){
@@ -235,8 +243,8 @@ function renderLesson(target,summary){
   row.append(title,evidence);list.append(row);
  }
  const feedback=document.createElement('p');feedback.textContent=summary.feedback||'';
- const next=document.createElement('p');next.textContent='Próxima clase: '+(summary.next||'');
- target.append(list,feedback,next);renderCorrections(target,summary.corrections);
+ const next=document.createElement('p');next.textContent='Para reforzar: '+(summary.next||'');
+ target.append(list);paragraph(target,'h4','Devolución de Emma');target.append(feedback,next);
 }
 async function loadLearning(){
  if(!learningHistory)return;
@@ -261,14 +269,14 @@ async function evaluateLesson(call){
   if(bytes+size>60000||complete.length>=300)break;
   bytes+=size;complete.push({role:turn.role,text,turn_id:turn.key});
  }
- if(!complete.some(t=>t.role==='student')){learningStatus.textContent='No hay intervenciones completas del alumno para evaluar esta clase.';return;}
+ if(!complete.some(t=>t.role==='student')){learningResult.hidden=false;learningResult.textContent='Resultado: evidencia insuficiente. No se registraron intervenciones completas del alumno.';learningStatus.textContent='La conversación se conserva en el cuaderno.';return;}
  learningStatus.textContent='Analizando los conceptos practicados. No cierres ni actualices la página hasta ver el resultado.';
  try{
   const data=await request({action:'evaluate',id:call,turns:complete});
-  learningResult.replaceChildren();renderLesson(learningResult,data.summary);annotateLive(data.summary);renderGuide(guide,activePlan,data.summary);
+  learningResult.replaceChildren();renderLesson(learningResult,data.summary);learningResult.scrollIntoView({block:'nearest',behavior:'smooth'});annotateLive(data.summary);renderGuide(guide,activePlan,data.summary);
   learningStatus.textContent='Lección guardada. Evaluación orientativa basada en la transcripción.';
   await loadLearning();
- }catch(e){learningStatus.textContent='No se pudo guardar la evaluación: '+e.message;}
+ }catch(e){learningResult.hidden=false;learningResult.textContent='Evaluación no disponible. No se asignó un resultado de aprendizaje.';learningStatus.textContent='No se pudo guardar la evaluación: '+e.message;}
 }
 void loadLearning();
 function sentenceLines(text){
