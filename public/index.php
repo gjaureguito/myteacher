@@ -1,21 +1,22 @@
 <?php
 require dirname(__DIR__) . '/src/bootstrap.php';
-
-$levels = q_all('SELECT l.*, (SELECT COUNT(*) FROM units u WHERE u.level_code = l.code AND u.is_published = 1) AS n_units FROM levels l ORDER BY position');
-$counts = q_one('SELECT (SELECT COUNT(*) FROM units WHERE is_published = 1) AS units, (SELECT COUNT(*) FROM exercises e JOIN units u ON u.id = e.unit_id WHERE u.is_published = 1) AS exercises');
-$syllabus = q_all('SELECT level_code, position, title, summary FROM units WHERE is_published = 1 ORDER BY level_code, position');
-$workshops = q_all('SELECT slug, position FROM units WHERE is_published=1 ORDER BY level_code, position');
-$workshopCount = 0;
-$sampleCount = 0;
-$featured = null;
-foreach ($workshops as $workshop) {
-    $lab = learning_lab($workshop['slug']);
-    if (!$lab) continue;
-    $workshopCount++;
-    if ((int)$workshop['position'] === 1) {
-        $sampleCount++;
-        $featured ??= ['slug' => $workshop['slug'], 'lab' => $lab];
-    }
-}
-
-render('home', compact('levels', 'counts', 'syllabus', 'workshopCount', 'sampleCount', 'featured'), 'Inglés para pensar, conectar y crecer');
+$user = current_user();
+$teachers = [
+ ['Emma','Conversación cotidiana','EN'],
+ ['James','Fluidez y pronunciación','US'],
+ ['Sophia','Inglés profesional','BUS'],
+ ['Daniel','Inglés técnico','TECH'],
+];
+?>
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MyTeacher AI | Clases virtuales de inglés</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,sans-serif;color:#18212d;background:#f6f7f9}a{color:inherit}header,main,footer{max-width:1120px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;gap:16px}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{text-decoration:none} .brand{font-weight:750;font-size:22px;letter-spacing:-1px}.hero{background:#fff;border-radius:30px;padding:clamp(32px,8vw,100px) 24px;text-align:center}.tag{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#516475}h1{font-size:clamp(40px,7vw,78px);line-height:1.04;letter-spacing:-.06em;margin:18px auto;max-width:850px}h2{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;margin-bottom:12px}.lead{max-width:610px;margin:24px auto;color:#526171;font-size:19px}.btn{display:inline-block;background:#172534;color:white;text-decoration:none;padding:13px 22px;border-radius:30px;font-weight:600}.note{font-size:14px;color:#526171}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}.tile{background:#fff;border-radius:22px;padding:25px}.tile h3{margin:12px 0 4px;font-size:24px}.avatar{width:64px;height:64px;background:#e7eef4;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#28465d}.section{margin:60px 0}.price{font-size:34px;font-weight:750;letter-spacing:-2px}.notice{padding:18px 24px;background:#e9edf2;border-radius:16px;color:#384b5b}footer{font-size:14px;color:#526171}a:focus-visible{outline:3px solid #246dba;outline-offset:4px}
+</style></head><body>
+<header><a class="brand" href="/" style="text-decoration:none">MyTeacher AI</a><nav aria-label="Principal"><a href="#profesores">Profesores</a><a href="#planes">Minutos</a><a href="<?= $user ? '/dashboard.php' : '/login.php' ?>"><?= $user ? 'Mi cuenta' : 'Ingresar' ?></a></nav></header>
+<main><section class="hero"><p class="tag">Inglés · Clases virtuales individuales</p><h1>Tu profesor.<br>Tu tiempo. Tu inglés.</h1><p class="lead">Una nueva forma de practicar inglés con inteligencia artificial: conversaciones personalizadas, correcciones y aprendizaje a tu ritmo.</p><a class="btn" href="#profesores">Conocé la propuesta</a><p class="note">Servicio de voz en preparación. Aún no se realizan cobros.</p></section>
+<section class="section" id="profesores"><h2>Elegí tu profesor virtual</h2><p>Personajes de inteligencia artificial diseñados para diferentes objetivos de aprendizaje, de A1 a C1.</p><div class="grid"><?php foreach ($teachers as [$name,$focus,$initial]): ?><article class="tile"><span class="avatar" aria-hidden="true"><?= htmlspecialchars($initial) ?></span><h3><?= htmlspecialchars($name) ?></h3><p><?= htmlspecialchars($focus) ?></p><small>Profesor IA · Próximamente</small></article><?php endforeach; ?></div></section>
+<section class="section"><h2>Aprendé conversando</h2><div class="grid"><article class="tile"><h3>01. Elegí</h3><p>Seleccioná tu profesor y objetivo.</p></article><article class="tile"><h3>02. Recargá</h3><p>Comprá minutos sin suscripción obligatoria.</p></article><article class="tile"><h3>03. Conversá</h3><p>Practicá oralmente y recibí orientación personalizada.</p></article></div></section>
+<section class="section" id="planes"><h2>Pagá por tu tiempo</h2><p>Tarifas previstas en pesos argentinos. Venta de minutos aún no habilitada.</p><div class="grid"><?php foreach ([30=>7500,60=>15000,120=>30000] as $minutes=>$price): ?><article class="tile"><h3><?= $minutes ?> minutos</h3><p class="price">$<?= number_format($price,0,',','.') ?></p><p>Créditos de conversación</p><small>Próximamente</small></article><?php endforeach; ?></div></section>
+<aside class="notice">Estamos preparando las clases de voz. La disponibilidad de llamadas por WhatsApp está sujeta a validación técnica y autorización del proveedor.</aside></main>
+<footer>MyTeacher AI · <a href="/privacy.php">Privacidad</a> · <a href="/terms.php">Términos vigentes</a></footer></body></html>
