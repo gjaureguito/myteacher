@@ -20,6 +20,11 @@ $_SESSION['voice_private_until']=time()+3600;
 session_write_close();
 try{
     private_voice_db_guard();
+    if(($body['action']??null)==='curriculum'){
+        $level=$body['level']??'B1';$seconds=$body['seconds']??300;
+        if(!is_string($level)||!isset(private_curriculum_catalog()[$level])||!is_int($seconds)||!in_array($seconds,private_voice_allowed_seconds(),true))json_out(['error'=>'Nivel o duración inválidos.'],400);
+        json_out(['plan'=>private_curriculum_plan($level,$seconds)]);
+    }
     if(($body['action']??null)==='notebook_save'){
         $id=$body['id']??null;$turns=$body['turns']??null;
         if(!is_string($id)||!is_array($turns))json_out(['error'=>'Datos inválidos.'],400);
@@ -35,7 +40,7 @@ try{
         private_learning_schema();
         $raw=q_val("SELECT summary FROM voice_private_lesson WHERE call_id=? AND state='ready'",[$id]);
         $summary=is_string($raw)?json_decode($raw,true):null;
-        json_out(['turns'=>$rows,'summary'=>$summary]);
+        json_out(['turns'=>$rows,'summary'=>$summary,'plan'=>private_curriculum_read($id)]);
     }
     if(($body['action']??null)==='history'){
         json_out(['lessons'=>private_learning_history()]);
@@ -91,7 +96,9 @@ try{
     if(!is_string($offer))json_out(['error'=>'Oferta inválida'],400);
     $seconds=$body['seconds']??60;
     if(!is_int($seconds)||!in_array($seconds,private_voice_allowed_seconds(),true))json_out(['error'=>'Duración no autorizada'],400);
-    json_out(private_voice_start($offer,$seconds),201);
+    $level=$body['level']??'B1';
+    if(!is_string($level)||!isset(private_curriculum_catalog()[$level]))json_out(['error'=>'Nivel inválido.'],400);
+    json_out(private_voice_start($offer,$seconds,$level),201);
  }catch(Throwable $e){
     $known=['Unresolved call'=>'Hay una conversación anterior pendiente de cierre. No inicies otra.','Daily quota exhausted'=>'La cuota privada de 60 minutos en 24 horas está agotada para esta duración.','Watchdog offline'=>'El supervisor no está disponible. No se inició la llamada.','Private provider disabled'=>'El motor privado no está disponible.'];
     $message=$e instanceof RuntimeException?($known[$e->getMessage()]??null):null;
