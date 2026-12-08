@@ -44,7 +44,60 @@ async function measureAudio(connection){
  }catch{quality.textContent='No se pudieron medir las estadísticas de audio.';}
 }
 const transcript=document.getElementById('private-transcript');
+const levelSelect=document.getElementById('private-level'),durationSelect=document.getElementById('private-duration'),guide=document.getElementById('private-guide');
+let previewVersion=0;
+function paragraph(parent,tag,content,cls){
+ const e=document.createElement(tag);e.textContent=content||'';if(cls)e.className=cls;parent.append(e);return e;
+}
+function bilingual(parent,title,items){
+ if(!Array.isArray(items)||!items.length)return;
+ paragraph(parent,'h4',title);
+ const list=document.createElement('dl');list.className='guide-pairs';
+ for(const item of items){paragraph(list,'dt',item.english);paragraph(list,'dd',item.spanish);}
+ parent.append(list);
+}
+function renderGuide(target,plan,summary){
+ if(!target)return;target.replaceChildren();
+ if(plan){
+  paragraph(target,'p','Nivel '+plan.level+' · '+plan.id+' · '+plan.completed+'/'+plan.total+' unidades superadas','eyebrow');
+  paragraph(target,'h3',plan.title);
+  paragraph(target,'p',plan.objective);
+  paragraph(target,'h4','Estructura gramatical prevista');
+  paragraph(target,'p',plan.grammar,'guide-pattern');
+  bilingual(target,'Ejemplo bilingüe',plan.examples);
+  bilingual(target,'Vocabulario previsto',plan.vocabulary);
+  if(plan.review)paragraph(target,'p','Repaso sugerido: '+plan.review);
+  if(plan.course_review)paragraph(target,'p','Repaso de cierre del programa inicial.');
+ }
+ if(summary?.theory?.length){
+  paragraph(target,'h3','Lo trabajado en la conversación');
+  for(const item of summary.theory){
+   const section=document.createElement('section');section.className='guide-topic';
+   paragraph(section,'h4',item.title);paragraph(section,'p',item.rule);
+   if(item.structure)paragraph(section,'p',item.structure,'guide-pattern');
+   bilingual(section,'Ejemplos',item.examples);bilingual(section,'Vocabulario',item.vocabulary);target.append(section);
+  }
+ }
+ if(summary?.unit_status){
+  const labels={achieved:'Objetivo demostrado',needs_review:'Reforzar en la próxima clase',insufficient_evidence:'Evidencia insuficiente para avanzar'};
+  paragraph(target,'p',labels[summary.unit_status]||summary.unit_status,'guide-result');
+ }
+ if(summary?.next)paragraph(target,'p','Próximo repaso: '+summary.next);
+ if(!plan&&!summary?.theory?.length)paragraph(target,'p','No hay guía teórica para esta conversación anterior.');
+}
+async function previewGuide(){
+ if(!guide||busy||id||ended)return;
+ const version=++previewVersion;
+ try{
+  const data=await request({action:'curriculum',level:levelSelect?.value||'B1',seconds:Number(durationSelect?.value||300)});
+  if(version===previewVersion&&!busy&&!id&&!ended)renderGuide(guide,data.plan,null);
+ }catch(e){if(version===previewVersion&&!busy&&!id&&!ended)guide.textContent='No se pudo cargar la guía: '+e.message;}
+}
+levelSelect?.addEventListener('change',()=>void previewGuide());
+durationSelect?.addEventListener('change',()=>void previewGuide());
+void previewGuide();
 const turns=new Map();
+let activePlan=null;
 let notebookQueue=Promise.resolve();
 let savedKeys=new Set();
 const notebookStatus=document.createElement('p');notebookStatus.className='muted';notebookStatus.setAttribute('role','status');notebookStatus.textContent='La conversación escrita se guardará durante la clase.';transcript?.after(notebookStatus);
@@ -124,6 +177,7 @@ async function loadNotebook(){
       highlightWords(words,t.text,(result.summary?.corrections||[]).filter(c=>c.turn_id===t.turn_id));
       article.append(label,words);pane.append(article);
      }
+     const theory=document.createElement('section');theory.className='guide-content';renderGuide(theory,result.plan,result.summary);details.append(theory);
      renderCorrections(details,result.summary?.corrections);
     }catch(e){pane.textContent='No se pudo abrir la conversación: '+e.message;details.dataset.loaded='0';}
    });
@@ -173,7 +227,7 @@ async function evaluateLesson(call){
  learningStatus.textContent='Analizando los conceptos practicados. No cierres ni actualices la página hasta ver el resultado.';
  try{
   const data=await request({action:'evaluate',id:call,turns:complete});
-  learningResult.replaceChildren();renderLesson(learningResult,data.summary);annotateLive(data.summary);
+  learningResult.replaceChildren();renderLesson(learningResult,data.summary);annotateLive(data.summary);renderGuide(guide,activePlan,data.summary);
   learningStatus.textContent='Lección guardada. Evaluación orientativa basada en la transcripción.';
   await loadLearning();
  }catch(e){learningStatus.textContent='No se pudo guardar la evaluación: '+e.message;}
@@ -236,7 +290,7 @@ async function finish(){
  if(call){await persistAll(call);if(stopped)await evaluateLesson(call);await loadNotebook();}
 }
 start.addEventListener('click',async()=>{
- if(busy||ended)return;busy=true;start.disabled=true;
+ if(busy||ended)return;busy=true;start.disabled=true;if(levelSelect)levelSelect.disabled=true;if(durationSelect)durationSelect.disabled=true;
  try{
   document.getElementById('mic-stop')?.click();
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
@@ -256,12 +310,12 @@ start.addEventListener('click',async()=>{
  dc.addEventListener('close',()=>diagnostic('Canal de eventos cerrado'));
  dc.addEventListener('error',()=>diagnostic('Error en canal de eventos'));
   dc.onmessage=e=>{if(ended)return;try{const event=JSON.parse(e.data);showTranscript(event);if(event.type==='error')diagnostic('OpenAI: error de eventos');if(event.type==='output_audio_buffer.cleared')diagnostic('OpenAI: búfer de audio interrumpido');if(event.type==='response.done')diagnostic('Respuesta: '+String(event.response?.status||'desconocida')+' / '+String(event.response?.status_details?.reason||'sin motivo').slice(0,80));if(event.type==='response.done'){const r=event.response;const reason=r?.status_details?.reason;if(r?.status==='incomplete'||r?.status==='cancelled'||r?.status==='failed'){status.textContent='Respuesta interrumpida: '+(typeof reason==='string'?reason:r.status);}}else if(event.type==='input_audio_buffer.speech_started'){status.textContent='Emma está escuchando…';}else if(event.type==='input_audio_buffer.speech_stopped'){status.textContent='Emma está preparando su respuesta…';}else if(event.type==='output_audio_buffer.started'){status.textContent='Emma está hablando…';}else if(event.type==='output_audio_buffer.stopped'){status.textContent='Tu turno de hablar.';}}catch{}};
-  dc.onopen=()=>{diagnostic('Canal de eventos conectado');if(!ended)dc.send(JSON.stringify({type:'response.create',response:{instructions:'Greet the student briefly and ask one simple question in English.'}}));};
+  dc.onopen=()=>{diagnostic('Canal de eventos conectado');if(!ended)dc.send(JSON.stringify({type:'response.create',response:{instructions:'Start the assigned structured lesson now: announce the objective, give one short model example, then ask the first guided practice question. Never ask the student to pick a topic.'}}));};
   const offer=await pc.createOffer();await pc.setLocalDescription(offer);
   status.textContent='Conectando con Emma…';
   const seconds=Number(document.getElementById('private-duration')?.value||60);diagnostic('Duración solicitada: '+seconds+' s');
-  const result=await request({action:'start',sdp:offer.sdp,seconds});
-  id=result.id;
+  const result=await request({action:'start',sdp:offer.sdp,seconds,level:levelSelect?.value||'B1'});
+  id=result.id;activePlan=result.plan;renderGuide(guide,activePlan,null);
   if(ended){await finish();return;}
   await pc.setRemoteDescription({type:'answer',sdp:result.sdp});
   stop.disabled=false;
