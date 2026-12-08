@@ -56,15 +56,42 @@ function bilingual(parent,title,items){
  for(const item of items){paragraph(list,'dt',item.english);paragraph(list,'dd',item.spanish);}
  parent.append(list);
 }
+function renderRoute(plan){
+ const target=document.getElementById('private-route');if(!target||!plan?.route)return;
+ target.replaceChildren();
+ paragraph(target,'p','Nivel '+plan.level+' · '+plan.visited+' de '+plan.total+' unidades estudiadas','route-progress');
+ const meter=document.createElement('progress');meter.max=plan.total;meter.value=plan.visited;meter.setAttribute('aria-label','Unidades estudiadas');target.append(meter);
+ const list=document.createElement('ol');list.className='route-list';
+ for(const unit of plan.route){
+  const item=document.createElement('li');item.className='route-unit'+(unit.current?' route-current':'');
+  const number=document.createElement('span');number.className='route-number';number.textContent=unit.id.split('-')[1];item.append(number);
+  const description=document.createElement('div');paragraph(description,'strong',unit.title);paragraph(description,'p',unit.objective);
+  const label=unit.current?'Próxima clase / unidad asignada':unit.status==='achieved'?'Objetivo demostrado':unit.status==='studied'?'Estudiada · reforzar si es necesario':'Pendiente';
+  paragraph(description,'small',label,'route-state');item.append(description);list.append(item);
+ }
+ target.append(list);
+}
 function renderGuide(target,plan,summary){
  if(!target)return;target.replaceChildren();
  if(plan){
   paragraph(target,'p','Nivel '+plan.level+' · '+plan.id+' · '+(plan.visited??0)+'/'+plan.total+' unidades estudiadas · '+plan.completed+' objetivos demostrados','eyebrow');
   paragraph(target,'h3',plan.title);
   paragraph(target,'p',plan.objective);
+  if(target===guide)renderRoute(plan);
+  if(plan.theory){
+   paragraph(target,'h4','Clase teórica programada');
+   paragraph(target,'p',plan.theory.explanation_english,'theory-english');
+   paragraph(target,'p',plan.theory.explanation_spanish,'theory-spanish');
+  }
   paragraph(target,'h4','Estructura gramatical prevista');
   paragraph(target,'p',plan.grammar,'guide-pattern');
-  bilingual(target,'Ejemplo bilingüe',plan.examples);
+  bilingual(target,'Ejemplos bilingües',[...(plan.examples||[]),...(plan.theory?.examples||[])]);
+  if(plan.theory?.common_error){
+   paragraph(target,'h4','Error frecuente');
+   const p=document.createElement('p'),mark=document.createElement('mark');mark.className='correction-highlight';mark.textContent=plan.theory.common_error.wrong;
+   p.append(mark,document.createTextNode(' → '));const right=document.createElement('strong');right.textContent=plan.theory.common_error.correct;right.className='correction-answer';p.append(right);target.append(p);
+   paragraph(target,'h4','Actividad oral programada');paragraph(target,'p',plan.theory.oral_task);
+  }
   bilingual(target,'Vocabulario previsto',plan.vocabulary);
   if(plan.review)paragraph(target,'p','Repaso breve de conceptos anteriores: '+plan.review);
   if(plan.course_review)paragraph(target,'p','Nueva situación práctica: aplicá lo aprendido con ejemplos diferentes.');
@@ -275,6 +302,7 @@ async function evaluateLesson(call){
   const data=await request({action:'evaluate',id:call,turns:complete});
   learningResult.replaceChildren();renderLesson(learningResult,data.summary);learningResult.scrollIntoView({block:'nearest',behavior:'smooth'});annotateLive(data.summary);renderGuide(guide,activePlan,data.summary);
   learningStatus.textContent='Lección guardada. Evaluación orientativa basada en la transcripción.';
+  try{const upcoming=await request({action:'curriculum',level:activePlan?.level||levelSelect?.value||'B1',seconds:activePlan?.seconds||Number(durationSelect?.value||300)});renderRoute(upcoming.plan);}catch(e){diagnostic('Ruta de aprendizaje: '+e.message);}
   await loadLearning();
  }catch(e){learningResult.hidden=false;learningResult.textContent='Evaluación no disponible. No se asignó un resultado de aprendizaje.';learningStatus.textContent='No se pudo guardar la evaluación: '+e.message;}
 }
