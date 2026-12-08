@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require dirname(__DIR__,2).'/src/bootstrap.php';
 require_once ROOT.'/src/voice_private_realtime.php';
+require_once ROOT.'/src/voice_private_learning.php';
 header('Cache-Control: no-store');
 if(!is_post())json_out(['error'=>'Método no permitido'],405);
 if(!private_voice_authenticated())json_out(['error'=>'Acceso privado requerido'],403);
@@ -15,6 +16,14 @@ if(!is_array($body))json_out(['error'=>'Solicitud inválida'],400);
 session_write_close();
 try{
     private_voice_db_guard();
+    if(($body['action']??null)==='history'){
+        json_out(['lessons'=>private_learning_history()]);
+    }
+    if(($body['action']??null)==='evaluate'){
+        $id=$body['id']??null;$turns=$body['turns']??null;
+        if(!is_string($id)||!is_array($turns))json_out(['error'=>'Datos de lección inválidos.'],400);
+        json_out(['summary'=>private_learning_evaluate($id,$turns)]);
+    }
     if(($body['action']??null)==='translate'){
         $text=$body['text']??null;
         if(!is_string($text)||trim($text)===''||strlen($text)>2000)json_out(['error'=>'Texto inválido o demasiado largo.'],400);
