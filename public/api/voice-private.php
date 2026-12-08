@@ -3,6 +3,7 @@ declare(strict_types=1);
 require dirname(__DIR__,2).'/src/bootstrap.php';
 require_once ROOT.'/src/voice_private_realtime.php';
 require_once ROOT.'/src/voice_private_learning.php';
+require_once ROOT.'/src/voice_private_notebook.php';
 header('Cache-Control: no-store');
 if(!is_post())json_out(['error'=>'Método no permitido'],405);
 if(!private_voice_authenticated())json_out(['error'=>'Acceso privado requerido'],403);
@@ -19,6 +20,23 @@ $_SESSION['voice_private_until']=time()+3600;
 session_write_close();
 try{
     private_voice_db_guard();
+    if(($body['action']??null)==='notebook_save'){
+        $id=$body['id']??null;$turns=$body['turns']??null;
+        if(!is_string($id)||!is_array($turns))json_out(['error'=>'Datos inválidos.'],400);
+        json_out(['saved'=>private_notebook_save($id,$turns)]);
+    }
+    if(($body['action']??null)==='notebook_index'){
+        json_out(['lessons'=>private_notebook_index()]);
+    }
+    if(($body['action']??null)==='notebook_read'){
+        $id=$body['id']??null;
+        if(!is_string($id))json_out(['error'=>'Identificador inválido.'],400);
+        $rows=private_notebook_read($id);
+        private_learning_schema();
+        $raw=q_val("SELECT summary FROM voice_private_lesson WHERE call_id=? AND state='ready'",[$id]);
+        $summary=is_string($raw)?json_decode($raw,true):null;
+        json_out(['turns'=>$rows,'summary'=>$summary]);
+    }
     if(($body['action']??null)==='history'){
         json_out(['lessons'=>private_learning_history()]);
     }
