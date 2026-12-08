@@ -18,7 +18,7 @@ jobs:
           php -r 'if (!extension_loaded("pdo_sqlite")) exit(1);'
       - name: Syntax validation
         run: |
-          for f in src/voice_*.php public/voice-class.php public/api/voice-session.php scripts/voice-watchdog.php public/admin/voice.php public/webhook/twilio-voice.php src/twilio_sales.php src/whatsapp_sales.php tests/voice_academy_smoke.php; do php -l "$f" || exit 1; done
-          for f in public/assets/voice-class-preview.js public/assets/voice-webrtc.js public/assets/voice-class-live.js; do node --check "$f" || exit 1; done
+          for f in src/voice_*.php public/voice-class.php public/voice-test.php public/voice-test-usage.php public/api/voice-private.php public/api/voice-session.php scripts/voice-watchdog.php public/admin/voice.php public/webhook/twilio-voice.php src/twilio_sales.php src/whatsapp_sales.php tests/voice_academy_smoke.php; do php -l "$f" || exit 1; done
+          for f in public/assets/voice-private.js public/assets/voice-class-preview.js public/assets/voice-webrtc.js public/assets/voice-class-live.js; do node --check "$f" || exit 1; done
       - name: Isolated smoke tests
         run: php tests/voice_academy_smoke.php
