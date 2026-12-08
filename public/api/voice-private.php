@@ -51,7 +51,18 @@ try{
         $id=$body['id']??null;
         if(!is_string($id)||!preg_match('/^[a-f0-9]{48}$/D',$id))json_out(['error'=>'Identificador inválido'],400);
         q("UPDATE voice_private_call SET state='stop_requested' WHERE id=? AND state='active'",[$id]);
-        json_out(['state'=>'stop_requested'],202);
+        $row=q_one("SELECT state,provider_id FROM voice_private_call WHERE id=?",[$id]);
+        if(!$row)json_out(['error'=>'Sesión inexistente'],404);
+        if($row['state']==='stop_requested'&&$row['provider_id']){
+            $r=private_voice_request(null,$row['provider_id']);
+            if($r['status']>=200&&$r['status']<300){
+                q("UPDATE voice_private_call SET state='hangup_accepted' WHERE id=? AND state IN ('stop_requested','closure_review')",[$id]);
+            }elseif($r['status']===404){
+                q("UPDATE voice_private_call SET state='closure_review' WHERE id=? AND state='stop_requested'",[$id]);
+            }
+        }
+        $state=q_val('SELECT state FROM voice_private_call WHERE id=?',[$id]);
+        json_out(['state'=>$state],202);
     }
     if(($body['action']??null)!=='start')json_out(['error'=>'Acción inválida'],400);
     if(env('VOICE_TEST_REALTIME_ENABLED','0')!=='1')json_out(['error'=>'Motor de voz aún deshabilitado'],503);
