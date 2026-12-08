@@ -87,7 +87,7 @@ document.addEventListener('keyup',e=>{if(e.shiftKey||e.key==='Shift'){clearTimeo
 document.addEventListener('selectionchange',()=>{clearTimeout(dictionaryTimer);dictionaryTimer=setTimeout(inspectSelection,350);});
 
 const levelSelect=document.getElementById('private-level'),durationSelect=document.getElementById('private-duration'),guide=document.getElementById('private-guide');
-let previewVersion=0;
+let previewVersion=0,selectedDialogue=null,expandedUnit=null,previewPending=false;
 function paragraph(parent,tag,content,cls){
  const e=document.createElement(tag);e.textContent=content||'';if(cls)e.className=cls;parent.append(e);return e;
 }
@@ -103,13 +103,25 @@ function renderRoute(plan){
  target.replaceChildren();
  paragraph(target,'p','Nivel '+plan.level+' · '+plan.visited+' de '+plan.total+' unidades estudiadas','route-progress');
  const meter=document.createElement('progress');meter.max=plan.total;meter.value=plan.visited;meter.setAttribute('aria-label','Unidades estudiadas');target.append(meter);
- const list=document.createElement('ol');list.className='route-list';
+ const auto=document.createElement('button');auto.type='button';auto.className='route-auto';auto.textContent='Seguir recomendación de Emma';auto.disabled=busy||!!id||ended||selectedDialogue===null;auto.onclick=()=>{selectedDialogue=null;expandedUnit=null;void previewGuide();};target.append(auto);
+ paragraph(target,'p','32 diálogos por nivel. Elegí una unidad para explorar sus situaciones de conversación.','muted');
+ const list=document.createElement('ol');list.className='route-list dialogue-route';
  for(const unit of plan.route){
   const item=document.createElement('li');item.className='route-unit'+(unit.current?' route-current':'');
   const number=document.createElement('span');number.className='route-number';number.textContent=unit.id.split('-')[1];item.append(number);
-  const description=document.createElement('div');paragraph(description,'strong',unit.title);paragraph(description,'p',unit.objective);
-  const label=unit.current?'Próxima clase / unidad asignada':unit.status==='achieved'?'Objetivo demostrado':unit.status==='studied'?'Estudiada · reforzar si es necesario':'Pendiente';
-  paragraph(description,'small',label,'route-state');item.append(description);list.append(item);
+  const description=document.createElement('div');description.className='route-description';
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='route-toggle';toggle.textContent=unit.title+' ('+(unit.dialogues?.length||0)+')';toggle.setAttribute('aria-expanded',String((expandedUnit||plan.id)===unit.id));description.append(toggle);paragraph(description,'p',unit.objective);
+  const label=(unit.recommended?'Recomendada por Emma · ':'')+(unit.status==='achieved'?'Objetivo demostrado':unit.status==='studied'?'Estudiada':'Pendiente');
+  paragraph(description,'small',label,'route-state');
+  const choices=document.createElement('div');choices.className='dialogue-choices';choices.hidden=(expandedUnit||plan.id)!==unit.id;
+  toggle.onclick=()=>{expandedUnit=choices.hidden?unit.id:null;choices.hidden=!choices.hidden;toggle.setAttribute('aria-expanded',String(!choices.hidden));};
+  for(const d of unit.dialogues||[]){
+   const button=document.createElement('button');button.type='button';button.className='dialogue-choice'+(d.selected?' dialogue-selected':'');button.setAttribute('aria-pressed',String(!!d.selected));
+   button.disabled=busy||!!id||ended;
+   paragraph(button,'strong',d.title);paragraph(button,'span',d.description);paragraph(button,'small',d.selected?'Seleccionado':d.studied?'Practicado · disponible para repasar':'Nuevo');
+   button.onclick=()=>{selectedDialogue=d.id;expandedUnit=unit.id;void previewGuide();};choices.append(button);
+  }
+  description.append(choices);item.append(description);list.append(item);
  }
  target.append(list);
 }
@@ -119,6 +131,8 @@ function renderGuide(target,plan,summary){
   paragraph(target,'p','Nivel '+plan.level+' · '+plan.id+' · '+(plan.visited??0)+'/'+plan.total+' unidades estudiadas · '+plan.completed+' objetivos demostrados','eyebrow');
   paragraph(target,'h3',plan.title);
   paragraph(target,'p',plan.objective);
+  if(plan.dialogue){paragraph(target,'h4','Diálogo seleccionado');paragraph(target,'p',plan.dialogue.title,'guide-pattern');paragraph(target,'p',plan.dialogue.description);}
+  if(target===guide){const selection=document.getElementById('private-dialogue-selected');if(selection)selection.textContent=plan.dialogue?.title||plan.title;}
   if(target===guide)renderRoute(plan);
   if(plan.theory){
    paragraph(target,'h4','Clase teórica programada');
@@ -132,7 +146,7 @@ function renderGuide(target,plan,summary){
    paragraph(target,'h4','Error frecuente');
    const p=document.createElement('p'),mark=document.createElement('mark');mark.className='correction-highlight';mark.textContent=plan.theory.common_error.wrong;
    p.append(mark,document.createTextNode(' → '));const right=document.createElement('strong');right.textContent=plan.theory.common_error.correct;right.className='correction-answer';p.append(right);target.append(p);
-   paragraph(target,'h4','Actividad oral programada');paragraph(target,'p',plan.theory.oral_task);
+   paragraph(target,'h4','Actividad oral programada');paragraph(target,'p',plan.dialogue?.description||plan.theory.oral_task);
   }
   bilingual(target,'Vocabulario previsto',plan.vocabulary);
   if(plan.review)paragraph(target,'p','Repaso breve de conceptos anteriores: '+plan.review);
@@ -156,13 +170,13 @@ function renderGuide(target,plan,summary){
 }
 async function previewGuide(){
  if(!guide||busy||id||ended)return;
- const version=++previewVersion;
+ const version=++previewVersion;previewPending=true;start.disabled=true;
  try{
-  const data=await request({action:'curriculum',level:levelSelect?.value||'B1',seconds:Number(durationSelect?.value||300)});
+  const data=await request({action:'curriculum',level:levelSelect?.value||'B1',seconds:Number(durationSelect?.value||300),dialogue:selectedDialogue});
   if(version===previewVersion&&!busy&&!id&&!ended)renderGuide(guide,data.plan,null);
- }catch(e){if(version===previewVersion&&!busy&&!id&&!ended)guide.textContent='No se pudo cargar la guía: '+e.message;}
+ }catch(e){if(version===previewVersion&&!busy&&!id&&!ended)guide.textContent='No se pudo cargar la guía: '+e.message;}finally{if(version===previewVersion){previewPending=false;if(!busy&&!id&&!ended)start.disabled=start.dataset.enabled!=='1';}}
 }
-levelSelect?.addEventListener('change',()=>void previewGuide());
+levelSelect?.addEventListener('change',()=>{selectedDialogue=null;expandedUnit=null;void previewGuide();});
 durationSelect?.addEventListener('change',()=>void previewGuide());
 void previewGuide();
 const turns=new Map();
@@ -412,7 +426,7 @@ async function finish(){
  if(call){await persistAll(call);if(stopped)await evaluateLesson(call);await loadNotebook();}
 }
 start.addEventListener('click',async()=>{
- if(busy||ended)return;busy=true;start.disabled=true;if(levelSelect)levelSelect.disabled=true;if(durationSelect)durationSelect.disabled=true;
+ if(busy||ended||previewPending)return;busy=true;start.disabled=true;if(levelSelect)levelSelect.disabled=true;if(durationSelect)durationSelect.disabled=true;
  try{
   document.getElementById('mic-stop')?.click();
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
@@ -436,7 +450,7 @@ start.addEventListener('click',async()=>{
   const offer=await pc.createOffer();await pc.setLocalDescription(offer);
   status.textContent='Conectando con Emma…';
   const seconds=Number(document.getElementById('private-duration')?.value||60);diagnostic('Duración solicitada: '+seconds+' s');
-  const result=await request({action:'start',sdp:offer.sdp,seconds,level:levelSelect?.value||'B1'});
+  const result=await request({action:'start',sdp:offer.sdp,seconds,level:levelSelect?.value||'B1',dialogue:selectedDialogue});
   id=result.id;activePlan=result.plan;renderGuide(guide,activePlan,null);
   if(ended){await finish();return;}
   await pc.setRemoteDescription({type:'answer',sdp:result.sdp});
