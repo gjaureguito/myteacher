@@ -7,3 +7,5 @@
 
 /* Bilingual reading: Spanish directly under each English entry. */
 .guide-pairs{display:block;margin:14px 0 22px}.guide-pairs dt{font-size:15px;font-weight:600;line-height:1.7;margin:0}.guide-pairs dd{font-size:14px;color:#53647c;line-height:1.65;margin:3px 0 17px;padding-bottom:12px;border-bottom:1px solid #e4e9f1}.guide-pairs dd:last-child{border-bottom:0;margin-bottom:0}.transcript{gap:20px}.transcript-turn{line-height:1.75;padding:15px 18px;max-width:94%}.transcript-turn p{line-height:1.75;margin:7px 0;white-space:pre-line}.transcript-turn p.translation{font-size:13px!important;line-height:1.7;color:#53647c;border-top:0;padding-top:0;margin:3px 0 10px}.notebook-dialogue{gap:18px}.guide-content{line-height:1.8}
+
+.bilingual-pair{margin:0 0 16px}.bilingual-pair:last-child{margin-bottom:0}.transcript-turn .bilingual-en{font-size:15px;line-height:1.7;margin:4px 0 2px}.transcript-turn .bilingual-es{font-size:13px;color:#53647c;line-height:1.65;margin:0}.bilingual-turn{margin-top:6px}
