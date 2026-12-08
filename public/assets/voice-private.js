@@ -10,6 +10,15 @@ async function request(body){
  if(!res.ok)throw new Error(data.error||'Error de conexión');
  return data;
 }
+const diagnostics=document.createElement('details');
+diagnostics.innerHTML='<summary>Diagnóstico de conexión</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px"></pre>';
+room.append(diagnostics);
+const diagnosticLines=[];
+function diagnostic(message){
+ diagnosticLines.push(new Date().toLocaleTimeString()+' · '+message);
+ if(diagnosticLines.length>80)diagnosticLines.shift();
+ diagnostics.querySelector('pre').textContent=diagnosticLines.join('\n');
+}
 const transcript=document.getElementById('private-transcript');
 const turns=new Map();
 function showTranscript(event){
@@ -58,26 +67,36 @@ start.addEventListener('click',async()=>{
  try{
   document.getElementById('mic-stop')?.click();
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
-  pc=new RTCPeerConnection();for(const t of stream.getTracks())pc.addTrack(t,stream);
-  pc.ontrack=e=>{audio.srcObject=e.streams[0]||new MediaStream([e.track]);audio.play().catch(()=>{});};
+  pc=new RTCPeerConnection();for(const t of stream.getTracks()){
+ pc.addTrack(t,stream);
+ t.addEventListener('mute',()=>diagnostic('Micrófono temporalmente silenciado'));
+ t.addEventListener('unmute',()=>diagnostic('Micrófono recuperado'));
+ t.addEventListener('ended',()=>diagnostic('Pista del micrófono finalizada'));
+ }
+ const connection=pc;
+ pc.addEventListener('connectionstatechange',()=>diagnostic('WebRTC: '+connection.connectionState));
+ pc.addEventListener('iceconnectionstatechange',()=>diagnostic('ICE: '+connection.iceConnectionState));
+  pc.ontrack=e=>{diagnostic('Audio remoto recibido');e.track.addEventListener('mute',()=>diagnostic('Audio remoto temporalmente silenciado'));e.track.addEventListener('unmute',()=>diagnostic('Audio remoto recuperado'));e.track.addEventListener('ended',()=>diagnostic('Pista remota finalizada'));audio.srcObject=e.streams[0]||new MediaStream([e.track]);audio.play().catch(()=>{});};
   const dc=pc.createDataChannel('oai-events');
-  dc.onmessage=e=>{if(ended)return;try{const event=JSON.parse(e.data);showTranscript(event);if(event.type==='response.done'){const r=event.response;const reason=r?.status_details?.reason;if(r?.status==='incomplete'||r?.status==='cancelled'||r?.status==='failed'){status.textContent='Respuesta interrumpida: '+(typeof reason==='string'?reason:r.status);}}else if(event.type==='input_audio_buffer.speech_started'){status.textContent='Emma está escuchando…';}else if(event.type==='input_audio_buffer.speech_stopped'){status.textContent='Emma está preparando su respuesta…';}else if(event.type==='output_audio_buffer.started'){status.textContent='Emma está hablando…';}else if(event.type==='output_audio_buffer.stopped'){status.textContent='Tu turno de hablar.';}}catch{}};
-  dc.onopen=()=>{if(!ended)dc.send(JSON.stringify({type:'response.create',response:{instructions:'Greet the student briefly and ask one simple question in English.'}}));};
+ dc.addEventListener('close',()=>diagnostic('Canal de eventos cerrado'));
+ dc.addEventListener('error',()=>diagnostic('Error en canal de eventos'));
+  dc.onmessage=e=>{if(ended)return;try{const event=JSON.parse(e.data);showTranscript(event);if(event.type==='error')diagnostic('OpenAI: error de eventos');if(event.type==='output_audio_buffer.cleared')diagnostic('OpenAI: búfer de audio interrumpido');if(event.type==='response.done')diagnostic('Respuesta: '+String(event.response?.status||'desconocida')+' / '+String(event.response?.status_details?.reason||'sin motivo').slice(0,80));if(event.type==='response.done'){const r=event.response;const reason=r?.status_details?.reason;if(r?.status==='incomplete'||r?.status==='cancelled'||r?.status==='failed'){status.textContent='Respuesta interrumpida: '+(typeof reason==='string'?reason:r.status);}}else if(event.type==='input_audio_buffer.speech_started'){status.textContent='Emma está escuchando…';}else if(event.type==='input_audio_buffer.speech_stopped'){status.textContent='Emma está preparando su respuesta…';}else if(event.type==='output_audio_buffer.started'){status.textContent='Emma está hablando…';}else if(event.type==='output_audio_buffer.stopped'){status.textContent='Tu turno de hablar.';}}catch{}};
+  dc.onopen=()=>{diagnostic('Canal de eventos conectado');if(!ended)dc.send(JSON.stringify({type:'response.create',response:{instructions:'Greet the student briefly and ask one simple question in English.'}}));};
   const offer=await pc.createOffer();await pc.setLocalDescription(offer);
   status.textContent='Conectando con Emma…';
-  const seconds=Number(document.getElementById('private-duration')?.value||60);
+  const seconds=Number(document.getElementById('private-duration')?.value||60);diagnostic('Duración solicitada: '+seconds+' s');
   const result=await request({action:'start',sdp:offer.sdp,seconds});
   id=result.id;
   if(ended){await finish();return;}
   await pc.setRemoteDescription({type:'answer',sdp:result.sdp});
   stop.disabled=false;
   const end=Math.min(Date.now()+seconds*1000,result.deadline*1000);
-  const tick=()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000));clock.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if(!n)void finish();};
+  const tick=()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000));clock.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if(!n){diagnostic('Tiempo autorizado agotado');void finish();}};
   timer=setInterval(tick,250);tick();
   status.textContent='Conexión solicitada. Hablá cuando escuches a Emma.';
  }catch(e){const message=e.message||'No se pudo conectar.';await finish();status.textContent=message;}
  finally{busy=false;}
 });
-stop.addEventListener('click',()=>void finish());
+stop.addEventListener('click',()=>{diagnostic('Cierre manual');void finish();});
 window.addEventListener('pagehide',()=>{if(id)fetch('/api/voice-private.php',{method:'POST',keepalive:true,credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':room.dataset.csrf},body:JSON.stringify({action:'stop',id})}).catch(()=>{});ended=true;cleanup();});
 })();
