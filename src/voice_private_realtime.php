@@ -49,7 +49,9 @@ function private_voice_start(string $offer,int $seconds=60): array {
     try{
         $hb=(int)q_val('SELECT heartbeat FROM voice_private_watchdog WHERE id=1 FOR UPDATE');
         if($hb<time()-8)throw new RuntimeException('Watchdog offline');
-        if(q_val("SELECT COUNT(*) FROM voice_private_call WHERE state IN ('creating','active','stop_requested','uncertain') OR created_at>?",[time()-86400]))throw new RuntimeException('Daily test used or unresolved call');
+        if(q_val("SELECT COUNT(*) FROM voice_private_call WHERE state NOT IN ('hangup_accepted')"))throw new RuntimeException('Unresolved call');
+        $used=(int)q_val('SELECT COALESCE(SUM(deadline-created_at),0) FROM voice_private_call WHERE created_at>?',[time()-86400]);
+        if($used+$seconds>3600)throw new RuntimeException('Daily quota exhausted');
         $id=bin2hex(random_bytes(24));$now=time();$deadline=$now+$seconds;
         q("INSERT INTO voice_private_call VALUES(?,?,?,NULL,'creating')",[$id,$now,$deadline]);$pdo->commit();
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
@@ -68,7 +70,10 @@ function private_voice_watchdog_tick(): void {
     private_voice_db_guard();
     q('UPDATE voice_private_watchdog SET heartbeat=? WHERE id=1',[time()]);
     foreach(q_all("SELECT id,provider_id FROM voice_private_call WHERE provider_id IS NOT NULL AND (state='stop_requested' OR (state='active' AND deadline<=?))",[time()]) as $s){
-        try{$r=private_voice_request(null,$s['provider_id']);if($r['status']>=200&&$r['status']<300)q("UPDATE voice_private_call SET state='hangup_accepted' WHERE id=?",[$s['id']]);}
+        try{$r=private_voice_request(null,$s['provider_id']);if($r['status']>=200&&$r['status']<300){
+            q("UPDATE voice_private_call SET state='hangup_accepted' WHERE id=?",[$s['id']]);
+            error_log('Private voice hangup accepted: HTTP '.(int)$r['status']);
+        }else{error_log('Private voice hangup unresolved: HTTP '.(int)$r['status']);}}
         catch(Throwable $e){error_log('Private voice hangup retry required');}
     }
 }
