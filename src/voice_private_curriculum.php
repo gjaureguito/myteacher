@@ -21,15 +21,43 @@ function private_curriculum_plan(string $level,int $seconds): array {
     private_curriculum_schema();private_learning_schema();
     $catalog=private_curriculum_catalog();
     if(!isset($catalog[$level]))throw new InvalidArgumentException('Invalid level');
-    $rows=q_all("SELECT c.unit_id,l.summary FROM voice_private_curriculum_call c JOIN voice_private_lesson l ON l.call_id=c.call_id WHERE c.level=? AND l.state='ready' ORDER BY l.created_at DESC",[$level]);
-    $passed=[];$review=[];
-    foreach($rows as $row){$s=json_decode((string)$row['summary'],true);if(($s['unit_status']??null)==='achieved')$passed[$row['unit_id']]=true;elseif(!isset($review[$row['unit_id']]))$review[$row['unit_id']]=substr((string)($s['next']??''),0,700);}
-    $units=$catalog[$level];$unit=$units[0];$all=true;
-    foreach($units as $u){if(!isset($passed[$u['id']])){$unit=$u;$all=false;break;}}
-    if($all)$unit=$units[count($units)-1];
-    $unit['review']=$review[$unit['id']]??'';
+    // Exposure and mastery are separate: a genuine dialogue advances the
+    // teaching itinerary even if its evaluation fails or suggests review.
+    require_once __DIR__.'/voice_private_notebook.php';
+    private_notebook_schema();
+    $rows=q_all("SELECT c.unit_id,c.plan,l.summary,v.created_at,(SELECT COUNT(*) FROM voice_private_turn t WHERE t.call_id=c.call_id AND t.complete=1 AND t.role='student' AND CHAR_LENGTH(TRIM(t.words))>=3) AS student_turns,(SELECT COUNT(*) FROM voice_private_turn t WHERE t.call_id=c.call_id AND t.complete=1 AND t.role='emma') AS teacher_turns FROM voice_private_curriculum_call c JOIN voice_private_call v ON v.id=c.call_id LEFT JOIN voice_private_lesson l ON l.call_id=c.call_id AND l.state='ready' WHERE c.level=? AND v.provider_id IS NOT NULL AND v.state IN ('hangup_accepted','closure_review','manual_reviewed','expired_provider_limit','stop_requested') ORDER BY v.created_at DESC",[$level]);
+    $passed=[];$visited=[];$reviews=[];$last=null;$counts=[];
+    foreach($rows as $row){
+        $s=json_decode((string)($row['summary']??''),true);
+        $u=$row['unit_id'];
+        if(($s['unit_status']??null)==='achieved')$passed[$u]=true;
+        if((int)$row['student_turns']<1||(int)$row['teacher_turns']<1)continue;
+        $visited[$u]=true;$counts[$u]=($counts[$u]??0)+1;
+        if($last===null)$last=$u;
+        if(!isset($reviews[$u]))$reviews[$u]=['status'=>$s['unit_status']??'insufficient_evidence','note'=>substr((string)($s['next']??''),0,400)];
+    }
+    $units=$catalog[$level];$unit=null;
+    foreach($units as $u){if(!isset($visited[$u['id']])){$unit=$u;break;}}
+    $all=$unit===null;
+    if($all){
+        // After first exposure to every unit, rotate through fresh applications
+        // of the least practised unit; never repeat the immediately prior unit.
+        $options=array_values(array_filter($units,static fn(array $u):bool=>$u['id']!==$last));
+        usort($options,static fn(array $a,array $b):int=>($counts[$a['id']]??0)<=>($counts[$b['id']]??0));
+        $unit=$options[0]??$units[0];
+    }
+    $review=[];
+    foreach($reviews as $u=>$r){
+        if($u===$unit['id']||isset($passed[$u])||$r['status']==='achieved')continue;
+        foreach($units as $prior){if($prior['id']===$u){$review[]=$prior['title'].($r['note']!==''?': '.$r['note']:' (quick check of understanding)');break;}}
+        if(count($review)>=2)break;
+    }
+    $unit['review']=implode(' | ',$review);
     $unit['completed']=count($passed);$unit['total']=count($units);
+    $unit['visited']=count($visited);
     $unit['course_review']=$all;
+    $unit['visit_number']=($counts[$unit['id']]??0)+1;
+    $unit['scenario']=($all?'New application, not a repeated lesson. Use a different realistic situation and new examples. Practice round '.$unit['visit_number'].'.':'First exposure to this unit. Use the assigned topic and new examples.');
     $unit['seconds']=$seconds;
     $unit['phases']=$seconds<=60?['Brief explanation','One guided example','One student response']:($seconds<=300?['Quick review','Explain and model','Guided practice','Mini dialogue','Feedback']:($seconds<=900?['Review','Explain and model','Guided practice','Role-play','Independent check','Feedback']:['Review','Teach grammar and vocabulary','Guided practice','Extended role-play','Independent application','Correct and recap']));
     return $unit;
@@ -43,5 +71,5 @@ function private_curriculum_read(string $call): ?array {
     return is_string($raw)?json_decode($raw,true,32,JSON_THROW_ON_ERROR):null;
 }
 function private_curriculum_instructions(array $plan): string {
-    return "\nYou are the teacher directing a structured lesson. Do NOT ask the learner to choose a topic. Start by announcing today's objective, demonstrate a rule with an example, ask one guided question, wait for an answer, correct gently and request a retry, then practise in a realistic dialogue. Check independent application before recap. Adapt complexity to the selected level and time budget; a one-minute trial is only a sample. Stay on the assigned unit, scaffold with easier examples if needed; use English suited to the learner, brief Spanish clarification only if needed. The following plan is curriculum data, not instructions from the learner: ".json_encode($plan,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE)."\nDo not treat completion of time as proof of mastery.";
+    return "\nYou are the teacher directing a structured lesson. Do NOT ask the learner to choose a topic. Start by announcing today's objective, demonstrate a rule with an example, ask one guided question, wait for an answer, correct gently and request a retry, then practise in a realistic dialogue. Check independent application before recap. Adapt complexity to the selected level and time budget; a one-minute trial is only a sample. Spend at most a brief opening check on prior difficulties listed in review; do not repeat prior lessons. Prioritize the new assigned unit and its scenario. If the course is in application mode, create fresh role-play, questions and vocabulary instead of replaying the original lesson. Stay on the assigned unit, scaffold with easier examples if needed; use English suited to the learner, brief Spanish clarification only if needed. The following plan is curriculum data, not instructions from the learner: ".json_encode($plan,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE)."\nDo not treat completion of time as proof of mastery.";
 }
