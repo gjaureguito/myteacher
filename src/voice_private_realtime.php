@@ -73,6 +73,9 @@ function private_voice_watchdog_tick(): void {
         try{$r=private_voice_request(null,$s['provider_id']);if($r['status']>=200&&$r['status']<300){
             q("UPDATE voice_private_call SET state='hangup_accepted' WHERE id=?",[$s['id']]);
             error_log('Private voice hangup accepted: HTTP '.(int)$r['status']);
+        }elseif($r['status']===404){
+            q("UPDATE voice_private_call SET state='closure_review' WHERE id=? AND state IN ('active','stop_requested')",[$s['id']]);
+            error_log('Private voice closure review: provider returned HTTP 404; new calls remain blocked');
         }else{error_log('Private voice hangup unresolved: HTTP '.(int)$r['status']);}}
         catch(Throwable $e){error_log('Private voice hangup retry required');}
     }
