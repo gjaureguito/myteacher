@@ -3,7 +3,7 @@
 const room=document.getElementById('private-call');
 if(!room)return;
 const start=document.getElementById('private-start'),stop=document.getElementById('private-stop'),status=document.getElementById('private-status'),audio=document.getElementById('private-audio'),clock=document.getElementById('private-clock');
-let pc=null,stream=null,id=null,timer=null,busy=false,ended=false;
+let pc=null,stream=null,id=null,timer=null,busy=false,ended=false,qualityTimer=null;
 async function request(body){
  const res=await fetch('/api/voice-private.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':room.dataset.csrf},body:JSON.stringify(body)});
  const data=await res.json();
@@ -18,6 +18,30 @@ function diagnostic(message){
  diagnosticLines.push(new Date().toLocaleTimeString()+' · '+message);
  if(diagnosticLines.length>80)diagnosticLines.shift();
  diagnostics.querySelector('pre').textContent=diagnosticLines.join('\n');
+}
+const quality=document.createElement('p');quality.className='status';quality.textContent='Audio: sin mediciones todavía.';quality.setAttribute('role','status');audio.after(quality);
+let previousAudio=null;
+async function measureAudio(connection){
+ try{
+  const stats=await connection.getStats();
+  if(pc!==connection||ended)return;
+  const report=[...stats.values()].find(r=>r.type==='inbound-rtp'&&(r.kind==='audio'||r.mediaType==='audio'));
+  if(!report)return;
+  const codec=stats.get(report.codecId);
+  const prior=previousAudio;previousAudio=report;
+  if(!prior||prior.id!==report.id)return;
+  const received=report.packetsReceived-prior.packetsReceived;
+  const lost=Math.max(0,(report.packetsLost??0)-(prior.packetsLost??0));
+  const loss=received+lost>0?(100*lost/(received+lost)).toFixed(1):'n/d';
+  const jitter=Number.isFinite(report.jitter)?Math.round(report.jitter*1000)+' ms':'n/d';
+  const samples=(report.totalSamplesReceived??0)-(prior.totalSamplesReceived??0);
+  const concealed=(report.concealedSamples??0)-(prior.concealedSamples??0);
+  const conceal=samples>0&&Number.isFinite(report.concealedSamples)?(100*Math.max(0,concealed)/samples).toFixed(1)+'%':'n/d';
+  const bufferCount=(report.jitterBufferEmittedCount??0)-(prior.jitterBufferEmittedCount??0);
+  const delay=bufferCount>0?Math.round(1000*((report.jitterBufferDelay??0)-(prior.jitterBufferDelay??0))/bufferCount)+' ms':'n/d';
+  const msg=(codec?.mimeType||'Códec sin identificar')+' · pérdida '+loss+(loss==='n/d'?'':'%')+' · jitter '+jitter+' · muestras reconstruidas '+conceal+' · búfer '+delay;
+  quality.textContent=msg;diagnostic('Audio recibido: '+msg);
+ }catch{quality.textContent='No se pudieron medir las estadísticas de audio.';}
 }
 const transcript=document.getElementById('private-transcript');
 const turns=new Map();
@@ -100,7 +124,7 @@ function showTranscript(event){
  transcript.scrollTop=transcript.scrollHeight;
 }
 function cleanup(){
- clearInterval(timer);timer=null;
+ clearInterval(timer);timer=null;clearInterval(qualityTimer);qualityTimer=null;
  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
  if(pc)pc.close();pc=null;audio.srcObject=null;
  stop.disabled=true;start.disabled=true;
@@ -137,6 +161,8 @@ start.addEventListener('click',async()=>{
  t.addEventListener('ended',()=>diagnostic('Pista del micrófono finalizada'));
  }
  const connection=pc;
+ previousAudio=null;qualityTimer=setInterval(()=>void measureAudio(connection),5000);
+ audio.playbackRate=1;audio.defaultPlaybackRate=1;audio.volume=0.8;
  pc.addEventListener('connectionstatechange',()=>diagnostic('WebRTC: '+connection.connectionState));
  pc.addEventListener('iceconnectionstatechange',()=>diagnostic('ICE: '+connection.iceConnectionState));
   pc.ontrack=e=>{diagnostic('Audio remoto recibido');e.track.addEventListener('mute',()=>diagnostic('Audio remoto temporalmente silenciado'));e.track.addEventListener('unmute',()=>diagnostic('Audio remoto recuperado'));e.track.addEventListener('ended',()=>diagnostic('Pista remota finalizada'));audio.srcObject=e.streams[0]||new MediaStream([e.track]);audio.play().catch(()=>{});};
