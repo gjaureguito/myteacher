@@ -320,8 +320,8 @@ async function loadNotebook(){
      for(const t of result.turns){
       const article=document.createElement('article');article.className='transcript-turn '+(t.role==='student'?'student':'teacher');
       const label=document.createElement('strong');label.textContent=(t.role==='student'?'Vos':'Emma')+(t.complete?'':' · transcripción parcial');
-      const words=document.createElement('p');
-      highlightWords(words,t.text,(result.summary?.corrections||[]).filter(c=>c.turn_id===t.turn_id),(highlights||[]).filter(h=>h.turn_id===t.turn_id));
+      const words=document.createElement('div');words.className='bilingual-turn';
+      renderTeachingText(words,t.text,t.role,(result.summary?.corrections||[]).filter(c=>c.turn_id===t.turn_id),(highlights||[]).filter(h=>h.turn_id===t.turn_id));
       article.append(label,words);pane.append(article);
      }
      studyHost.replaceChildren();renderStudyHighlights(studyHost,highlights);
@@ -407,11 +407,36 @@ function sentenceLines(text){
  const parts=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter('en',{granularity:'sentence'}).segment(text)].map(s=>s.segment.trim()):text.match(/[^.!?]+[.!?]*|[.!?]+/g)||[text];
  return parts.map(s=>s.trim()).filter(Boolean);
 }
+function renderTeachingText(node,raw,role,corrections=[],highlights=[]){
+ node.replaceChildren();
+ if(role!=='emma'){
+  const p=document.createElement('p');p.className='continuous-en';p.lang='en';highlightWords(p,raw,corrections,highlights);node.append(p);return;
+ }
+ const sentences=sentenceLines(raw);
+ let pending=[],kind='explanation';
+ function flush(){
+  if(!pending.length)return;
+  const block=document.createElement('section');block.className='teaching-block teaching-'+kind;
+  const labels={rule:'RULE',example:'EXAMPLE',remember:'REMEMBER',practice:'PRACTICE',topic:'TODAY’S TOPIC'};
+  if(labels[kind])paragraph(block,'small',labels[kind],'teaching-label');
+  const p=document.createElement('p');p.className='teaching-text';p.lang='en';highlightWords(p,pending.join(' '),corrections,highlights);block.append(p);node.append(block);pending=[];
+ }
+ for(const sentence of sentences){
+  let next=null;
+  if(/^(?:today(?:'|’)s topic|today (?:we|you)|the objective|objective:)/i.test(sentence))next='topic';
+  else if(/^(?:the rule|rule:|we use|use |to form )/i.test(sentence))next='rule';
+  else if(/^(?:for example|examples?:|example \d+|here(?:'|’)s an example|here is an example)/i.test(sentence))next='example';
+  else if(/^(?:remember|a common mistake|the correct form|be careful|important:)/i.test(sentence))next='remember';
+  else if(/^(?:now[, ]+let(?:'|’)s practi[cs]e|let(?:'|’)s practi[cs]e|your turn|practice:|practise:|please (?:describe|say|tell|repeat)|can you (?:say|tell|describe|repeat))/i.test(sentence))next='practice';
+  if(next){flush();kind=next;}
+  else if(pending.length>=2){flush();if(kind!=='example'&&kind!=='practice')kind='explanation';}
+  pending.push(sentence);
+ }
+ flush();
+}
 function renderBilingualTurn(turn){
  if(!turn.complete){turn.words.textContent=turn.raw;return;}
- const en=document.createElement('p');en.className='bilingual-en continuous-en';en.lang='en';
- highlightWords(en,turn.raw,turn.corrections||[],turn.highlights||[]);
- turn.words.replaceChildren(en);
+ renderTeachingText(turn.words,turn.raw,turn.role,turn.corrections||[],turn.highlights||[]);
 }
 function showTranscript(event){
  if(!transcript)return;
