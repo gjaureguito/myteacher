@@ -5,7 +5,8 @@ declare(strict_types=1);
 const VOICE_ACADEMY_RELEASE_READY = false;
 const VOICE_ACADEMY_PRICE_ARS = 15000;
 const VOICE_ACADEMY_MAX_CONCURRENT = 3;
-const VOICE_ACADEMY_TRIAL_SECONDS = 300;
+// Paid prepaid credits only. No complimentary voice sessions.
+const VOICE_ACADEMY_TRIAL_SECONDS = 0;
 const VOICE_ACADEMY_TEACHERS = [
     'emma' => ['name'=>'Emma','focus'=>'Conversación cotidiana','accent'=>'British English','specialty'=>'daily life, travel and practical conversation'],
     'james' => ['name'=>'James','focus'=>'Fluidez y pronunciación','accent'=>'American English','specialty'=>'fluency, intelligibility and conversational confidence'],
