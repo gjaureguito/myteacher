@@ -44,6 +44,48 @@ async function measureAudio(connection){
  }catch{quality.textContent='No se pudieron medir las estadísticas de audio.';}
 }
 const transcript=document.getElementById('private-transcript');
+const dictionary=document.createElement('aside');dictionary.className='word-dictionary';dictionary.hidden=true;dictionary.setAttribute('aria-label','Traducción de la selección');dictionary.setAttribute('role','region');
+const dictionaryTitle=document.createElement('strong'),dictionaryResult=document.createElement('p'),dictionaryClose=document.createElement('button'),dictionaryTranslate=document.createElement('button');
+dictionaryResult.setAttribute('role','status');dictionaryClose.type='button';dictionaryClose.textContent='Cerrar';dictionaryClose.setAttribute('aria-label','Cerrar traducción');dictionaryTranslate.type='button';dictionaryTranslate.textContent='Traducir';
+dictionary.append(dictionaryTitle,dictionaryResult,dictionaryTranslate,dictionaryClose);document.body.append(dictionary);
+let dictionaryVersion=0,dictionarySelection='',dictionaryTimer=null;
+const dictionaryCache=new Map();
+function closeDictionary(){dictionaryVersion++;dictionary.hidden=true;dictionarySelection='';clearTimeout(dictionaryTimer);}
+dictionaryClose.addEventListener('click',closeDictionary);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDictionary();});
+async function lookupSelection(){
+ const word=dictionarySelection;if(!word)return;
+ const version=++dictionaryVersion;dictionaryTranslate.disabled=true;dictionaryResult.textContent='Traduciendo…';
+ try{
+  let translation=dictionaryCache.get(word);
+  if(!translation){const data=await request({action:'translate',text:word});translation=data.translation;if(typeof translation!=='string'||!translation.trim())throw Error('Traducción no disponible');if(dictionaryCache.size>=200)dictionaryCache.delete(dictionaryCache.keys().next().value);dictionaryCache.set(word,translation);}
+  if(version===dictionaryVersion&&!dictionary.hidden){dictionaryResult.textContent=translation;dictionaryTranslate.hidden=true;}
+ }catch(e){if(version===dictionaryVersion&&!dictionary.hidden){dictionaryResult.textContent=e.message;dictionaryTranslate.hidden=false;}}
+ finally{if(version===dictionaryVersion)dictionaryTranslate.disabled=false;}
+}
+dictionaryTranslate.addEventListener('click',()=>void lookupSelection());
+function inspectSelection(){
+ const selection=window.getSelection();
+ if(!selection||selection.isCollapsed||!selection.rangeCount)return;
+ const value=selection.toString().trim().replace(/\s+/g,' ');
+ if(!value||value.length>140||value.split(' ').length>12)return;
+ const range=selection.getRangeAt(0);
+ const element=node=>node.nodeType===1?node:node.parentElement;
+ const first=element(range.startContainer)?.closest('.transcript-turn');
+ const last=element(range.endContainer)?.closest('.transcript-turn');
+ if(!first||first!==last||!first.closest('#private-transcript, .notebook-dialogue'))return;
+ if(dictionarySelection===value&&!dictionary.hidden)return;
+ dictionaryVersion++;dictionarySelection=value;dictionaryTitle.textContent=value;dictionaryResult.textContent='';dictionaryTranslate.hidden=false;dictionaryTranslate.disabled=false;
+ dictionary.hidden=false;
+ const rect=range.getBoundingClientRect();const w=dictionary.offsetWidth,h=dictionary.offsetHeight;
+ dictionary.style.left=Math.max(8,Math.min(rect.left,window.innerWidth-w-8))+'px';
+ dictionary.style.top=Math.max(8,Math.min(rect.bottom+8,window.innerHeight-h-8))+'px';
+ void lookupSelection();
+}
+document.addEventListener('pointerup',e=>{if(dictionary.contains(e.target))return;clearTimeout(dictionaryTimer);dictionaryTimer=setTimeout(inspectSelection,180);});
+document.addEventListener('keyup',e=>{if(e.shiftKey||e.key==='Shift'){clearTimeout(dictionaryTimer);dictionaryTimer=setTimeout(inspectSelection,180);}});
+document.addEventListener('selectionchange',()=>{clearTimeout(dictionaryTimer);dictionaryTimer=setTimeout(inspectSelection,350);});
+
 const levelSelect=document.getElementById('private-level'),durationSelect=document.getElementById('private-duration'),guide=document.getElementById('private-guide');
 let previewVersion=0;
 function paragraph(parent,tag,content,cls){
@@ -124,7 +166,7 @@ levelSelect?.addEventListener('change',()=>void previewGuide());
 durationSelect?.addEventListener('change',()=>void previewGuide());
 void previewGuide();
 const turns=new Map();
-document.getElementById('reading-sentences')?.addEventListener('change',()=>{for(const turn of turns.values())if(turn.complete)renderBilingualTurn(turn);});
+
 let activePlan=null;
 let notebookQueue=Promise.resolve();
 let savedKeys=new Set();
@@ -314,44 +356,9 @@ function sentenceLines(text){
 }
 function renderBilingualTurn(turn){
  if(!turn.complete){turn.words.textContent=turn.raw;return;}
- turn.words.replaceChildren();
- if(!document.getElementById('reading-sentences')?.checked){
-  const en=document.createElement('p');en.className='bilingual-en continuous-en';en.lang='en';
-  highlightWords(en,turn.raw,turn.corrections||[],turn.highlights||[]);
-  const es=document.createElement('p');es.className='bilingual-es continuous-es';es.lang='es';
-  es.textContent=turn.translationPending?'Traduciendo…':(turn.translations.length===turn.lines.length&&turn.lines.length?turn.translations.join(' '):(turn.translationError||'Traducción no disponible'));
-  turn.words.append(en,es);
- }else for(let i=0;i<turn.lines.length;i++){
-  const pair=document.createElement('div');pair.className='bilingual-pair';
-  const en=document.createElement('p');en.className='bilingual-en';en.lang='en';
-  highlightWords(en,turn.lines[i],turn.corrections||[],turn.highlights||[]);
-  const es=document.createElement('p');es.className='bilingual-es';es.lang='es';
-  es.textContent=turn.translations[i]|| (turn.translationPending?'Traduciendo…':(turn.translationError||'Traducción no disponible'));
-  pair.append(en,es);turn.words.append(pair);
- }
- if(!turn.translationPending&&turn.translations.length!==turn.lines.length){
-  const retry=document.createElement('button');retry.type='button';retry.textContent='Reintentar traducción';retry.onclick=()=>void translateTurn(turn);turn.words.append(retry);
- }
-}
-async function translateTurn(turn){
- if(turn.translationPending||!turn.complete||!turn.raw.trim())return;
- const source=turn.raw;
- turn.lines=sentenceLines(source);
- turn.translationPending=true;turn.translationText=source;turn.translations=[];turn.translationError='';renderBilingualTurn(turn);
- try{
-  const batches=[];let batch=[],size=0;
-  for(const line of turn.lines){
-   if(encoder.encode(line).length>2000)throw Error('Frase demasiado larga');
-   const bytes=encoder.encode(line).length+1;
-   if(batch.length&&(size+bytes>2000||batch.length>=40)){batches.push(batch);batch=[];size=0;}
-   batch.push(line);size+=bytes;
-  }
-  if(batch.length)batches.push(batch);
-  const result=[];
-  for(const lines of batches){const data=await request({action:'translate',lines});result.push(...data.translations);}
-  if(turn.raw===source)turn.translations=result;
- }catch(e){turn.translationError=e.message;diagnostic('Traducción: '+e.message);}
- finally{turn.translationPending=false;if(turn.raw===source)renderBilingualTurn(turn);else if(turn.complete)void translateTurn(turn);if(transcript)transcript.scrollTop=transcript.scrollHeight;}
+ const en=document.createElement('p');en.className='bilingual-en continuous-en';en.lang='en';
+ highlightWords(en,turn.raw,turn.corrections||[],turn.highlights||[]);
+ turn.words.replaceChildren(en);
 }
 function showTranscript(event){
  if(!transcript)return;
@@ -373,7 +380,7 @@ function showTranscript(event){
  else if(type.endsWith('.done')||type.endsWith('.completed')){
   if(typeof event.transcript==='string')turn.raw=event.transcript;
   turn.complete=!!turn.raw.trim();turn.failed=false;
-  if(turn.complete){void persistTurn(id,turn);if(turn.translationText!==turn.raw)void translateTurn(turn);}
+  if(turn.complete){void persistTurn(id,turn);renderBilingualTurn(turn);}
  }
  else if(type.endsWith('.failed')){turn.complete=false;turn.failed=true;turn.words.textContent='No se pudo transcribir este turno.';}
  transcript.scrollTop=transcript.scrollHeight;
