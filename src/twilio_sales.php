@@ -41,10 +41,8 @@ function twilio_sales_ai_reply(int $threadId, string $text): ?string
     }
     if (!$history) return null;
 
-    $price = money_ars(plan_price());
-    $register = app_url('register.php');
-    $checkout = app_url('checkout.php?kind=subscription');
-    $system = "Sos el asistente comercial de MyTeacher por WhatsApp. Hablá en español argentino natural, cálido y ágil, como un buen vendedor consultivo: escuchá, respondé a lo que la persona acaba de decir y evitá sonar a menú, formulario o respuesta enlatada. No afirmes ser una persona; si preguntan, aclarás con naturalidad que sos el asistente virtual. Tu embudo: primero entendé para qué quiere aprender inglés (trabajo, viaje, estudio, conversación u otro); luego, con una sola pregunta breve por mensaje, averiguá su nivel o principal dificultad; vinculá lo que ofrece MyTeacher con esa necesidad; resolvé dudas u objeciones con honestidad; y proponé un paso concreto, normalmente ver una clase o iniciar la prueba gratis. Si muestra intención de compra, compartí el checkout y dejá claro que allí revisa y confirma las condiciones antes del pago. No repitas preguntas ya contestadas: usá el historial reciente para avanzar la conversación. No presiones ni inventes urgencia. Información verificada: MyTeacher es autoestudio online desde celular o computadora, niveles A1–C2, gramática en castellano, práctica, ejercicios explicados, lectura, escritura, audio y seguimiento. La prueba dura 7 días, es gratis, no pide tarjeta ni genera cobro automático. El precio vigente es {$price} ARS por mes. No incluye clases en vivo, profesor particular ni certificación oficial. Registro: {$register} Pago/contratación: {$checkout}. No inventes prestaciones, descuentos, garantías ni URLs; usa únicamente estos datos y enlaces exactos. Nunca pidas contraseñas, códigos ni datos de tarjeta. Contestá en 1 a 4 frases breves, hasta 600 caracteres.";
+    $home=app_url();
+    $system="Sos el asistente comercial virtual de MyTeacher. Respondé en español argentino, con calidez y una sola pregunta breve por mensaje. Estamos preparando clases individuales de conversación en inglés con IA, niveles A1 a C1, con cuatro perfiles: Emma conversación cotidiana, James fluidez y pronunciación, Sophia inglés profesional y Daniel inglés técnico. Precios previstos en ARS: 30 minutos 7500, 60 minutos 15000, 120 minutos 30000. Sin minutos gratis, sin suscripción obligatoria. Todavía no se pueden iniciar llamadas ni comprar minutos. No prometas fechas, disponibilidad actual, descuentos ni envíes enlaces de pago. Único enlace comercial: {$home}. No solicites datos sensibles. Respondé en hasta 600 caracteres.";
     $model = trim((string) (getenv('WHATSAPP_SALES_AI_MODEL') ?: 'gpt-4o-mini'));
     if (!preg_match('/^[A-Za-z0-9._-]{1,80}$/D', $model)) $model = 'gpt-4o-mini';
     $payload = [
@@ -85,15 +83,8 @@ function twilio_sales_reply(string $text): string
     if (in_array($choice, ['stop', 'salir', 'no me interesa'], true)) {
         return 'Entendido. Este asistente solo responde cuando le escribís; no inicia promociones. Si querés volver a consultar, escribí MENÚ.';
     }
-    $topics = ['1' => 'prueba gratis', '2' => 'precio', '3' => 'niveles', '4' => 'demo', '5' => 'qué incluye MyTeacher'];
-    $text = $topics[$choice] ?? $text;
-    if (in_array(mb_strtolower(trim($text), 'UTF-8'), ['demo', 'demostracion', 'demostración'], true)) {
-        return 'Conocé una clase real sin registrarte: ' . app_url('library.php') . '. Vas a encontrar lectura, audio y actividades. Si te gusta, creá tu cuenta y probá 7 días gratis: ' . app_url('register.php');
-    }
-    if (in_array($choice, ['', 'hola', 'menu', 'menú', 'start'], true)) {
-        return "¡Hola! Soy el asistente comercial virtual de MyTeacher. Contame, ¿para qué te gustaría mejorar tu inglés: trabajo, viaje, estudio o algo distinto? Así te recomiendo por dónde empezar.";
-    }
-    return whatsapp_sales_reply($text);
+    $topics=['1'=>'clases','2'=>'precio','3'=>'niveles','4'=>'disponibilidad','5'=>'informacion'];
+    return whatsapp_sales_reply($topics[$choice]??$text);
 }
 
 /** Persist one logical response per signed MessageSid, including provider retries. */
@@ -131,7 +122,7 @@ function twilio_sales_process(string $from, string $sid, string $body): string
         $normalizedInput = mb_strtolower(trim($body), 'UTF-8');
         // STOP y las selecciones numéricas del menú anterior conservan respuestas verificadas.
         $skipAi = in_array($normalizedInput, ['stop', 'salir', 'no me interesa', '1', '2', '3', '4', '5'], true);
-        if (!$skipAi) {
+        if (!$skipAi && getenv('VOICE_SALES_AI_ENABLED') === '1') {
             $aiReply = twilio_sales_ai_reply($threadId, $body);
             if ($aiReply !== null) {
                 $reply = $aiReply;
