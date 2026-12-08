@@ -21,6 +21,54 @@ function diagnostic(message){
 }
 const transcript=document.getElementById('private-transcript');
 const turns=new Map();
+const learningStatus=document.getElementById('learning-status'),learningResult=document.getElementById('learning-result'),learningHistory=document.getElementById('learning-history');
+function renderLesson(target,summary){
+ if(!target||!summary)return;
+ const labels={introduced:'Presentado',practiced:'Practicado',needs_review:'Requiere refuerzo'};
+ const list=document.createElement('div');list.className='concept-list';
+ for(const concept of summary.concepts||[]){
+  const row=document.createElement('div');row.className='concept';
+  const title=document.createElement('strong');title.textContent=concept.name+' · '+(labels[concept.status]||concept.status);
+  const evidence=document.createElement('small');evidence.textContent=concept.evidence;
+  row.append(title,evidence);list.append(row);
+ }
+ const feedback=document.createElement('p');feedback.textContent=summary.feedback||'';
+ const next=document.createElement('p');next.textContent='Próxima clase: '+(summary.next||'');
+ target.append(list,feedback,next);
+}
+async function loadLearning(){
+ if(!learningHistory)return;
+ try{
+  const data=await request({action:'history'});
+  learningHistory.replaceChildren();
+  const heading=document.createElement('h3');heading.textContent='Historial de lecciones ('+data.lessons.length+')';learningHistory.append(heading);
+  for(const lesson of data.lessons){
+   const details=document.createElement('details');const title=document.createElement('summary');title.textContent=lesson.date+' UTC';details.append(title);renderLesson(details,lesson.summary);learningHistory.append(details);
+  }
+  if(learningStatus&&!learningResult?.hasChildNodes())learningStatus.textContent=data.lessons.length?'Emma utilizará tus últimas lecciones para orientar el repaso.':'Todavía no hay lecciones evaluadas. El resumen se generará al finalizar una conversación con transcripción del alumno.';
+ }catch(e){if(learningStatus)learningStatus.textContent='No se pudo cargar el historial. '+e.message;}
+}
+async function evaluateLesson(call){
+ if(!learningStatus||!learningResult)return;
+ const complete=[];let bytes=0;
+ for(const turn of turns.values()){
+  if(!turn.complete)continue;
+  const text=turn.words.textContent.trim();
+  const size=new TextEncoder().encode(text).length;
+  if(!text||size>3000)continue;
+  if(bytes+size>18000||complete.length>=100)break;
+  bytes+=size;complete.push({role:turn.role,text});
+ }
+ if(!complete.some(t=>t.role==='student')){learningStatus.textContent='No hay intervenciones completas del alumno para evaluar esta clase.';return;}
+ learningStatus.textContent='Analizando los conceptos practicados. No cierres ni actualices la página hasta ver el resultado.';
+ try{
+  const data=await request({action:'evaluate',id:call,turns:complete});
+  learningResult.replaceChildren();renderLesson(learningResult,data.summary);
+  learningStatus.textContent='Lección guardada. Evaluación orientativa basada en la transcripción.';
+  await loadLearning();
+ }catch(e){learningStatus.textContent='No se pudo guardar la evaluación: '+e.message;}
+}
+void loadLearning();
 function showTranscript(event){
  if(!transcript)return;
  const type=event.type;
@@ -43,12 +91,12 @@ function showTranscript(event){
    finally{translate.disabled=false;}
   });
   translation.hidden=true;row.append(label,words,translate,translation);transcript.append(row);
-  turns.set(key,{words,translate,translation});
+  turns.set(key,{words,translate,translation,role:student?'student':'emma',complete:false});
  }
  const turn=turns.get(key);
  if(type.endsWith('.delta'))turn.words.textContent+=typeof event.delta==='string'?event.delta:'';
- else if(type.endsWith('.done')||type.endsWith('.completed')){if(typeof event.transcript==='string')turn.words.textContent=event.transcript;turn.translate.disabled=!turn.words.textContent.trim();}
- else if(type.endsWith('.failed')){turn.words.textContent='No se pudo transcribir este turno.';turn.translate.disabled=true;}
+ else if(type.endsWith('.done')||type.endsWith('.completed')){if(typeof event.transcript==='string')turn.words.textContent=event.transcript;turn.translate.disabled=!turn.words.textContent.trim();turn.complete=!!turn.words.textContent.trim();}
+ else if(type.endsWith('.failed')){turn.complete=false;turn.words.textContent='No se pudo transcribir este turno.';turn.translate.disabled=true;}
  transcript.scrollTop=transcript.scrollHeight;
 }
 function cleanup(){
@@ -60,7 +108,7 @@ function cleanup(){
 async function finish(){
  ended=true;const call=id;id=null;cleanup();
  status.textContent='Clase finalizada localmente. Solicitando cierre al servidor.';
- if(call)try{await request({action:'stop',id:call});status.textContent='Cierre solicitado al servidor.';}catch{status.textContent='Cierre local realizado; el supervisor debe finalizar la llamada.';}
+ if(call)try{await request({action:'stop',id:call});status.textContent='Cierre solicitado al servidor.';await evaluateLesson(call);}catch{status.textContent='Cierre local realizado; el supervisor debe finalizar la llamada.';}
 }
 start.addEventListener('click',async()=>{
  if(busy||ended)return;busy=true;start.disabled=true;
