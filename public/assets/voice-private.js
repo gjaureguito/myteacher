@@ -45,6 +45,92 @@ async function measureAudio(connection){
 }
 const transcript=document.getElementById('private-transcript');
 const turns=new Map();
+let notebookQueue=Promise.resolve();
+let savedKeys=new Set();
+const notebookStatus=document.createElement('p');notebookStatus.className='muted';notebookStatus.setAttribute('role','status');notebookStatus.textContent='La conversación escrita se guardará durante la clase.';transcript?.after(notebookStatus);
+const encoder=new TextEncoder();
+function snapshot(turn){return {key:turn.key,seq:turn.seq,role:turn.role,text:turn.failed?'':turn.words.textContent,complete:!!turn.complete};}
+function persistTurn(call,turn){
+ if(!call||!turn||turn.failed||!turn.words.textContent.trim())return notebookQueue;
+ const data=snapshot(turn);
+ if(encoder.encode(data.text).length>12000){notebookStatus.textContent='Una intervención excedió el límite de guardado.';return notebookQueue;}
+ notebookQueue=notebookQueue.then(async()=>{
+  try{await request({action:'notebook_save',id:call,turns:[data]});savedKeys.add(data.key);notebookStatus.textContent='Cuaderno guardado: '+savedKeys.size+' intervenciones.';}
+  catch(e){notebookStatus.textContent='Guardado pendiente: '+e.message;}
+ });
+ return notebookQueue;
+}
+async function persistAll(call){
+ for(const turn of turns.values())persistTurn(call,turn);
+ await notebookQueue;
+}
+function highlightWords(node,text,corrections){
+ const spans=[];
+ for(const c of corrections||[]){
+  if(typeof c.original!=='string'||!c.original)continue;
+  const start=text.indexOf(c.original);
+  if(start<0)continue;
+  spans.push({start,end:start+c.original.length,correction:c});
+ }
+ spans.sort((a,b)=>a.start-b.start||b.end-a.end);
+ let pos=0;node.replaceChildren();
+ for(const span of spans){
+  if(span.start<pos)continue;
+  node.append(document.createTextNode(text.slice(pos,span.start)));
+  const mark=document.createElement('mark');mark.className='correction-highlight';mark.textContent=text.slice(span.start,span.end);mark.title='Corrección: '+span.correction.corrected;node.append(mark);pos=span.end;
+ }
+ node.append(document.createTextNode(text.slice(pos)));
+}
+function renderCorrections(target,items){
+ if(!target||!Array.isArray(items)||!items.length)return;
+ const section=document.createElement('section');section.className='correction-notes';
+ const heading=document.createElement('h3');heading.textContent='Puntos corregidos';section.append(heading);
+ for(const c of items){
+  const row=document.createElement('div');row.className='concept';
+  const p=document.createElement('p'),mark=document.createElement('mark');mark.className='correction-highlight';mark.textContent=c.original;
+  const corrected=document.createElement('strong');corrected.className='correction-answer';corrected.textContent=' '+c.corrected;
+  p.append(mark,document.createTextNode(' → '),corrected);
+  const note=document.createElement('small');note.textContent=c.explanation;row.append(p,note);section.append(row);
+ }
+ target.append(section);
+}
+function annotateLive(summary){
+ for(const turn of turns.values()){
+  if(turn.role!=='student')continue;
+  const corrections=(summary.corrections||[]).filter(c=>c.turn_id===turn.key);
+  if(corrections.length)highlightWords(turn.words,turn.words.textContent,corrections);
+ }
+}
+async function loadNotebook(){
+ const host=document.getElementById('notebook-history');if(!host)return;
+ try{
+  const data=await request({action:'notebook_index'});host.replaceChildren();
+  const h=document.createElement('h3');h.textContent='Cuaderno de conversaciones';host.append(h);
+  if(!data.lessons.length){const p=document.createElement('p');p.textContent='Las próximas conversaciones aparecerán aquí.';host.append(p);}
+  for(const lesson of data.lessons){
+   const details=document.createElement('details'),title=document.createElement('summary');
+   title.textContent=new Date(Number(lesson.created_at)*1000).toLocaleString()+' · '+lesson.turns+' intervenciones';
+   details.append(title);host.append(details);
+   details.addEventListener('toggle',async()=>{
+    if(!details.open||details.dataset.loaded==='1')return;
+    details.dataset.loaded='1';
+    const pane=document.createElement('div');pane.className='notebook-dialogue';details.append(pane);
+    try{
+     const result=await request({action:'notebook_read',id:lesson.id});
+     for(const t of result.turns){
+      const article=document.createElement('article');article.className='transcript-turn '+(t.role==='student'?'student':'teacher');
+      const label=document.createElement('strong');label.textContent=(t.role==='student'?'Vos':'Emma')+(t.complete?'':' · transcripción parcial');
+      const words=document.createElement('p');
+      highlightWords(words,t.text,(result.summary?.corrections||[]).filter(c=>c.turn_id===t.turn_id));
+      article.append(label,words);pane.append(article);
+     }
+     renderCorrections(details,result.summary?.corrections);
+    }catch(e){pane.textContent='No se pudo abrir la conversación: '+e.message;details.dataset.loaded='0';}
+   });
+  }
+ }catch(e){host.textContent='No se pudo cargar el cuaderno: '+e.message;}
+}
+void loadNotebook();
 const learningStatus=document.getElementById('learning-status'),learningResult=document.getElementById('learning-result'),learningHistory=document.getElementById('learning-history');
 function renderLesson(target,summary){
  if(!target||!summary)return;
@@ -58,7 +144,7 @@ function renderLesson(target,summary){
  }
  const feedback=document.createElement('p');feedback.textContent=summary.feedback||'';
  const next=document.createElement('p');next.textContent='Próxima clase: '+(summary.next||'');
- target.append(list,feedback,next);
+ target.append(list,feedback,next);renderCorrections(target,summary.corrections);
 }
 async function loadLearning(){
  if(!learningHistory)return;
@@ -81,13 +167,13 @@ async function evaluateLesson(call){
   const size=new TextEncoder().encode(text).length;
   if(!text||size>3000)continue;
   if(bytes+size>60000||complete.length>=300)break;
-  bytes+=size;complete.push({role:turn.role,text});
+  bytes+=size;complete.push({role:turn.role,text,turn_id:turn.key});
  }
  if(!complete.some(t=>t.role==='student')){learningStatus.textContent='No hay intervenciones completas del alumno para evaluar esta clase.';return;}
  learningStatus.textContent='Analizando los conceptos practicados. No cierres ni actualices la página hasta ver el resultado.';
  try{
   const data=await request({action:'evaluate',id:call,turns:complete});
-  learningResult.replaceChildren();renderLesson(learningResult,data.summary);
+  learningResult.replaceChildren();renderLesson(learningResult,data.summary);annotateLive(data.summary);
   learningStatus.textContent='Lección guardada. Evaluación orientativa basada en la transcripción.';
   await loadLearning();
  }catch(e){learningStatus.textContent='No se pudo guardar la evaluación: '+e.message;}
@@ -115,12 +201,12 @@ function showTranscript(event){
    finally{translate.disabled=false;}
   });
   translation.hidden=true;row.append(label,words,translate,translation);transcript.append(row);
-  turns.set(key,{words,translate,translation,role:student?'student':'emma',complete:false});
+  turns.set(key,{key,seq:turns.size,words,translate,translation,role:student?'student':'emma',complete:false,failed:false});
  }
  const turn=turns.get(key);
  if(type.endsWith('.delta'))turn.words.textContent+=typeof event.delta==='string'?event.delta:'';
- else if(type.endsWith('.done')||type.endsWith('.completed')){if(typeof event.transcript==='string')turn.words.textContent=event.transcript;turn.translate.disabled=!turn.words.textContent.trim();turn.complete=!!turn.words.textContent.trim();}
- else if(type.endsWith('.failed')){turn.complete=false;turn.words.textContent='No se pudo transcribir este turno.';turn.translate.disabled=true;}
+ else if(type.endsWith('.done')||type.endsWith('.completed')){if(typeof event.transcript==='string')turn.words.textContent=event.transcript;turn.translate.disabled=!turn.words.textContent.trim();turn.complete=!!turn.words.textContent.trim();turn.failed=false;if(turn.complete)void persistTurn(id,turn);}
+ else if(type.endsWith('.failed')){turn.complete=false;turn.failed=true;turn.words.textContent='No se pudo transcribir este turno.';turn.translate.disabled=true;}
  transcript.scrollTop=transcript.scrollHeight;
 }
 function cleanup(){
@@ -147,7 +233,7 @@ async function finish(){
   }
  }catch{status.textContent='El supervisor debe completar el cierre.';}
  finally{cleanup();}
- if(call&&stopped)await evaluateLesson(call);
+ if(call){await persistAll(call);if(stopped)await evaluateLesson(call);await loadNotebook();}
 }
 start.addEventListener('click',async()=>{
  if(busy||ended)return;busy=true;start.disabled=true;
