@@ -28,4 +28,9 @@ try{
     $seconds=$body['seconds']??60;
     if(!is_int($seconds)||!in_array($seconds,private_voice_allowed_seconds(),true))json_out(['error'=>'Duración no autorizada'],400);
     json_out(private_voice_start($offer,$seconds),201);
-}catch(Throwable $e){error_log('Private voice API: '.get_class($e));json_out(['error'=>'No se pudo completar la operación. No reintentes automáticamente.'],409);}
+ }catch(Throwable $e){
+    $known=['Unresolved call'=>'Hay una conversación anterior pendiente de cierre. No inicies otra.','Daily quota exhausted'=>'La cuota privada de 60 minutos en 24 horas está agotada para esta duración.','Watchdog offline'=>'El supervisor no está disponible. No se inició la llamada.','Private provider disabled'=>'El motor privado no está disponible.'];
+    $message=$e instanceof RuntimeException?($known[$e->getMessage()]??null):null;
+    error_log('Private voice API: '.($message?$e->getMessage():get_class($e)));
+    json_out(['error'=>$message??'No se pudo completar la operación. No reintentes automáticamente.'],409);
+}
