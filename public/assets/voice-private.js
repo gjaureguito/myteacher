@@ -125,47 +125,86 @@ function renderRoute(plan){
  }
  target.append(list);
 }
+function guideCard(grid,number,title,kind=''){
+ const section=document.createElement('section');section.className='lesson-card '+kind;
+ const header=document.createElement('header');header.className='lesson-card-heading';
+ paragraph(header,'span',number,'lesson-card-index');paragraph(header,'h4',title);section.append(header);grid.append(section);return section;
+}
+function guideExamples(section,items){
+ const list=document.createElement('div');list.className='lesson-examples';
+ const seen=new Set();
+ for(const item of items||[]){
+  if(!item?.english||seen.has(item.english))continue;seen.add(item.english);
+  const example=document.createElement('div');example.className='lesson-example';
+  const en=paragraph(example,'p',item.english,'lesson-example-en');en.lang='en';
+  const es=paragraph(example,'p',item.spanish,'lesson-example-es');es.lang='es';list.append(example);
+ }
+ section.append(list);
+}
+function guideVocabulary(section,items){
+ const list=document.createElement('dl');list.className='lesson-vocabulary';
+ for(const item of items||[]){
+  if(!item?.english)continue;
+  const pair=document.createElement('div');paragraph(pair,'dt',item.english);paragraph(pair,'dd',item.spanish);list.append(pair);
+ }
+ section.append(list);
+}
 function renderGuide(target,plan,summary){
- if(!target)return;target.replaceChildren();
+ if(!target)return;target.replaceChildren();target.classList.add('lesson-guide-v2');
+ const labels={achieved:'Objetivo demostrado',needs_review:'Objetivo en desarrollo',insufficient_evidence:'Evidencia insuficiente'};
  if(plan){
-  paragraph(target,'p','Nivel '+plan.level+' · '+plan.id+' · '+(plan.visited??0)+'/'+plan.total+' unidades estudiadas · '+plan.completed+' objetivos demostrados','eyebrow');
-  paragraph(target,'h3',plan.title);
-  paragraph(target,'p',plan.objective);
-  if(plan.dialogue){paragraph(target,'h4','Diálogo seleccionado');paragraph(target,'p',plan.dialogue.title,'guide-pattern');paragraph(target,'p',plan.dialogue.description);}
-  if(target===guide){const selection=document.getElementById('private-dialogue-selected');if(selection)selection.textContent=plan.dialogue?.title||plan.title;}
-  if(target===guide)renderRoute(plan);
+  const hero=document.createElement('header');hero.className='lesson-hero';
+  const main=document.createElement('div');main.className='lesson-hero-main';
+  paragraph(main,'p','MYTEACHER ACADEMY  /  '+plan.level+'  /  '+plan.id,'lesson-kicker');
+  paragraph(main,'h3',plan.title);paragraph(main,'p',plan.objective,'lesson-objective');
+  if(plan.dialogue)paragraph(main,'p','CONVERSATION · '+plan.dialogue.title,'lesson-dialogue-label');
+  const stats=document.createElement('div');stats.className='lesson-hero-stats';
+  paragraph(stats,'small','UNIDADES ESTUDIADAS');paragraph(stats,'strong',(plan.visited??0)+' / '+plan.total);
+  paragraph(stats,'small',plan.completed+' objetivos demostrados');
+  const progress=document.createElement('progress');progress.max=plan.total||1;progress.value=plan.visited??0;progress.setAttribute('aria-label','Unidades estudiadas');stats.append(progress);
+  hero.append(main,stats);target.append(hero);
+  if(target===guide){const selection=document.getElementById('private-dialogue-selected');if(selection)selection.textContent=plan.dialogue?.title||plan.title;renderRoute(plan);}
+  const grid=document.createElement('div');grid.className='lesson-guide-grid';target.append(grid);
+  const theory=guideCard(grid,'01','Concepto de hoy','lesson-theory');
   if(plan.theory){
-   paragraph(target,'h4','Clase teórica programada');
-   paragraph(target,'p',plan.theory.explanation_english,'theory-english');
-   paragraph(target,'p',plan.theory.explanation_spanish,'theory-spanish');
-  }
-  paragraph(target,'h4','Estructura gramatical prevista');
-  paragraph(target,'p',plan.grammar,'guide-pattern');
-  bilingual(target,'Ejemplos bilingües',[...(plan.examples||[]),...(plan.theory?.examples||[])]);
+   const en=paragraph(theory,'p',plan.theory.explanation_english,'lesson-theory-en');en.lang='en';
+   const es=paragraph(theory,'p',plan.theory.explanation_spanish,'lesson-theory-es');es.lang='es';
+  }else paragraph(theory,'p',plan.objective);
+  const rule=guideCard(grid,'02','Regla gramatical','lesson-rule');
+  paragraph(rule,'p',plan.grammar,'lesson-formula');
+  const examples=guideCard(grid,'03','Ejemplos en contexto','lesson-example-card');
+  guideExamples(examples,[...(plan.examples||[]),...(plan.theory?.examples||[])]);
   if(plan.theory?.common_error){
-   paragraph(target,'h4','Error frecuente');
-   const p=document.createElement('p'),mark=document.createElement('mark');mark.className='correction-highlight';mark.textContent=plan.theory.common_error.wrong;
-   p.append(mark,document.createTextNode(' → '));const right=document.createElement('strong');right.textContent=plan.theory.common_error.correct;right.className='correction-answer';p.append(right);target.append(p);
-   paragraph(target,'h4','Actividad oral programada');paragraph(target,'p',plan.dialogue?.description||plan.theory.oral_task);
+   const errors=guideCard(grid,'04','Error frecuente','lesson-error-card');
+   const wrong=document.createElement('div');wrong.className='lesson-error-line';paragraph(wrong,'small','EVITÁ ESTA FORMA');const mark=paragraph(wrong,'mark',plan.theory.common_error.wrong,'correction-highlight');mark.lang='en';
+   const right=document.createElement('div');right.className='lesson-correct-line';paragraph(right,'small','FORMA CORRECTA');paragraph(right,'p',plan.theory.common_error.correct,'correction-answer');
+   errors.append(wrong,right);
   }
-  bilingual(target,'Vocabulario previsto',plan.vocabulary);
-  if(plan.review)paragraph(target,'p','Repaso breve de conceptos anteriores: '+plan.review);
-  if(plan.course_review)paragraph(target,'p','Nueva situación práctica: aplicá lo aprendido con ejemplos diferentes.');
+  const vocab=guideCard(grid,'05','Vocabulario clave','lesson-vocab-card');guideVocabulary(vocab,plan.vocabulary);
+  const practice=guideCard(grid,'06','Tu práctica con Emma','lesson-practice-card');
+  paragraph(practice,'h5',plan.dialogue?.title||plan.title);
+  paragraph(practice,'p',plan.dialogue?.description||plan.theory?.oral_task||plan.objective);
+  const stages=document.createElement('div');stages.className='lesson-stages';
+  for(const name of ['Teoría','Práctica oral','Evaluación'])paragraph(stages,'span',name);practice.append(stages);
+  if(plan.phase_seconds){const minutes=Math.round((plan.phase_seconds.theory||0)/60*10)/10;paragraph(practice,'p','Teoría orientativa: '+minutes+' min','lesson-meta');}
+  if(plan.review||plan.course_review){const review=guideCard(grid,'07','Repaso inteligente','lesson-review-card');if(plan.review)paragraph(review,'p',plan.review);if(plan.course_review)paragraph(review,'p','Nueva situación práctica: aplicá lo aprendido con ejemplos diferentes.');}
  }
  if(summary?.theory?.length){
-  paragraph(target,'h3','Lo trabajado en la conversación');
-  for(const item of summary.theory){
-   const section=document.createElement('section');section.className='guide-topic';
-   paragraph(section,'h4',item.title);paragraph(section,'p',item.rule);
-   if(item.structure)paragraph(section,'p',item.structure,'guide-pattern');
-   bilingual(section,'Ejemplos',item.examples);bilingual(section,'Vocabulario',item.vocabulary);target.append(section);
-  }
+  const recap=document.createElement('section');recap.className='lesson-recap';paragraph(recap,'h3','Lo trabajado en la conversación');
+  const grid=document.createElement('div');grid.className='lesson-guide-grid';
+  for(const [i,item] of summary.theory.entries()){
+   const section=guideCard(grid,String(i+1).padStart(2,'0'),item.title,'lesson-recap-topic');paragraph(section,'p',item.rule);
+   if(item.structure)paragraph(section,'p',item.structure,'lesson-formula');
+   if(item.examples?.length){paragraph(section,'h5','Ejemplos');guideExamples(section,item.examples);}
+   if(item.vocabulary?.length){paragraph(section,'h5','Vocabulario');guideVocabulary(section,item.vocabulary);}
+  }recap.append(grid);target.append(recap);
  }
- if(summary?.unit_status){
-  const labels={achieved:'Objetivo demostrado',needs_review:'Reforzar en la próxima clase',insufficient_evidence:'Evidencia insuficiente para avanzar'};
-  paragraph(target,'p',labels[summary.unit_status]||summary.unit_status,'guide-result');
+ if(summary?.unit_status||summary?.next){
+  const outcome=document.createElement('section');outcome.className='lesson-outcome';
+  paragraph(outcome,'h4','Resultado y próximo paso');
+  if(summary.unit_status)paragraph(outcome,'strong',labels[summary.unit_status]||summary.unit_status);
+  if(summary.next)paragraph(outcome,'p',summary.next);target.append(outcome);
  }
- if(summary?.next)paragraph(target,'p','Próximo repaso: '+summary.next);
  if(!plan&&!summary?.theory?.length)paragraph(target,'p','No hay guía teórica para esta conversación anterior.');
 }
 async function previewGuide(){
