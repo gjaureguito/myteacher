@@ -26,7 +26,8 @@ function voice_supervisor_request_stop(string $sessionId,int $uid): void {
     q('UPDATE voice_provider_call SET termination_requested_at=COALESCE(termination_requested_at,?) WHERE session_id=? AND EXISTS(SELECT 1 FROM voice_session WHERE id=? AND user_id=? AND state=?)',[time(),$sessionId,$sessionId,$uid,'reserved']);
 }
 /** Single pass. Worker must run independently of HTTP/browser and be monitored.
- * Callback returns true ONLY when termination is confirmed by provider.
+ * Callback returns true ONLY when termination is confirmed by trusted provider evidence.
+ * 'accepted' records an acknowledged request without confirming closure.
  * No refund or capacity release without trusted duration evidence.
  */
 function voice_supervisor_tick(callable $terminate): array {
@@ -34,13 +35,16 @@ function voice_supervisor_tick(callable $terminate): array {
     $rows=q_all("SELECT s.id,p.provider_id FROM voice_session s JOIN voice_provider_call p ON p.session_id=s.id
       WHERE s.state='reserved' AND p.termination_confirmed_at IS NULL
       AND (s.deadline<=? OR p.termination_requested_at IS NOT NULL)
-      AND (p.last_attempt_at IS NULL OR p.last_attempt_at<=?)",[$now,$now-5]);
-    $result=['confirmed'=>0,'failed'=>0];
+      AND (p.last_attempt_at IS NULL OR p.last_attempt_at<=?)",[$now,$now-30]);
+    $result=['confirmed'=>0,'accepted'=>0,'failed'=>0];
     foreach($rows as $row){
-        $claimed=q('UPDATE voice_provider_call SET last_attempt_at=?,termination_requested_at=COALESCE(termination_requested_at,?) WHERE session_id=? AND termination_confirmed_at IS NULL AND (last_attempt_at IS NULL OR last_attempt_at<=?)',[$now,$now,$row['id'],$now-5])->rowCount();
+        $claimed=q('UPDATE voice_provider_call SET last_attempt_at=?,termination_requested_at=COALESCE(termination_requested_at,?) WHERE session_id=? AND termination_confirmed_at IS NULL AND (last_attempt_at IS NULL OR last_attempt_at<=?)',[$now,$now,$row['id'],$now-30])->rowCount();
         if($claimed!==1)continue;
         try{
-            if($terminate($row['provider_id'])!==true)throw new RuntimeException('Unconfirmed termination.');
+            $outcome=$terminate($row['provider_id']);
+            // HTTP acceptance is not trusted evidence of actual disconnection.
+            if($outcome==='accepted'){$result['accepted']++;continue;}
+            if($outcome!==true)throw new RuntimeException('Unconfirmed termination.');
             q('UPDATE voice_provider_call SET termination_confirmed_at=? WHERE session_id=? AND termination_confirmed_at IS NULL',[time(),$row['id']]);
             $result['confirmed']++;
         }catch(Throwable $e){$result['failed']++;error_log('Voice termination pending for session '.$row['id']);}
