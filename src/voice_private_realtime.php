@@ -50,9 +50,11 @@ function private_voice_start(string $offer): array {
     try{
         $r=private_voice_request($offer);
         if(!preg_match('~^(?:https://api[.]openai[.]com)?/v1/realtime/calls/([A-Za-z0-9_-]{1,200})$~D',$r['location'],$m))throw new RuntimeException('Uncertain provider outcome');
-        q("UPDATE voice_private_call SET provider_id=?,state='stop_requested' WHERE id=?",[$m[1],$id]);
-        if($r['status']!==201||!is_string($r['answer'])||!str_starts_with($r['answer'],'v=0')||time()>=$deadline)throw new RuntimeException('Invalid provider answer');
-        q("UPDATE voice_private_call SET state='active' WHERE id=? AND state='stop_requested'",[$id]);
+        $valid=$r['status']===201&&is_string($r['answer'])&&str_starts_with($r['answer'],'v=0')&&time()<$deadline;
+        // Publish provider ID and final state atomically; watchdog must not see a
+        // temporary stop request while a successful call is being established.
+        q("UPDATE voice_private_call SET provider_id=?,state=? WHERE id=?",[$m[1],$valid?'active':'stop_requested',$id]);
+        if(!$valid)throw new RuntimeException('Invalid provider answer');
         return ['id'=>$id,'deadline'=>$deadline,'sdp'=>$r['answer']];
     }catch(Throwable $e){q("UPDATE voice_private_call SET state='uncertain' WHERE id=? AND provider_id IS NULL",[$id]);throw $e;}
 }
