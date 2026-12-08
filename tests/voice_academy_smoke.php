@@ -2,7 +2,8 @@
 declare(strict_types=1);
 define('ROOT', dirname(__DIR__));
 // Standalone tests, no bootstrap, network, real credentials or production DB.
-function env(string $k,?string $default=null):?string {return $k==='DB_DRIVER'?'sqlite':($k==='SQLITE_PATH'?':memory:':$default);}
+$testEnv=[];
+function env(string $k,?string $default=null):?string {global $testEnv;return $k==='DB_DRIVER'?'sqlite':($k==='SQLITE_PATH'?':memory:':($testEnv[$k]??$default));}
 require dirname(__DIR__).'/src/db.php';
 require dirname(__DIR__).'/src/voice_orchestrator.php';
 function check(bool $ok,string $label):void{if(!$ok)throw new RuntimeException('FAIL: '.$label);echo "OK: $label\n";}
@@ -31,4 +32,24 @@ voice_supervisor_settle('test-session',30);
 voice_supervisor_settle('test-session',30);
 check(voice_wallet_balance(1)===3570,'unused credits returned exactly once');
 check(voice_supervisor_pending()===[],'settled session cleared');
+// Synthetic accounts only: no actual account credentials.
+require ROOT.'/src/auth.php';
+db()->exec('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY,email TEXT,role TEXT,google_sub TEXT)');
+q("INSERT INTO users(id,email,role,google_sub) VALUES(101,'owner@example.invalid','admin','fixture-google'),(102,'other@example.invalid','admin','other-google'),(103,'student@example.invalid','student',NULL)");
+check(!voice_testing_authorized(101),'testing disabled by default');
+$testEnv=['VOICE_TEST_ENABLED'=>'1','VOICE_TEST_ADMIN_USER_ID'=>'101','VOICE_TEST_ADMIN_EMAIL'=>'owner@example.invalid','VOICE_TEST_DAILY_SECONDS'=>'600'];
+check(voice_testing_authorized(101),'designated linked admin authorized');
+check(!voice_testing_authorized(102),'other admin denied free testing');
+check(!voice_testing_authorized(103),'student denied free testing');
+check(voice_testing_daily_limit()===600,'testing quota configured');
+$testEnv['VOICE_TEST_DAILY_SECONDS']='99999';
+check(voice_testing_daily_limit()===3600,'testing quota bounded');
+$testEnv['VOICE_TEST_ADMIN_EMAIL']='wrong@example.invalid';
+check(!voice_testing_authorized(101),'email mismatch denied');
+q("INSERT INTO voice_session(id,user_id,teacher,level,reserved_seconds,state,created_at,deadline) VALUES('test-free',101,'emma','A1',60,'reserved',?,?)",[time()-60,time()-1]);
+q("INSERT INTO voice_test_session(session_id,user_id,reserved_seconds,created_at) VALUES('test-free',101,60,?)",[time()-60]);
+voice_supervisor_register('test-free','test-free-call');
+voice_supervisor_tick(fn($id)=>true);
+voice_supervisor_settle('test-free',20);
+check(voice_wallet_balance(101)===0,'test settlement does not create paid credit');
 echo "Smoke tests completed. No external calls.\n";
