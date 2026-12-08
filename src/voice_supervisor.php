@@ -54,5 +54,5 @@ function voice_supervisor_settle(string $sessionId,int $providerSeconds): void {
 }
 /** Surface stranded reservations instead of automatically refunding them. */
 function voice_supervisor_pending(): array {
-    return q_all("SELECT s.id,s.deadline,p.termination_confirmed_at FROM voice_session s LEFT JOIN voice_provider_call p ON p.session_id=s.id WHERE s.state='reserved' AND s.deadline<=? ORDER BY s.deadline",[time()]);
+    return q_all("SELECT s.id,s.deadline,p.provider_id,p.termination_confirmed_at FROM voice_session s LEFT JOIN voice_provider_call p ON p.session_id=s.id WHERE s.state='reserved' AND s.deadline<=? ORDER BY s.deadline",[time()]);
 }
