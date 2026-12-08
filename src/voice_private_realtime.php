@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/voice_academy.php';
+require_once __DIR__.'/voice_private_learning.php';
 function private_voice_authenticated(): bool {
     if(env('VOICE_STAGING')!=='1'||env('VOICE_TEST_PRIVATE_ACCESS')!=='1'||!is_https())return false;
     $secret=getenv('VOICE_TEST_PASSWORD');$hash=(string)env('VOICE_TEST_PASSWORD_HASH','');
@@ -25,7 +26,7 @@ function private_voice_request(?string $offer=null,?string $call=null): array {
     $url='https://api.openai.com/v1/realtime/calls';
     $headers=[];
     if($offer!==null){
-        $session=['type'=>'realtime','model'=>'gpt-realtime-2.1-mini','instructions'=>voice_academy_instructions('emma','B1').' Use complete, concise sentences. Ask one question at a time; allow the learner time to formulate an answer.','output_modalities'=>['audio'],'max_output_tokens'=>1024,'audio'=>['input'=>['transcription'=>['model'=>'gpt-live-transcribe'],'noise_reduction'=>['type'=>'near_field'],'turn_detection'=>['type'=>'semantic_vad','eagerness'=>'low','create_response'=>true,'interrupt_response'=>false]],'output'=>['voice'=>'marin']]];
+        $session=['type'=>'realtime','model'=>'gpt-realtime-2.1-mini','instructions'=>voice_academy_instructions('emma','B1').' Use complete, concise sentences. Ask one question at a time; allow the learner time to formulate an answer.'.private_learning_memory(),'output_modalities'=>['audio'],'max_output_tokens'=>1024,'audio'=>['input'=>['transcription'=>['model'=>'gpt-live-transcribe'],'noise_reduction'=>['type'=>'near_field'],'turn_detection'=>['type'=>'semantic_vad','eagerness'=>'low','create_response'=>true,'interrupt_response'=>false]],'output'=>['voice'=>'marin']]];
         $body=['sdp'=>$offer,'session'=>json_encode($session,JSON_THROW_ON_ERROR)];
     }else{
         if(!$call||!preg_match('/^[A-Za-z0-9_-]{1,200}$/D',$call))throw new RuntimeException('Invalid call ID');
