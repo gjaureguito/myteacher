@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/voice_academy.php';
 require_once __DIR__.'/voice_private_learning.php';
+require_once __DIR__.'/voice_private_curriculum.php';
 function private_voice_authenticated(): bool {
     if(env('VOICE_STAGING')!=='1'||env('VOICE_TEST_PRIVATE_ACCESS')!=='1'||!is_https())return false;
     $secret=getenv('VOICE_TEST_PASSWORD');$hash=(string)env('VOICE_TEST_PASSWORD_HASH','');
@@ -20,13 +21,13 @@ function private_voice_schema(): void {
     db()->exec("CREATE TABLE IF NOT EXISTS voice_private_watchdog (id INT PRIMARY KEY, heartbeat BIGINT NOT NULL) ENGINE=InnoDB");
     q('INSERT IGNORE INTO voice_private_watchdog VALUES(1,0)');
 }
-function private_voice_request(?string $offer=null,?string $call=null): array {
+function private_voice_request(?string $offer=null,?string $call=null,?array $plan=null): array {
     $key=env('VOICE_TEST_OPENAI_API_KEY');
     if(!$key)throw new RuntimeException('Provider key missing');
     $url='https://api.openai.com/v1/realtime/calls';
     $headers=[];
     if($offer!==null){
-        $session=['type'=>'realtime','model'=>'gpt-realtime-2.1-mini','instructions'=>voice_academy_instructions('emma','B1').' Speak with a natural, bright, smooth and clear vocal tone at a relaxed teaching pace suitable for an intermediate English learner. Preserve natural pitch and vocal timbre; use pauses between short phrases rather than stretching individual sounds. Do not adopt a low, breathy, gravelly or whispered voice. Use clear articulation and short complete sentences. Speak at a naturally unhurried conversational cadence with brief pauses between clauses and sentences. Avoid unnaturally drawn-out vowels or exaggerated breathing. Never rush or run words together. Ask one question at a time, then stop speaking and give the learner time to think and answer. If the learner struggles, repeat slowly using simpler words.'.private_learning_memory(),'output_modalities'=>['audio'],'max_output_tokens'=>1024,'audio'=>['input'=>['transcription'=>['model'=>'gpt-live-transcribe','languages'=>['en']],'noise_reduction'=>['type'=>'near_field'],'turn_detection'=>['type'=>'semantic_vad','eagerness'=>'low','create_response'=>true,'interrupt_response'=>false]],'output'=>['voice'=>'coral','speed'=>1.0]]];
+        $session=['type'=>'realtime','model'=>'gpt-realtime-2.1-mini','instructions'=>voice_academy_instructions('emma',$plan['level']??'B1').' Speak with a natural, bright, smooth and clear vocal tone at a relaxed teaching pace appropriate to the selected learner level. Preserve natural pitch and vocal timbre; use pauses between short phrases rather than stretching individual sounds. Do not adopt a low, breathy, gravelly or whispered voice. Use clear articulation and short complete sentences. Speak at a naturally unhurried conversational cadence with brief pauses between clauses and sentences. Avoid unnaturally drawn-out vowels or exaggerated breathing. Never rush or run words together. Ask one question at a time, then stop speaking and give the learner time to think and answer. If the learner struggles, repeat slowly using simpler words.'.($plan?private_curriculum_instructions($plan):''),'output_modalities'=>['audio'],'max_output_tokens'=>1024,'audio'=>['input'=>['transcription'=>['model'=>'gpt-live-transcribe','languages'=>['en']],'noise_reduction'=>['type'=>'near_field'],'turn_detection'=>['type'=>'semantic_vad','eagerness'=>'low','create_response'=>true,'interrupt_response'=>false]],'output'=>['voice'=>'coral','speed'=>1.0]]];
         $body=['sdp'=>$offer,'session'=>json_encode($session,JSON_THROW_ON_ERROR)];
     }else{
         if(!$call||!preg_match('/^[A-Za-z0-9_-]{1,200}$/D',$call))throw new RuntimeException('Invalid call ID');
@@ -41,11 +42,12 @@ function private_voice_allowed_seconds(): array {
     $cap=(int)env('VOICE_TEST_MAX_SECONDS','60');
     return array_values(array_filter([60,300,900,1800],static fn(int $s):bool=>$s<=max(60,min(1800,$cap))));
 }
-function private_voice_start(string $offer,int $seconds=60): array {
+function private_voice_start(string $offer,int $seconds=60,string $level='B1'): array {
     if(!in_array($seconds,private_voice_allowed_seconds(),true))throw new InvalidArgumentException('Duration not authorized');
     private_voice_db_guard();
     if(env('VOICE_TEST_REALTIME_ENABLED','0')!=='1'||env('VOICE_ACADEMY_ENABLED','0')==='1'||env('VOICE_PAYMENTS_ENABLED','0')==='1'||!env('VOICE_TEST_OPENAI_API_KEY'))throw new RuntimeException('Private provider disabled');
     if(strlen($offer)>65536||!str_starts_with($offer,'v=0'))throw new InvalidArgumentException('Invalid SDP');
+    $plan=private_curriculum_plan($level,$seconds);
     $pdo=db();$pdo->beginTransaction();
     try{
         $hb=(int)q_val('SELECT heartbeat FROM voice_private_watchdog WHERE id=1 FOR UPDATE');
@@ -54,17 +56,17 @@ function private_voice_start(string $offer,int $seconds=60): array {
         $used=(int)q_val('SELECT COALESCE(SUM(deadline-created_at),0) FROM voice_private_call WHERE created_at>?',[time()-86400]);
         if($used+$seconds>3600)throw new RuntimeException('Daily quota exhausted');
         $id=bin2hex(random_bytes(24));$now=time();$deadline=$now+$seconds;
-        q("INSERT INTO voice_private_call VALUES(?,?,?,NULL,'creating')",[$id,$now,$deadline]);$pdo->commit();
+        q("INSERT INTO voice_private_call VALUES(?,?,?,NULL,'creating')",[$id,$now,$deadline]);private_curriculum_save($id,$plan);$pdo->commit();
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
     try{
-        $r=private_voice_request($offer);
+        $r=private_voice_request($offer,null,$plan);
         if(!preg_match('~^(?:https://api[.]openai[.]com)?/v1/realtime/calls/([A-Za-z0-9_-]{1,200})$~D',$r['location'],$m))throw new RuntimeException('Uncertain provider outcome');
         $valid=$r['status']===201&&is_string($r['answer'])&&str_starts_with($r['answer'],'v=0')&&time()<$deadline;
         // Publish provider ID and final state atomically; watchdog must not see a
         // temporary stop request while a successful call is being established.
         q("UPDATE voice_private_call SET provider_id=?,state=? WHERE id=?",[$m[1],$valid?'active':'stop_requested',$id]);
         if(!$valid)throw new RuntimeException('Invalid provider answer');
-        return ['id'=>$id,'deadline'=>$deadline,'seconds'=>$seconds,'sdp'=>$r['answer']];
+        return ['id'=>$id,'deadline'=>$deadline,'seconds'=>$seconds,'sdp'=>$r['answer'],'plan'=>$plan];
     }catch(Throwable $e){q("UPDATE voice_private_call SET state='uncertain' WHERE id=? AND provider_id IS NULL",[$id]);throw $e;}
 }
 function private_voice_watchdog_tick(): void {
