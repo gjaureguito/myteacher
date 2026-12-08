@@ -25,5 +25,7 @@ try{
     if(env('VOICE_TEST_REALTIME_ENABLED','0')!=='1')json_out(['error'=>'Motor de voz aún deshabilitado'],503);
     $offer=$body['sdp']??null;
     if(!is_string($offer))json_out(['error'=>'Oferta inválida'],400);
-    json_out(private_voice_start($offer),201);
+    $seconds=$body['seconds']??60;
+    if(!is_int($seconds)||!in_array($seconds,private_voice_allowed_seconds(),true))json_out(['error'=>'Duración no autorizada'],400);
+    json_out(private_voice_start($offer,$seconds),201);
 }catch(Throwable $e){error_log('Private voice API: '.get_class($e));json_out(['error'=>'No se pudo completar la operación. No reintentes automáticamente.'],409);}
