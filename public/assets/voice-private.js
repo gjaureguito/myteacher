@@ -32,16 +32,17 @@ start.addEventListener('click',async()=>{
   dc.onopen=()=>{if(!ended)dc.send(JSON.stringify({type:'response.create',response:{instructions:'Greet the student briefly and ask one simple question in English.'}}));};
   const offer=await pc.createOffer();await pc.setLocalDescription(offer);
   status.textContent='Conectando con Emma…';
-  const result=await request({action:'start',sdp:offer.sdp});
+  const seconds=Number(document.getElementById('private-duration')?.value||60);
+  const result=await request({action:'start',sdp:offer.sdp,seconds});
   id=result.id;
   if(ended){await finish();return;}
   await pc.setRemoteDescription({type:'answer',sdp:result.sdp});
   stop.disabled=false;
-  const end=Math.min(Date.now()+60000,result.deadline*1000);
-  const tick=()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000));clock.textContent='00:'+String(n).padStart(2,'0');if(!n)void finish();};
+  const end=Math.min(Date.now()+seconds*1000,result.deadline*1000);
+  const tick=()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000));clock.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if(!n)void finish();};
   timer=setInterval(tick,250);tick();
   status.textContent='Conexión solicitada. Hablá cuando escuches a Emma.';
- }catch(e){status.textContent=e.message||'No se pudo conectar.';await finish();}
+ }catch(e){const message=e.message||'No se pudo conectar.';await finish();status.textContent=message;}
  finally{busy=false;}
 });
 stop.addEventListener('click',()=>void finish());
