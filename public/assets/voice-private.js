@@ -80,7 +80,7 @@ async function evaluateLesson(call){
   const text=turn.words.textContent.trim();
   const size=new TextEncoder().encode(text).length;
   if(!text||size>3000)continue;
-  if(bytes+size>18000||complete.length>=100)break;
+  if(bytes+size>60000||complete.length>=300)break;
   bytes+=size;complete.push({role:turn.role,text});
  }
  if(!complete.some(t=>t.role==='student')){learningStatus.textContent='No hay intervenciones completas del alumno para evaluar esta clase.';return;}
