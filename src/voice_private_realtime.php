@@ -35,7 +35,13 @@ function private_voice_request(?string $offer=null,?string $call=null): array {
     curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$body,CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>10,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$key,'OpenAI-Safety-Identifier: myteacher-private-staging'],CURLOPT_HEADERFUNCTION=>static function($ch,$line)use(&$headers){if(str_contains($line,':')){[$k,$v]=explode(':',$line,2);$headers[strtolower(trim($k))]=trim($v);}return strlen($line);}]);
     try{$answer=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);return ['status'=>$status,'answer'=>$answer,'location'=>$headers['location']??''];}finally{curl_close($ch);}
 }
-function private_voice_start(string $offer): array {
+function private_voice_allowed_seconds(): array {
+    // Longer trials must be explicitly enabled after the initial audit.
+    $cap=(int)env('VOICE_TEST_MAX_SECONDS','60');
+    return array_values(array_filter([60,300,900,1800],static fn(int $s):bool=>$s<=max(60,min(1800,$cap))));
+}
+function private_voice_start(string $offer,int $seconds=60): array {
+    if(!in_array($seconds,private_voice_allowed_seconds(),true))throw new InvalidArgumentException('Duration not authorized');
     private_voice_db_guard();
     if(env('VOICE_TEST_REALTIME_ENABLED','0')!=='1'||env('VOICE_ACADEMY_ENABLED','0')==='1'||env('VOICE_PAYMENTS_ENABLED','0')==='1'||!env('VOICE_TEST_OPENAI_API_KEY'))throw new RuntimeException('Private provider disabled');
     if(strlen($offer)>65536||!str_starts_with($offer,'v=0'))throw new InvalidArgumentException('Invalid SDP');
@@ -44,7 +50,7 @@ function private_voice_start(string $offer): array {
         $hb=(int)q_val('SELECT heartbeat FROM voice_private_watchdog WHERE id=1 FOR UPDATE');
         if($hb<time()-8)throw new RuntimeException('Watchdog offline');
         if(q_val("SELECT COUNT(*) FROM voice_private_call WHERE state IN ('creating','active','stop_requested','uncertain') OR created_at>?",[time()-86400]))throw new RuntimeException('Daily test used or unresolved call');
-        $id=bin2hex(random_bytes(24));$now=time();$deadline=$now+60;
+        $id=bin2hex(random_bytes(24));$now=time();$deadline=$now+$seconds;
         q("INSERT INTO voice_private_call VALUES(?,?,?,NULL,'creating')",[$id,$now,$deadline]);$pdo->commit();
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
     try{
@@ -55,7 +61,7 @@ function private_voice_start(string $offer): array {
         // temporary stop request while a successful call is being established.
         q("UPDATE voice_private_call SET provider_id=?,state=? WHERE id=?",[$m[1],$valid?'active':'stop_requested',$id]);
         if(!$valid)throw new RuntimeException('Invalid provider answer');
-        return ['id'=>$id,'deadline'=>$deadline,'sdp'=>$r['answer']];
+        return ['id'=>$id,'deadline'=>$deadline,'seconds'=>$seconds,'sdp'=>$r['answer']];
     }catch(Throwable $e){q("UPDATE voice_private_call SET state='uncertain' WHERE id=? AND provider_id IS NULL",[$id]);throw $e;}
 }
 function private_voice_watchdog_tick(): void {
