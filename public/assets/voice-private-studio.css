@@ -15,3 +15,13 @@
 #learning-result:not([hidden]),.lesson-evaluation{margin:20px 0;padding:20px;border:1px solid #dbe3ee;border-radius:14px;background:#fff}#learning-result h3,.lesson-evaluation h3{font-size:20px;margin-bottom:10px}#learning-result h4,.lesson-evaluation h4{margin:16px 0 6px}#learning-result p,.lesson-evaluation p{line-height:1.75;margin:6px 0}#learning-result .guide-result,.lesson-evaluation .guide-result{color:#183760;font-weight:700}
 
 .route-panel{grid-column:1/-1;padding:24px}.route-progress{font-size:14px;color:#53647c;margin:12px 0 5px}.route-panel progress{width:100%;height:10px;accent-color:#245be7}.route-list{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:10px}.route-unit{display:flex;align-items:flex-start;gap:12px;border:1px solid #e4e9f1;padding:13px;border-radius:12px}.route-current{border-color:#739bfa;background:#f0f5ff}.route-number{font-weight:700;color:#245be7;min-width:24px}.route-unit strong{font-size:14px}.route-unit p{font-size:12px;color:#53647c;margin:4px 0}.route-state{font-size:11px;font-weight:600}.theory-english{font-size:16px;font-weight:500;margin:8px 0}.theory-spanish{color:#53647c;margin:4px 0 18px;font-size:14px}
+
+/* Reading-first classroom: prioritize the entire bilingual conversation. */
+.shell{max-width:1800px;padding-left:28px;padding-right:28px}
+.studio-grid{grid-template-columns:minmax(255px,290px) minmax(0,1fr);gap:20px}
+.teacher-stage{min-height:200px;padding:20px 12px}.teacher-avatar{width:64px;height:64px;font-size:30px;margin:14px auto 10px}.teacher-stage h2{font-size:22px}.teacher-controls{padding:16px}.teacher-controls audio{max-width:100%}
+.chat-panel{min-height:0}.transcript{height:clamp(580px,72vh,950px);min-height:580px;resize:vertical;padding:24px;overflow:auto;align-items:stretch}
+.transcript-turn{flex-shrink:0;width:96%;max-width:none;padding:16px 20px}.transcript-turn.student{width:92%;max-width:none}.transcript-turn .bilingual-en{font-size:16px;line-height:1.75}.transcript-turn .bilingual-es{font-size:14px;line-height:1.7}.bilingual-pair{margin-bottom:18px}
+.notebook-dialogue{max-height:none;overflow:visible}.notebook-dialogue .transcript-turn{flex-shrink:0}
+@media(max-width:1000px){.shell{padding-left:18px;padding-right:18px}.studio-grid{grid-template-columns:minmax(220px,245px) minmax(0,1fr)}.transcript{padding:16px}}
+@media(max-width:760px){.shell{padding-left:12px;padding-right:12px}.studio-grid{grid-template-columns:minmax(0,1fr)}.teacher-stage{min-height:150px}.transcript{height:70vh;min-height:420px;padding:12px;resize:none}.transcript-turn,.transcript-turn.student{width:100%;padding:12px 14px}.transcript-turn .bilingual-en{font-size:15px}.transcript-turn .bilingual-es{font-size:14px}}
