@@ -319,7 +319,7 @@ function renderBilingualTurn(turn){
   const en=document.createElement('p');en.className='bilingual-en';en.lang='en';
   highlightWords(en,turn.lines[i],turn.corrections||[],turn.highlights||[]);
   const es=document.createElement('p');es.className='bilingual-es';es.lang='es';
-  es.textContent=turn.translations[i]|| (turn.translationPending?'Traduciendo…':'Traducción no disponible');
+  es.textContent=turn.translations[i]|| (turn.translationPending?'Traduciendo…':(turn.translationError||'Traducción no disponible'));
   pair.append(en,es);turn.words.append(pair);
  }
  if(!turn.translationPending&&turn.translations.length!==turn.lines.length){
@@ -330,7 +330,7 @@ async function translateTurn(turn){
  if(turn.translationPending||!turn.complete||!turn.raw.trim())return;
  const source=turn.raw;
  turn.lines=sentenceLines(source);
- turn.translationPending=true;turn.translationText=source;turn.translations=[];renderBilingualTurn(turn);
+ turn.translationPending=true;turn.translationText=source;turn.translations=[];turn.translationError='';renderBilingualTurn(turn);
  try{
   const batches=[];let batch=[],size=0;
   for(const line of turn.lines){
@@ -343,7 +343,7 @@ async function translateTurn(turn){
   const result=[];
   for(const lines of batches){const data=await request({action:'translate',lines});result.push(...data.translations);}
   if(turn.raw===source)turn.translations=result;
- }catch(e){diagnostic('Traducción: '+e.message);}
+ }catch(e){turn.translationError=e.message;diagnostic('Traducción: '+e.message);}
  finally{turn.translationPending=false;if(turn.raw===source)renderBilingualTurn(turn);else if(turn.complete)void translateTurn(turn);if(transcript)transcript.scrollTop=transcript.scrollHeight;}
 }
 function showTranscript(event){
