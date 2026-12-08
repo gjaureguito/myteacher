@@ -191,15 +191,31 @@ async function loadNotebook(){
     const pane=document.createElement('div');pane.className='notebook-dialogue';details.append(pane);
     try{
      const result=await request({action:'notebook_read',id:lesson.id});
+     const studyStatus=document.createElement('p');studyStatus.className='muted';details.append(studyStatus);
+     const studyHost=document.createElement('div');details.append(studyHost);
+     const renderDialogue=(highlights)=>{pane.replaceChildren();
      for(const t of result.turns){
       const article=document.createElement('article');article.className='transcript-turn '+(t.role==='student'?'student':'teacher');
       const label=document.createElement('strong');label.textContent=(t.role==='student'?'Vos':'Emma')+(t.complete?'':' · transcripción parcial');
       const words=document.createElement('p');
-      highlightWords(words,t.text,(result.summary?.corrections||[]).filter(c=>c.turn_id===t.turn_id),(result.summary?.highlights||[]).filter(h=>h.turn_id===t.turn_id));
+      highlightWords(words,t.text,(result.summary?.corrections||[]).filter(c=>c.turn_id===t.turn_id),(highlights||[]).filter(h=>h.turn_id===t.turn_id));
       article.append(label,words);pane.append(article);
      }
+     studyHost.replaceChildren();renderStudyHighlights(studyHost,highlights);
+     studyStatus.textContent=highlights.length?'Fragmentos verdes para recordar · amarillo para corregir.':'Todavía no hay expresiones destacadas.';
+     };
+     renderDialogue(result.summary?.highlights||[]);
+     if(!result.summary?.highlights?.length){
+      const analyze=document.createElement('button');analyze.type='button';analyze.textContent='Destacar expresiones para recordar';studyStatus.after(analyze);
+      analyze.addEventListener('click',async()=>{
+       analyze.disabled=true;studyStatus.textContent='Analizando el diálogo guardado…';
+       try{const data=await request({action:'notebook_study',id:lesson.id});renderDialogue(data.highlights||[]);analyze.remove();if(!data.highlights?.length)studyStatus.textContent='No se encontraron expresiones útiles verificables en esta conversación.';}
+       catch(e){studyStatus.textContent='No se pudieron generar los destacados: '+e.message;analyze.disabled=false;}
+      });
+      // Generate when an older or unevaluated notebook is first opened.
+      analyze.click();
+     }
      const theory=document.createElement('section');theory.className='guide-content';renderGuide(theory,result.plan,result.summary);details.append(theory);
-     renderStudyHighlights(details,result.summary?.highlights);
      renderCorrections(details,result.summary?.corrections);
     }catch(e){pane.textContent='No se pudo abrir la conversación: '+e.message;details.dataset.loaded='0';}
    });
