@@ -25,10 +25,11 @@ start.addEventListener('click',async()=>{
  if(busy||ended)return;busy=true;start.disabled=true;
  try{
   document.getElementById('mic-stop')?.click();
-  stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
   pc=new RTCPeerConnection();for(const t of stream.getTracks())pc.addTrack(t,stream);
   pc.ontrack=e=>{audio.srcObject=e.streams[0]||new MediaStream([e.track]);audio.play().catch(()=>{});};
   const dc=pc.createDataChannel('oai-events');
+  dc.onmessage=e=>{if(ended)return;try{const event=JSON.parse(e.data);if(event.type==='response.done'){const r=event.response;const reason=r?.status_details?.reason;if(r?.status==='incomplete'||r?.status==='cancelled'||r?.status==='failed'){status.textContent='Respuesta interrumpida: '+(typeof reason==='string'?reason:r.status);}}else if(event.type==='input_audio_buffer.speech_started'){status.textContent='Emma está escuchando…';}else if(event.type==='input_audio_buffer.speech_stopped'){status.textContent='Emma está preparando su respuesta…';}else if(event.type==='output_audio_buffer.started'){status.textContent='Emma está hablando…';}else if(event.type==='output_audio_buffer.stopped'){status.textContent='Tu turno de hablar.';}}catch{}};
   dc.onopen=()=>{if(!ended)dc.send(JSON.stringify({type:'response.create',response:{instructions:'Greet the student briefly and ask one simple question in English.'}}));};
   const offer=await pc.createOffer();await pc.setLocalDescription(offer);
   status.textContent='Conectando con Emma…';
