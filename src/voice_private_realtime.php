@@ -50,7 +50,7 @@ function private_voice_start(string $offer,int $seconds=60): array {
     try{
         $hb=(int)q_val('SELECT heartbeat FROM voice_private_watchdog WHERE id=1 FOR UPDATE');
         if($hb<time()-8)throw new RuntimeException('Watchdog offline');
-        if(q_val("SELECT COUNT(*) FROM voice_private_call WHERE state NOT IN ('hangup_accepted','manual_reviewed')"))throw new RuntimeException('Unresolved call');
+        if(q_val("SELECT COUNT(*) FROM voice_private_call WHERE state NOT IN ('hangup_accepted','manual_reviewed','expired_provider_limit')"))throw new RuntimeException('Unresolved call');
         $used=(int)q_val('SELECT COALESCE(SUM(deadline-created_at),0) FROM voice_private_call WHERE created_at>?',[time()-86400]);
         if($used+$seconds>3600)throw new RuntimeException('Daily quota exhausted');
         $id=bin2hex(random_bytes(24));$now=time();$deadline=$now+$seconds;
@@ -70,6 +70,11 @@ function private_voice_start(string $offer,int $seconds=60): array {
 function private_voice_watchdog_tick(): void {
     private_voice_db_guard();
     q('UPDATE voice_private_watchdog SET heartbeat=? WHERE id=1',[time()]);
+    // Realtime sessions have a documented 60-minute maximum. Allow two
+    // additional minutes for request transit and clock uncertainty.
+    // Expiration is not a provider-confirmed hangup; preserve that distinction.
+    $cutoff=time()-3720;
+    q("UPDATE voice_private_call SET state='expired_provider_limit' WHERE created_at<=? AND state IN ('closure_review','creating','uncertain','active','stop_requested')",[$cutoff]);
     foreach(q_all("SELECT id,provider_id FROM voice_private_call WHERE provider_id IS NOT NULL AND (state='stop_requested' OR (state='active' AND deadline<=?))",[time()]) as $s){
         try{$r=private_voice_request(null,$s['provider_id']);if($r['status']>=200&&$r['status']<300){
             q("UPDATE voice_private_call SET state='hangup_accepted' WHERE id=?",[$s['id']]);
