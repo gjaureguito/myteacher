@@ -49,7 +49,7 @@ function private_voice_start(string $offer,int $seconds=60): array {
     try{
         $hb=(int)q_val('SELECT heartbeat FROM voice_private_watchdog WHERE id=1 FOR UPDATE');
         if($hb<time()-8)throw new RuntimeException('Watchdog offline');
-        if(q_val("SELECT COUNT(*) FROM voice_private_call WHERE state NOT IN ('hangup_accepted')"))throw new RuntimeException('Unresolved call');
+        if(q_val("SELECT COUNT(*) FROM voice_private_call WHERE state NOT IN ('hangup_accepted','manual_reviewed')"))throw new RuntimeException('Unresolved call');
         $used=(int)q_val('SELECT COALESCE(SUM(deadline-created_at),0) FROM voice_private_call WHERE created_at>?',[time()-86400]);
         if($used+$seconds>3600)throw new RuntimeException('Daily quota exhausted');
         $id=bin2hex(random_bytes(24));$now=time();$deadline=$now+$seconds;
