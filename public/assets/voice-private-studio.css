@@ -32,3 +32,5 @@
 
 /* Compact bilingual reading: keep English and Spanish visually together. */
 .transcript-turn .bilingual-en{font-size:16px;line-height:1.4;margin:0}.transcript-turn .bilingual-es{font-size:12px;line-height:1.35;margin:1px 0 0;color:#53647c}.bilingual-pair{margin:0 0 6px}.bilingual-pair:last-child{margin-bottom:0}.bilingual-turn{margin-top:5px}.transcript{gap:10px;padding:16px}.transcript-turn{padding:10px 15px;line-height:1.4}.notebook-dialogue{gap:10px}.guide-pairs dt{line-height:1.4}.guide-pairs dd{font-size:12px;line-height:1.35;margin:1px 0 7px;padding-bottom:4px}.theory-spanish{font-size:12px;line-height:1.4;margin:2px 0 8px}
+
+.transcript-turn .continuous-en{font-size:16px;line-height:1.45;margin:0;white-space:normal}.transcript-turn .continuous-es{font-size:12px;line-height:1.4;margin:3px 0 0;white-space:normal}.reading-mode-label{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);cursor:pointer}.reading-mode-label input{accent-color:var(--accent)}
