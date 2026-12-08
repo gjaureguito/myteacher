@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+define('ROOT', dirname(__DIR__));
 // Standalone tests, no bootstrap, network, real credentials or production DB.
 function env(string $k,?string $default=null):?string {return $k==='DB_DRIVER'?'sqlite':($k==='SQLITE_PATH'?':memory:':$default);}
 require dirname(__DIR__).'/src/db.php';
