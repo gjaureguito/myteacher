@@ -1,41 +1,20 @@
 <?php
 require dirname(__DIR__) . '/src/bootstrap.php';
-
 $u = require_login();
-
-// Si la suscripción figura activa pero venció la fecha, re-consultamos a Mercado Pago
-if ($u['sub_status'] === 'active' && $u['mp_preapproval_id'] && !has_full_access($u) && env('MP_ACCESS_TOKEN')) {
-    require ROOT . '/src/mercadopago.php';
-    mp_sync_preapproval($u['mp_preapproval_id']);
-    $u = q_one('SELECT * FROM users WHERE id = ?', [$u['id']]);
-}
-
-award_completed_levels($u);
-
-$levels = q_all('SELECT * FROM levels ORDER BY position');
-$lp = level_progress((int) $u['id']);
-$last = last_unit((int) $u['id']);
-$streak = streak_days((int) $u['id']);
-$placement = q_one('SELECT * FROM placement_results WHERE user_id = ? ORDER BY id DESC LIMIT 1', [$u['id']]);
-$solvedTotal = (int) q_val('SELECT COUNT(*) FROM exercise_status WHERE user_id = ? AND solved = 1', [$u['id']]);
-
-
-// Ruta personalizada basada en ejercicios ya registrados, sin alterar el progreso.
-$unitRoute = q_all('SELECT un.id, un.slug, un.title, un.level_code, un.position,
- COUNT(e.id) total, COALESCE(SUM(CASE WHEN es.solved=1 THEN 1 ELSE 0 END),0) solved
- FROM units un LEFT JOIN exercises e ON e.unit_id=un.id
- LEFT JOIN exercise_status es ON es.exercise_id=e.id AND es.user_id=?
- WHERE un.is_published=1 GROUP BY un.id,un.slug,un.title,un.level_code,un.position
- ORDER BY CASE un.level_code WHEN "a1" THEN 1 WHEN "a2" THEN 2 WHEN "b1" THEN 3 WHEN "b2" THEN 4 WHEN "c1" THEN 5 ELSE 6 END,un.position,un.id', [(int)$u['id']]);
-$routeTarget = null;
-if ($last) foreach ($unitRoute as $candidate) if ((int)$candidate['id']===(int)$last['id'] && (int)$candidate['solved']<(int)$candidate['total']) {$routeTarget=$candidate;break;}
-if (!$routeTarget) foreach ($unitRoute as $candidate) if ((int)$candidate['total']>0 && (int)$candidate['solved']<(int)$candidate['total'] && can_access_unit($u,$candidate)) {$routeTarget=$candidate;break;}
-if (!$routeTarget && $unitRoute) $routeTarget=$unitRoute[0];
-$attemptSummary=q_one('SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN revealed=0 THEN 1 ELSE 0 END),0) tries, COALESCE(SUM(CASE WHEN revealed=0 AND is_correct=1 THEN 1 ELSE 0 END),0) ok FROM attempts WHERE user_id=?',[(int)$u['id']]);
-$performanceAccuracy=(int)$attemptSummary['tries']>0 ? (int)round(100*(int)$attemptSummary['ok']/(int)$attemptSummary['tries']):null;
-$pendingReview=(int)q_val('SELECT COUNT(*) FROM exercise_status WHERE user_id=? AND solved=0 AND tries>0',[(int)$u['id']]);
-$routeDone=$routeTarget ? (int)$routeTarget['solved'] : 0;
-$routeTotal=$routeTarget ? (int)$routeTarget['total'] : 0;
-$routePct=$routeTotal ? (int)round(100*$routeDone/$routeTotal):0;
-
-render('dashboard', compact('u', 'levels', 'lp', 'last', 'streak', 'placement', 'solvedTotal', 'routeTarget', 'routeDone', 'routeTotal', 'routePct', 'performanceAccuracy', 'pendingReview'), 'Mis niveles');
+header('Cache-Control: no-store');
+$uid = (int)$u['id'];
+$registered = max(0,tutor_registered_seconds($uid));
+$teachers = [['Emma','Conversación cotidiana','EN'],['James','Fluidez y pronunciación','US'],['Sophia','Inglés profesional','BUS'],['Daniel','Inglés técnico','TECH']];
+$payments = q_all('SELECT amount_cents,currency,seconds,status,created_at FROM tutor_payments WHERE user_id=? ORDER BY id DESC LIMIT 20',[$uid]);
+?>
+<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mi academia | MyTeacher AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#172534;font:16px/1.55 system-ui,sans-serif}header,main,footer{max-width:1120px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}nav{display:flex;gap:18px;flex-wrap:wrap}a{color:inherit}header a{text-decoration:none}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.05em;line-height:1.1;margin:8px 0}h2{font-size:25px;letter-spacing:-.03em}.muted,small{color:#536577}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}.tile,.hero{background:white;border-radius:22px;padding:24px}.hero{margin-bottom:20px}.stat{font-size:36px;font-weight:750;letter-spacing:-.05em}.section{margin:32px 0}.avatar{display:grid;place-items:center;width:52px;height:52px;background:#e8eef4;border-radius:50%;font-weight:bold}.btn{padding:12px 18px;border:0;border-radius:24px;background:#172534;color:white;font:inherit}.btn:disabled{background:#e7ebef;color:#48596a;cursor:not-allowed}.notice{background:#e9edf2;padding:18px;border-radius:14px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:10px;border-bottom:1px solid #e7ebef;white-space:nowrap}a:focus-visible{outline:3px solid #246dba;outline-offset:4px}
+</style></head><body><header><a href="/"><strong>MyTeacher AI</strong></a><nav aria-label="Mi cuenta"><a href="#profesores">Profesores</a><a href="#recargas">Minutos</a><a href="/account.php">Cuenta</a><a href="/logout.php">Salir</a></nav></header>
+<main><section class="hero"><small>MI ACADEMIA</small><h1>Hola, <?= e($u['name']) ?></h1><p class="muted">Tu espacio para aprender inglés conversando.</p><p class="notice" role="status">La nueva academia de voz está en preparación. Las llamadas y la compra de minutos todavía no están habilitadas.</p></section>
+<div class="grid"><article class="tile"><small>Créditos históricos verificados</small><div class="stat"><?= number_format($registered/60,2,',','.') ?> min</div><small>Registro administrativo anterior; no es saldo disponible para llamadas.</small></article><article class="tile"><small>Nivel oral</small><div class="stat">Sin evaluar</div><small>Se determinará con la evaluación inicial por voz.</small></article><article class="tile"><small>Clases de voz</small><div class="stat">Próximamente</div><small>El historial aparecerá después de las primeras sesiones reales.</small></article></div>
+<section class="section" id="profesores"><h2>Mis profesores virtuales</h2><div class="grid"><?php foreach($teachers as [$name,$focus,$initial]): ?><article class="tile"><span class="avatar" aria-hidden="true"><?= e($initial) ?></span><h3><?= e($name) ?></h3><p><?= e($focus) ?></p><button type="button" class="btn" disabled>Iniciar clase</button><p><small>Profesor IA · Próximamente</small></p></article><?php endforeach; ?></div></section>
+<section class="section" id="recargas"><h2>Comprar tiempo de conversación</h2><p class="muted">Tarifa prevista: $250 ARS por minuto. Sin suscripción obligatoria.</p><div class="grid"><?php foreach([30=>7500,60=>15000,120=>30000] as $minutes=>$price): ?><article class="tile"><h3><?= $minutes ?> minutos</h3><div class="stat">$<?= number_format($price,0,',','.') ?></div><button type="button" class="btn" disabled>Comprar minutos</button></article><?php endforeach; ?></div></section>
+<section class="section tile"><h2>Mi evolución</h2><p>Todavía no hay evaluaciones de voz. Cuando se habilite el servicio podrás consultar tus correcciones, vocabulario y objetivos de práctica.</p></section>
+<section class="section tile"><h2>Registros de recargas anteriores</h2><?php if(!$payments): ?><p>No hay registros.</p><?php else: ?><div class="scroll"><table><thead><tr><th>Fecha</th><th>Importe</th><th>Minutos</th><th>Estado</th></tr></thead><tbody><?php foreach($payments as $p): ?><tr><td><?= e($p['created_at']) ?></td><td><?= e($p['currency']) ?> <?= number_format($p['amount_cents']/100,2,',','.') ?></td><td><?= number_format($p['seconds']/60,2,',','.') ?></td><td><?= e(['reported'=>'Pendiente de revisión','verified_manual'=>'Verificado','voided'=>'Anulado'][$p['status']]??$p['status']) ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?></section>
+</main><footer><a href="/privacy.php">Privacidad</a> · <a href="/terms.php">Términos vigentes</a></footer></body></html>
