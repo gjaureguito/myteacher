@@ -68,10 +68,12 @@ try{
         if(env('VOICE_TEST_REALTIME_ENABLED','0')!=='1'||!env('VOICE_TEST_OPENAI_API_KEY'))json_out(['error'=>'Traducción deshabilitada.'],503);
         // Global rolling limit, independent of browser sessions; reserve before contacting provider.
         db()->exec("CREATE TABLE IF NOT EXISTS voice_private_translation (id CHAR(48) PRIMARY KEY, created_at BIGINT NOT NULL) ENGINE=InnoDB");
+        // Translation requests are now automatic, not occasional manual lookups.
+        $limit=max(40,min(600,(int)env('VOICE_TEST_TRANSLATION_DAILY_REQUESTS','240')));
         $pdo=db();$pdo->beginTransaction();
         try{
             q_val('SELECT heartbeat FROM voice_private_watchdog WHERE id=1 FOR UPDATE');
-            if((int)q_val('SELECT COUNT(*) FROM voice_private_translation WHERE created_at>?',[time()-86400])>=40){$pdo->rollBack();json_out(['error'=>'Límite de 40 traducciones en 24 horas alcanzado.'],429);}
+            if((int)q_val('SELECT COUNT(*) FROM voice_private_translation WHERE created_at>?',[time()-86400])>=$limit){$pdo->rollBack();json_out(['error'=>'Límite de '.$limit.' traducciones en 24 horas alcanzado.'],429);}
             q('INSERT INTO voice_private_translation VALUES(?,?)',[bin2hex(random_bytes(24)),time()]);
             $pdo->commit();
         }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
