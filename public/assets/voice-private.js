@@ -254,7 +254,7 @@ function showTranscript(event){
    catch(e){translation.textContent=e.message||'Traducción no disponible.';translation.hidden=false;translate.textContent='Traducir al español';}
    finally{translate.disabled=false;}
   });
-  translation.hidden=true;row.append(label,words,translate,translation);transcript.append(row);
+  translation.hidden=true;row.append(label,words,translation,translate);transcript.append(row);
   turns.set(key,{key,seq:turns.size,words,translate,translation,role:student?'student':'emma',complete:false,failed:false});
  }
  const turn=turns.get(key);
