@@ -5,9 +5,13 @@ require_once ROOT.'/src/voice_academy.php';
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
 if(env('VOICE_STAGING')!=='1'||env('VOICE_TEST_PRIVATE_ACCESS','0')!=='1'||!is_https()){http_response_code(404);exit;}
+// Password supplied privately by the owner via Railway, never via Git.
+$secret=getenv('VOICE_TEST_PASSWORD');
 $hash=(string)env('VOICE_TEST_PASSWORD_HASH','');
-if(strlen($hash)<50||!password_get_info($hash)['algo']){http_response_code(503);exit('Acceso privado pendiente de configuración.');}
-$stamp=hash('sha256',$hash);
+$plainConfigured=is_string($secret)&&strlen($secret)>=20&&strlen($secret)<=128;
+$hashConfigured=strlen($hash)>=50&&!!password_get_info($hash)['algo'];
+if(!$plainConfigured&&!$hashConfigured){http_response_code(503);exit('Acceso privado pendiente de configuración.');}
+$stamp=hash('sha256', $plainConfigured ? 'password:'.$secret : 'hash:'.$hash);
 $allowed=isset($_SESSION['voice_private_stamp'],$_SESSION['voice_private_until']) && hash_equals($stamp,(string)$_SESSION['voice_private_stamp']) && (int)$_SESSION['voice_private_until']>time();
 $error='';
 if(is_post()){
@@ -19,7 +23,7 @@ if(is_post()){
     $pass=$_POST['password']??'';
     $key='voice-private-test';
     if(throttle_locked($key)){$error='Demasiados intentos. Intentá más tarde.';}
-    elseif(is_string($pass)&&strlen($pass)<=256&&password_verify($pass,$hash)){
+    elseif(is_string($pass)&&strlen($pass)<=256&&($plainConfigured ? hash_equals($secret,$pass) : password_verify($pass,$hash))){
         throttle_clear($key);
         session_regenerate_id(true);
         $_SESSION['voice_private_stamp']=$stamp;
