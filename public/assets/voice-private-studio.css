@@ -25,3 +25,7 @@
 .notebook-dialogue{max-height:none;overflow:visible}.notebook-dialogue .transcript-turn{flex-shrink:0}
 @media(max-width:1000px){.shell{padding-left:18px;padding-right:18px}.studio-grid{grid-template-columns:minmax(220px,245px) minmax(0,1fr)}.transcript{padding:16px}}
 @media(max-width:760px){.shell{padding-left:12px;padding-right:12px}.studio-grid{grid-template-columns:minmax(0,1fr)}.teacher-stage{min-height:150px}.transcript{height:70vh;min-height:420px;padding:12px;resize:none}.transcript-turn,.transcript-turn.student{width:100%;padding:12px 14px}.transcript-turn .bilingual-en{font-size:15px}.transcript-turn .bilingual-es{font-size:14px}}
+
+/* Full-width reading area with an explicit expand control. */
+@media(min-width:1001px){.shell{max-width:none;width:100%;padding-left:24px;padding-right:24px}.studio-grid{grid-template-columns:minmax(220px,250px) minmax(0,1fr)}.transcript{height:78vh;min-height:650px;max-height:none}.transcript-turn,.transcript-turn.student{width:100%}}
+.chat-panel:has(.reading-expand:checked){grid-column:1/-1;grid-row:2}.chat-panel:has(.reading-expand:checked) .transcript{height:auto;min-height:75vh;max-height:none;overflow:visible;resize:none}.reading-expand-label{display:flex;gap:7px;align-items:center;cursor:pointer;color:var(--accent);font-size:13px;font-weight:600}.reading-expand{accent-color:var(--accent)}.panel-heading{flex-wrap:wrap}.transcript-turn .bilingual-es{font-size:15px;color:#465b76}.transcript-turn .bilingual-en{font-size:16px}
