@@ -124,6 +124,7 @@ levelSelect?.addEventListener('change',()=>void previewGuide());
 durationSelect?.addEventListener('change',()=>void previewGuide());
 void previewGuide();
 const turns=new Map();
+document.getElementById('reading-sentences')?.addEventListener('change',()=>{for(const turn of turns.values())if(turn.complete)renderBilingualTurn(turn);});
 let activePlan=null;
 let notebookQueue=Promise.resolve();
 let savedKeys=new Set();
@@ -314,7 +315,13 @@ function sentenceLines(text){
 function renderBilingualTurn(turn){
  if(!turn.complete){turn.words.textContent=turn.raw;return;}
  turn.words.replaceChildren();
- for(let i=0;i<turn.lines.length;i++){
+ if(!document.getElementById('reading-sentences')?.checked){
+  const en=document.createElement('p');en.className='bilingual-en continuous-en';en.lang='en';
+  highlightWords(en,turn.raw,turn.corrections||[],turn.highlights||[]);
+  const es=document.createElement('p');es.className='bilingual-es continuous-es';es.lang='es';
+  es.textContent=turn.translationPending?'Traduciendo…':(turn.translations.length===turn.lines.length&&turn.lines.length?turn.translations.join(' '):(turn.translationError||'Traducción no disponible'));
+  turn.words.append(en,es);
+ }else for(let i=0;i<turn.lines.length;i++){
   const pair=document.createElement('div');pair.className='bilingual-pair';
   const en=document.createElement('p');en.className='bilingual-en';en.lang='en';
   highlightWords(en,turn.lines[i],turn.corrections||[],turn.highlights||[]);
