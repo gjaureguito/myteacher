@@ -42,12 +42,12 @@ function private_voice_allowed_seconds(): array {
     $cap=(int)env('VOICE_TEST_MAX_SECONDS','60');
     return array_values(array_filter([60,300,900,1800],static fn(int $s):bool=>$s<=max(60,min(1800,$cap))));
 }
-function private_voice_start(string $offer,int $seconds=60,string $level='B1'): array {
+function private_voice_start(string $offer,int $seconds=60,string $level='B1',?string $dialogueId=null): array {
     if(!in_array($seconds,private_voice_allowed_seconds(),true))throw new InvalidArgumentException('Duration not authorized');
     private_voice_db_guard();
     if(env('VOICE_TEST_REALTIME_ENABLED','0')!=='1'||env('VOICE_ACADEMY_ENABLED','0')==='1'||env('VOICE_PAYMENTS_ENABLED','0')==='1'||!env('VOICE_TEST_OPENAI_API_KEY'))throw new RuntimeException('Private provider disabled');
     if(strlen($offer)>65536||!str_starts_with($offer,'v=0'))throw new InvalidArgumentException('Invalid SDP');
-    $plan=private_curriculum_plan($level,$seconds);
+    $plan=private_curriculum_plan($level,$seconds,$dialogueId);
     $pdo=db();$pdo->beginTransaction();
     try{
         $hb=(int)q_val('SELECT heartbeat FROM voice_private_watchdog WHERE id=1 FOR UPDATE');
