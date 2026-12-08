@@ -106,9 +106,24 @@ function cleanup(){
  stop.disabled=true;start.disabled=true;
 }
 async function finish(){
- ended=true;const call=id;id=null;cleanup();
- status.textContent='Clase finalizada localmente. Solicitando cierre al servidor.';
- if(call)try{await request({action:'stop',id:call});status.textContent='Cierre solicitado al servidor.';await evaluateLesson(call);}catch{status.textContent='Cierre local realizado; el supervisor debe finalizar la llamada.';}
+ if(ended&&!id)return;
+ ended=true;const call=id;id=null;
+ clearInterval(timer);timer=null;stop.disabled=true;start.disabled=true;
+ // Stop capturing immediately, but keep transport alive until the provider
+ // accepts hangup. Closing RTCPeerConnection first can race with hangup.
+ if(stream)stream.getTracks().forEach(t=>{t.enabled=false;});
+ audio.muted=true;
+ status.textContent='Finalizando clase y cerrando la conexión…';
+ let stopped=false;
+ try{
+  if(call){
+   const result=await request({action:'stop',id:call});
+   stopped=true;
+   status.textContent=result.state==='hangup_accepted'?'Cierre aceptado por OpenAI.':result.state==='closure_review'?'Cierre pendiente de verificación. Consultá el panel de consumo.':'Cierre solicitado al servidor.';
+  }
+ }catch{status.textContent='El supervisor debe completar el cierre.';}
+ finally{cleanup();}
+ if(call&&stopped)await evaluateLesson(call);
 }
 start.addEventListener('click',async()=>{
  if(busy||ended)return;busy=true;start.disabled=true;
