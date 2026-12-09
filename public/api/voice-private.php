@@ -22,6 +22,11 @@ $_SESSION['voice_private_until']=time()+3600;
 session_write_close();
 try{
     private_voice_db_guard();
+    private_voice_schema();
+    if (in_array($body['action']??null,['stop','notebook_read','notebook_save','notebook_study','evaluate','placement_submit'],true)) {
+        if (!is_string($body['id']??null)) json_out(['error'=>'Identificador inválido'],400);
+        private_voice_assert_owner($body['id']);
+    }
     if(($body['action']??null)==='placement_status'){
         $durations=private_voice_allowed_seconds();
         json_out(['profile'=>private_placement_profile(),'questions'=>private_placement_questions(),'quota'=>['unlimited'=>true,'remaining_seconds'=>null,'limit_seconds'=>null,'allowed_seconds'=>array_values(array_intersect([300],$durations)),'class_seconds'=>array_values(array_intersect([900],$durations)),'next_slot_at'=>null]]);
