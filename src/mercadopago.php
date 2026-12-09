@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 
 require_once ROOT . '/src/settings.php';
+require_once ROOT . '/src/dialogue_billing.php';
 
 function mp_api(): string
 {
@@ -233,6 +234,9 @@ function mp_sync_payment(string $paymentId): ?array
         return null;
     }
     $p = $res['data'];
+    if (str_starts_with((string)($p['external_reference'] ?? ''), 'dialogue:')) {
+        return dialogue_sync_verified_payment($p);
+    }
     // Los cobros de la suscripción también llegan como "payment": esos los maneja la preapproval.
     if (!preg_match('/^user:(\d+):once:(\d+)$/', (string) ($p['external_reference'] ?? ''), $m)) return null;
     $userId = (int) $m[1];
