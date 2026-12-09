@@ -24,73 +24,44 @@ function scheduleResume(){
 }
 resumeButton.onclick=()=>resumeExplanation(false);
 
-let readingTimer=null,readingStart=0,readingResponse=null,readingTurn=null;
+let readingResponse=null,readingTurn=null;
 function clearReading(){
- clearInterval(readingTimer);readingTimer=null;readingStart=0;readingResponse=null;
- if(readingTurn){readingTurn.words.querySelectorAll('.reading-current').forEach(n=>n.classList.remove('reading-current'));readingTurn=null;}
+ if(readingTurn)readingTurn.words.classList.remove('reading-block-active');
+ readingTurn=null;readingResponse=null;
 }
 function revealReading(node){
  const viewport=node.closest('#private-transcript');
  if(viewport&&viewport.scrollHeight>viewport.clientHeight){
   const r=node.getBoundingClientRect(),v=viewport.getBoundingClientRect();
-  if(r.bottom>v.bottom-14||r.top<v.top+10)viewport.scrollTop+=r.top-v.top-45;
+  if(r.top<v.top+10||r.top>v.bottom-30)viewport.scrollTop+=r.top-v.top-35;
  }
 }
-function markReadingWord(container,active){
- for(const word of container.querySelectorAll('.reading-word.reading-current'))if(word!==active)word.classList.remove('reading-current');
- if(active){active.classList.add('reading-current');revealReading(active);}
-}
-function paintReading(){
- if(!readingTurn||!readingStart)return;
- const words=[...readingTurn.words.querySelectorAll('.reading-word')];if(!words.length)return;
- const level=activePlan?.level||levelSelect?.value||'B1';
- const rate=(level==='A1'||level==='A2'?100:120)*teacherSpeed();
- const elapsed=Math.max(0,performance.now()-readingStart);
- const index=Math.min(words.length-1,Math.floor(elapsed/60000*rate));
- markReadingWord(readingTurn.words,words[index]);
-}
-function wordRanges(text){
- const ranges=[];const regex=/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu;let match;
- while((match=regex.exec(text)))ranges.push({start:match.index,end:match.index+match[0].length});
- return ranges;
-}
-function wrapReadingWords(node,text){
- const ranges=wordRanges(text);const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);const nodes=[];let offset=0;
- while(walker.nextNode()){const n=walker.currentNode;nodes.push({n,start:offset,end:offset+n.length});offset+=n.length;}
- for(const entry of nodes){
-  const fragment=document.createDocumentFragment();const raw=entry.n.nodeValue;let pos=0;
-  for(const range of ranges){
-   if(range.end<=entry.start)continue;if(range.start>=entry.end)break;
-   const start=Math.max(0,range.start-entry.start),end=Math.min(raw.length,range.end-entry.start);
-   if(start>pos)fragment.append(document.createTextNode(raw.slice(pos,start)));
-   const span=document.createElement('span');span.className='reading-word';span.dataset.wordStart=String(range.start);span.dataset.wordEnd=String(range.end);span.textContent=raw.slice(start,end);fragment.append(span);pos=end;
-  }
-  if(pos<raw.length)fragment.append(document.createTextNode(raw.slice(pos)));
-  entry.n.replaceWith(fragment);
- }
+function activateReading(turn){
+ if(!turn)return;
+ if(readingTurn&&readingTurn!==turn)readingTurn.words.classList.remove('reading-block-active');
+ const changed=readingTurn!==turn;
+ readingTurn=turn;turn.words.classList.add('reading-block-active');
+ if(changed)revealReading(turn.words);
 }
 function startReading(response){
- if(readingResponse!==response){clearReading();readingResponse=response||null;}
- readingStart=performance.now();
- if(!readingTurn&&response){readingTurn=[...turns.values()].reverse().find(t=>t.role==='emma'&&t.responseId===response)||null;}
- clearInterval(readingTimer);readingTimer=setInterval(paintReading,80);paintReading();
+ clearReading();readingResponse=response||null;
+ if(response){const turn=[...turns.values()].reverse().find(t=>t.role==='emma'&&t.responseId===response);if(turn)activateReading(turn);}
 }
 function trackReading(turn,event){
  if(turn.role!=='emma')return;
  turn.responseId=event.response_id||turn.responseId||null;
- if(liveSpeaking&&(!readingResponse||!turn.responseId||readingResponse===turn.responseId)){
-  if(!readingTurn)readingTurn=turn;
-  if(readingTurn===turn)paintReading();
+ if(liveSpeaking&&(!readingResponse||turn.responseId===readingResponse)){
+  if(!readingResponse&&turn.responseId)readingResponse=turn.responseId;
+  if(!readingTurn||readingTurn===turn)activateReading(turn);
  }
 }
-
 const speechAvailable=typeof window.speechSynthesis!=='undefined'&&typeof window.SpeechSynthesisUtterance==='function';
 const replayStatus=document.createElement('span');replayStatus.className='sentence-audio-status';replayStatus.setAttribute('role','status');replayStatus.setAttribute('aria-live','polite');room.append(replayStatus);
 const replayIcon='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>';
 const replayStopIcon='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>';
 function resetReplay(state){
  if(replay!==state)return;
- replay=null;clearInterval(state.wordTimer);state.button.closest('.sentence-audio-line')?.querySelectorAll('.reading-current').forEach(n=>n.classList.remove('reading-current'));
+ replay=null;state.button.closest('.sentence-audio-line')?.querySelector('.sentence-audio-text')?.classList.remove('reading-replay-active');
  state.button.innerHTML=replayIcon;state.button.setAttribute('aria-pressed','false');state.button.title='Escuchar oración';
  if(!ended&&stream===state.stream)for(const [track,enabled] of state.tracks){if(track.readyState==='live')track.enabled=enabled;}
 }
@@ -113,16 +84,14 @@ function playSentence(text,button){
  button.innerHTML=replayStopIcon;button.setAttribute('aria-pressed','true');button.title='Detener reproducción';
  replayStatus.textContent='Reproduciendo oración.'+(tracks.length?' Micrófono de la clase pausado temporalmente.':'');
  const line=button.closest('.sentence-audio-line')?.querySelector('.sentence-audio-text');
- const words=line?[...line.querySelectorAll('.reading-word')]:[];
- utterance.onstart=()=>{if(replay!==state||!line)return;state.started=performance.now();state.hasBoundary=false;markReadingWord(line,words[0]);state.wordTimer=setInterval(()=>{if(replay!==state||state.hasBoundary)return;const index=Math.min(words.length-1,Math.floor((performance.now()-state.started)/60000*120*utterance.rate));markReadingWord(line,words[index]);},80);};
- utterance.onboundary=event=>{if(replay!==state||!line||event.name==='sentence')return;const index=Number(event.charIndex);if(!Number.isFinite(index))return;const word=words.find(w=>Number(w.dataset.wordStart)<=index&&Number(w.dataset.wordEnd)>index)||words.find(w=>Number(w.dataset.wordStart)>=index);if(word){state.hasBoundary=true;markReadingWord(line,word);}};
+ utterance.onstart=()=>{if(replay!==state||!line)return;line.classList.add('reading-replay-active');revealReading(line);};
  utterance.onend=()=>{if(replay===state){resetReplay(state);replayStatus.textContent='Reproducción finalizada.';}};
  utterance.onerror=()=>{if(replay===state){resetReplay(state);replayStatus.textContent='No se pudo reproducir el audio. Verificá las voces del navegador.';}};
  try{window.speechSynthesis.speak(utterance);}catch{resetReplay(state);replayStatus.textContent='El navegador no pudo iniciar la reproducción.';}
 }
 function appendPlayableSentence(parent,text,corrections,highlights,playable=true){
  const line=document.createElement('div');line.className='sentence-audio-line';
- const words=document.createElement('p');words.className='sentence-audio-text';words.lang='en';highlightWords(words,text,corrections,highlights);wrapReadingWords(words,text);line.append(words);
+ const words=document.createElement('p');words.className='sentence-audio-text';words.lang='en';highlightWords(words,text,corrections,highlights);line.append(words);
  if(speechAvailable&&playable){const button=document.createElement('button');button.type='button';button.className='sentence-audio-button';button.innerHTML=replayIcon;button.title='Escuchar oración';button.setAttribute('aria-label','Escuchar o detener esta oración');button.setAttribute('aria-pressed','false');button.addEventListener('click',()=>playSentence(text,button));line.append(button);}
  parent.append(line);
 }
