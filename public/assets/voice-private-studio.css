@@ -155,3 +155,14 @@ body{background:#fafafa;color:var(--ink);font-size:14px}.shell{max-width:1680px}
 .lesson-guide-v2 .lesson-recap{margin-top:16px}
 .lesson-guide-v2 .lesson-outcome{padding:14px 18px;margin-top:12px}
 @media(max-width:760px){.lesson-guide-v2 .lesson-hero{grid-template-columns:minmax(0,1fr);padding:15px;gap:12px}.lesson-guide-v2 .lesson-study-flow>.lesson-card{padding:12px 14px}.lesson-guide-v2 .lesson-study-flow .lesson-examples{grid-template-columns:minmax(0,1fr)}.lesson-guide-v2 .lesson-practice-body{grid-template-columns:minmax(0,1fr)}}
+
+/* Sentence playback: compact controls beside each complete sentence. */
+.sentence-audio-line{display:flex;align-items:flex-start;gap:7px;min-width:0;margin:0 0 3px}
+.sentence-audio-line:last-child{margin-bottom:0}
+.sentence-audio-line .sentence-audio-text{flex:1;min-width:0;margin:0;font-size:15px;line-height:1.55;overflow-wrap:anywhere;white-space:normal;user-select:text}
+.sentence-audio-button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 25px;width:25px;height:25px;min-height:25px;padding:0;margin:0;border:1px solid transparent;background:transparent;color:#436b98;border-radius:5px;cursor:pointer;box-shadow:none}
+.sentence-audio-button:hover,.sentence-audio-button:focus-visible{background:#e7eef8;border-color:#b9cde3;color:#17365b}
+.sentence-audio-button[aria-pressed=true]{background:#17365b;border-color:#17365b;color:#fff}
+.sentence-audio-status{display:block;grid-column:1/-1;font-size:12px;color:#526c89}
+.sentence-audio-status:empty{display:none}
+@media(max-width:650px){.sentence-audio-line .sentence-audio-text{font-size:14px}.sentence-audio-button{width:30px;height:30px;flex-basis:30px}}
