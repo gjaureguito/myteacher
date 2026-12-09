@@ -191,3 +191,5 @@ body{background:#fafafa;color:var(--ink);font-size:14px}.shell{max-width:1680px}
 
 /* Keep pending teacher turns invisible until audio starts. */
 #private-transcript .transcript-turn[hidden]{display:none!important}
+
+.route-next{margin-top:14px;padding:14px;background:#edf3fa;border:1px solid #c9d8e8;border-radius:9px}.route-next strong{display:block;color:#17365b;font-size:15px;margin:5px 0}.route-next p,.route-visit p{font-size:12px;line-height:1.5;margin:5px 0}.route-focus{color:#395b80!important}.route-journey{margin-top:12px;border:1px solid #dce3eb;border-radius:8px;padding:10px}.route-journey summary{cursor:pointer;font-size:13px;font-weight:600}.route-visit{padding:10px 0;border-bottom:1px solid #e8edf2}.route-visit:last-child{border-bottom:0}.route-visit strong,.route-visit small{display:block;font-size:12px}
