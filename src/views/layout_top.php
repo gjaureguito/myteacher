@@ -11,7 +11,7 @@ $description = match ($path) {
     '/library.php' => 'Lecturas originales en inglés, con audio, comprensión, explicaciones y escritura guiada. Explorá muestras A1–C2 sin registrarte.',
     '/program.php' => 'Explorá el programa de InglésPro: objetivos de uso, unidades publicadas y talleres de lectura y escritura de A1 a C2.',
     '/reading.php' => $lab['goal'] ?? 'Leé, escuchá, comprendé y escribí en inglés con un taller de práctica autónoma.',
-    default => 'Aprendé inglés para la vida real con MyTeacher. Situaciones cotidianas con audio, práctica de pronunciación y ejercicios con corrección. Empezá gratis.',
+    default => 'Clases particulares de inglés con inteligencia artificial. Conversaciones guiadas, correcciones y seguimiento personal en MyTeacher.',
 };
 ?><!doctype html>
 <html lang="es-AR">
@@ -122,7 +122,7 @@ $navCur = fn(string $p) => $path === $p ? ' aria-current="page"' : '';
   <nav class="mt-sidebar-links" aria-label="Secciones de MyTeacher">
     <p class="mt-sidebar-heading">CLASES PARTICULARES</p>
     <a class="mt-professor-nav" href="/profesor.php"<?= $navCur('/profesor.php') ?>><span><strong>Mi profesor IA</strong><small><?= tutor_dialog_access($u) ? 'Iniciar o continuar clases' : 'Consultar disponibilidad' ?></small></span></a>
-    <a href="/profesor.php#historial"><span>Historial y devoluciones</span></a>
+    <?php if (tutor_dialog_access($u)): ?><a href="/profesor.php#historial"><span>Historial y devoluciones</span></a><?php endif; ?>
     <p class="mt-sidebar-heading">CUENTA</p>
     <a href="/account.php"<?= $navCur('/account.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Mi cuenta</span></a>
     <?php if (is_admin($u)): ?><a href="/admin/"><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h7"/></svg><span>Administración</span></a><?php endif; ?>
