@@ -5,6 +5,7 @@ require_once ROOT.'/src/voice_private_realtime.php';
 require_once ROOT.'/src/voice_private_learning.php';
 require_once ROOT.'/src/voice_private_notebook.php';
 require_once ROOT.'/src/voice_private_study.php';
+require_once ROOT.'/src/voice_private_placement.php';
 header('Cache-Control: no-store');
 if(!is_post())json_out(['error'=>'Método no permitido'],405);
 if(!private_voice_authenticated())json_out(['error'=>'Acceso privado requerido'],403);
@@ -21,6 +22,19 @@ $_SESSION['voice_private_until']=time()+3600;
 session_write_close();
 try{
     private_voice_db_guard();
+    if(($body['action']??null)==='placement_status'){
+        json_out(['profile'=>private_placement_profile(),'questions'=>private_placement_questions()]);
+    }
+    if(($body['action']??null)==='placement_submit'){
+        $answers=$body['answers']??null;
+        if(!is_array($answers))json_out(['error'=>'Respuestas inválidas.'],400);
+        json_out(['profile'=>private_placement_evaluate($answers)]);
+    }
+    if(($body['action']??null)==='adaptive'){
+        $seconds=$body['seconds']??300;
+        if(!is_int($seconds)||!in_array($seconds,private_voice_allowed_seconds(),true))json_out(['error'=>'Duración inválida.'],400);
+        json_out(['plan'=>private_adaptive_plan($seconds),'profile'=>private_placement_profile()]);
+    }
     if(($body['action']??null)==='curriculum'){
         $level=$body['level']??'B1';$seconds=$body['seconds']??300;
         if(!is_string($level)||!isset(private_curriculum_catalog()[$level])||!is_int($seconds)||!in_array($seconds,private_voice_allowed_seconds(),true))json_out(['error'=>'Nivel o duración inválidos.'],400);
@@ -123,11 +137,12 @@ try{
     if(!is_string($level)||!isset(private_curriculum_catalog()[$level]))json_out(['error'=>'Nivel inválido.'],400);
     $dialogue=$body['dialogue']??null;
     if($dialogue!==null&&(!is_string($dialogue)||!preg_match('/^'.preg_quote($level,'/').'-0[1-8]-D[1-4]$/D',$dialogue)))json_out(['error'=>'Diálogo inválido para este nivel.'],400);
+    if(($body['adaptive']??false)===true){$adaptive=private_adaptive_plan($seconds);if(!$adaptive)json_out(['error'=>'Completá primero la evaluación de nivel.'],409);$level=$adaptive['level'];$dialogue=null;}
     $speed=$body['speed']??0.8;
     if(!is_numeric($speed)||!in_array((float)$speed,[0.65,0.8,1.0],true))json_out(['error'=>'Velocidad inválida.'],400);
     json_out(private_voice_start($offer,$seconds,$level,$dialogue,(float)$speed),201);
  }catch(Throwable $e){
-    $known=['Study transcript unavailable'=>'Todavía no hay intervenciones completas de Emma.','Study analysis pending'=>'El análisis ya está en curso.','Study quota reached'=>'Límite de 12 análisis de repaso en 24 horas alcanzado.','Study provider unavailable'=>'El servicio de análisis no está disponible.','Evaluation quota reached'=>'Límite de evaluaciones pedagógicas alcanzado.','Evaluation already attempted'=>'La evaluación anterior no está disponible.','Unresolved call'=>'Hay una conversación anterior pendiente de cierre. No inicies otra.','Daily quota exhausted'=>'La cuota privada de 60 minutos en 24 horas está agotada para esta duración.','Watchdog offline'=>'El supervisor no está disponible. No se inició la llamada.','Private provider disabled'=>'El motor privado no está disponible.'];
+    $known=['Placement evidence insufficient'=>'Necesitamos más respuestas en inglés para estimar tu nivel.','Placement quota reached'=>'Límite de tres evaluaciones de nivel en 24 horas alcanzado.','Placement provider unavailable'=>'La evaluación de nivel no está disponible.','Study transcript unavailable'=>'Todavía no hay intervenciones completas de Emma.','Study analysis pending'=>'El análisis ya está en curso.','Study quota reached'=>'Límite de 12 análisis de repaso en 24 horas alcanzado.','Study provider unavailable'=>'El servicio de análisis no está disponible.','Evaluation quota reached'=>'Límite de evaluaciones pedagógicas alcanzado.','Evaluation already attempted'=>'La evaluación anterior no está disponible.','Unresolved call'=>'Hay una conversación anterior pendiente de cierre. No inicies otra.','Daily quota exhausted'=>'La cuota privada de 60 minutos en 24 horas está agotada para esta duración.','Watchdog offline'=>'El supervisor no está disponible. No se inició la llamada.','Private provider disabled'=>'El motor privado no está disponible.'];
     $message=$e instanceof RuntimeException?($known[$e->getMessage()]??null):null;
     error_log('Private voice API: '.($message?$e->getMessage():get_class($e)));
     json_out(['error'=>$message??'No se pudo completar la operación. No reintentes automáticamente.'],409);
