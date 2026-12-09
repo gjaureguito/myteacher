@@ -163,9 +163,9 @@ function lessonPhoto(topic,unitId){
 function lessonImage(topic,unitId,kind){
  const figure=document.createElement('figure');figure.className='lesson-photo lesson-photo-'+kind;
  const img=document.createElement('img');img.src='/assets/images/'+lessonPhoto(topic,unitId);img.alt='Imagen ilustrativa del contexto de aprendizaje';img.loading='lazy';img.decoding='async';// Keep the original photograph's aspect ratio, including on wide monitors.
- const limit=kind==='hero'?800:kind==='practice'?620:240;
- const height=kind==='hero'?400:kind==='practice'?300:140;
- figure.style.cssText='display:block!important;position:static!important;width:100%!important;max-width:'+limit+'px!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;margin:12px auto!important;overflow:visible!important;background:transparent!important;';
+ const limit=kind==='hero'?320:kind==='practice'?260:240;
+ const height=kind==='hero'?180:kind==='practice'?160:140;
+ figure.style.cssText='display:block!important;position:static!important;width:100%!important;max-width:'+limit+'px!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;margin:0 auto!important;overflow:visible!important;background:transparent!important;';
  img.style.cssText='display:block!important;position:static!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:'+height+'px!important;min-height:0!important;min-width:0!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;margin:0 auto!important;border-radius:8px;';
  img.addEventListener('error',()=>figure.remove(),{once:true});
  figure.append(img);
@@ -208,9 +208,9 @@ function renderGuide(target,plan,summary){
   paragraph(stats,'small','UNIDADES ESTUDIADAS');paragraph(stats,'strong',(plan.visited??0)+' / '+plan.total);
   paragraph(stats,'small',plan.completed+' objetivos demostrados');
   const progress=document.createElement('progress');progress.max=plan.total||1;progress.value=plan.visited??0;progress.setAttribute('aria-label','Unidades estudiadas');stats.append(progress);
-  hero.append(main,stats);target.append(hero);target.append(lessonImage(plan.title+' '+plan.objective,plan.id,'hero'));
+  main.append(stats);hero.append(main,lessonImage(plan.title+' '+plan.objective,plan.id,'hero'));target.append(hero);
   if(target===guide){const selection=document.getElementById('private-dialogue-selected');if(selection)selection.textContent=plan.dialogue?.title||plan.title;renderRoute(plan);}
-  const grid=document.createElement('div');grid.className='lesson-guide-grid';target.append(grid);
+  const grid=document.createElement('div');grid.className='lesson-guide-grid lesson-study-flow';target.append(grid);
   const theory=guideCard(grid,'01','Concepto de hoy','lesson-theory');
   if(plan.theory){
    const en=paragraph(theory,'p',plan.theory.explanation_english,'lesson-theory-en');en.lang='en';
@@ -228,11 +228,11 @@ function renderGuide(target,plan,summary){
   }
   const vocab=guideCard(grid,'05','Vocabulario clave','lesson-vocab-card');guideVocabulary(vocab,plan.vocabulary);
   const practice=guideCard(grid,'06','Tu práctica con Emma','lesson-practice-card');
-  practice.append(lessonImage(plan.dialogue?.title||plan.title,plan.id,'practice'));paragraph(practice,'h5',plan.dialogue?.title||plan.title);
-  paragraph(practice,'p',plan.dialogue?.description||plan.theory?.oral_task||plan.objective);
+  const practiceBody=document.createElement('div');practiceBody.className='lesson-practice-body';const practiceText=document.createElement('div');practiceText.className='lesson-practice-text';paragraph(practiceText,'h5',plan.dialogue?.title||plan.title);
+  paragraph(practiceText,'p',plan.dialogue?.description||plan.theory?.oral_task||plan.objective);if(plan.theory?.oral_task&&plan.dialogue)paragraph(practiceText,'p',plan.theory.oral_task,'lesson-oral-task');
   const stages=document.createElement('div');stages.className='lesson-stages';
-  for(const name of ['Teoría','Práctica oral','Evaluación'])paragraph(stages,'span',name);practice.append(stages);
-  if(plan.phase_seconds){const minutes=Math.round((plan.phase_seconds.theory||0)/60*10)/10;paragraph(practice,'p','Teoría orientativa: '+minutes+' min','lesson-meta');}
+  for(const name of ['Teoría','Práctica oral','Evaluación'])paragraph(stages,'span',name);practiceText.append(stages);
+  if(plan.phase_seconds){const minutes=Math.round((plan.phase_seconds.theory||0)/60*10)/10;paragraph(practiceText,'p','Teoría orientativa: '+minutes+' min','lesson-meta');}practiceBody.append(practiceText);if(lessonPhoto(plan.dialogue?.title||plan.title,plan.id)!==lessonPhoto(plan.title+' '+plan.objective,plan.id))practiceBody.append(lessonImage(plan.dialogue?.title||plan.title,plan.id,'practice'));practice.append(practiceBody);
   if(plan.review||plan.course_review){const review=guideCard(grid,'07','Repaso inteligente','lesson-review-card');if(plan.review)paragraph(review,'p',plan.review);if(plan.course_review)paragraph(review,'p','Nueva situación práctica: aplicá lo aprendido con ejemplos diferentes.');}
  }
  if(summary?.theory?.length){
