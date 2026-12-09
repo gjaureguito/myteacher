@@ -1,0 +1,65 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/dialogue_provider_sessions.php';
+
+/** Server-side adapter. Public release remains blocked until a trusted
+ * usage event consumer and independent supervisor are operational. */
+function dialogue_realtime_config(string $level):array {
+    if(!in_array($level,['A1','A2','B1','B2','C1','C2'],true))throw new InvalidArgumentException('Invalid level.');
+    return ['type'=>'realtime','model'=>'gpt-realtime-2.1-mini',
+      'instructions'=>'You are Emma, a patient English conversation teacher. Adapt to CEFR '.$level.'. Speak naturally and clearly, with short complete sentences, one question at a time, and pauses for the learner. Correct gently. Keep the lesson focused on learning English. Do not request personal information.',
+      'output_modalities'=>['audio'],'max_output_tokens'=>2048,
+      'audio'=>['input'=>['transcription'=>['model'=>'gpt-live-transcribe','languages'=>['en']],
+        'noise_reduction'=>['type'=>'near_field'],'turn_detection'=>['type'=>'semantic_vad','eagerness'=>'low','create_response'=>true,'interrupt_response'=>false]],
+        'output'=>['voice'=>'verse','speed'=>1.0]]];
+}
+function dialogue_realtime_http(string $operation,?string $offer=null,?array $config=null,?string $providerId=null):array {
+    if(!DIALOGUE_STUDENT_VOICE_READY||env('DIALOGUE_VOICE_ENABLED','0')!=='1')throw new RuntimeException('Student voice disabled.');
+    $key=env('OPENAI_API_KEY');if(!$key)throw new RuntimeException('Voice credentials unavailable.');
+    $url='https://api.openai.com/v1/realtime/calls';
+    if($operation==='create'){
+        if($offer===null||strlen($offer)>65536||!str_starts_with($offer,'v=0')||$config===null)throw new InvalidArgumentException('Invalid offer.');
+        $body=['sdp'=>$offer,'session'=>json_encode($config,JSON_THROW_ON_ERROR)];
+    }elseif($operation==='hangup'){
+        if(!$providerId||!preg_match('/^[A-Za-z0-9_-]{1,200}$/D',$providerId))throw new InvalidArgumentException('Invalid call ID.');
+        $url.='/'.rawurlencode($providerId).'/hangup';$body='';
+    }else throw new InvalidArgumentException('Invalid operation.');
+    $headers=[];$ch=curl_init($url);
+    curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$body,CURLOPT_RETURNTRANSFER=>true,
+      CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>10,CURLOPT_FOLLOWLOCATION=>false,
+      CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$key],
+      CURLOPT_HEADERFUNCTION=>static function($ch,string $line)use(&$headers):int{
+          if(str_contains($line,':')){[$k,$v]=explode(':',$line,2);$headers[strtolower(trim($k))]=trim($v);}
+          return strlen($line);
+      }]);
+    try{
+        $answer=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
+        if($answer===false)throw new RuntimeException('Provider outcome uncertain.');
+        return ['status'=>$status,'answer'=>$answer,'location'=>$headers['location']??''];
+    }finally{curl_close($ch);}
+}
+/** Injected transport permits isolated fixtures. Caller must enforce release,
+ * authenticated account, supervisor readiness and capacity before invocation.
+ * Unknown provider creation results deliberately retain the reservation. */
+function dialogue_realtime_open(int $uid,int $seconds,string $level,string $offer,callable $create,callable $terminate):array {
+    if(strlen($offer)>65536||!str_starts_with($offer,'v=0'))throw new InvalidArgumentException('Invalid offer.');
+    $config=dialogue_realtime_config($level);
+    $reservation=dialogue_voice_reserve($uid,$seconds);
+    $id=$reservation['id'];$providerId=null;
+    try{
+        $r=$create($offer,$config);
+        $location=$r['location']??'';
+        if(!is_string($location)||!preg_match('~^(?:https://api[.]openai[.]com)?/v1/realtime/calls/([A-Za-z0-9_-]{1,200})$~D',$location,$m))throw new RuntimeException('Provider outcome uncertain.');
+        $providerId=$m[1];
+        dialogue_provider_bind($uid,$id,$providerId);
+        if(($r['status']??0)!==201||!is_string($r['answer']??null)||!str_starts_with($r['answer'],'v=0')||time()>=$reservation['deadline'])throw new RuntimeException('Invalid or expired answer.');
+        return ['id'=>$id,'deadline'=>$reservation['deadline'],'sdp'=>$r['answer']];
+    }catch(Throwable $e){
+        if($providerId!==null){
+            try{dialogue_provider_request_stop($uid,$id);}catch(Throwable $ignored){}
+            try{$terminate($providerId);}catch(Throwable $ignored){}
+        }
+        error_log('Dialogue voice reservation needs reconciliation: '.$id);
+        throw new RuntimeException('Voice creation requires reconciliation.',0,$e);
+    }
+}

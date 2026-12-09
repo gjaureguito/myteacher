@@ -7,6 +7,7 @@ on:
       - 'src/dialogue_billing.php'
       - 'src/dialogue_voice_ledger.php'
       - 'src/dialogue_provider_sessions.php'
+      - 'src/dialogue_realtime.php'
       - 'tests/dialogue*test.php'
       - 'tests/dialogue_billing_test.php'
       - 'public/api/dialogue-meter.php'
@@ -35,4 +36,5 @@ jobs:
       - name: Isolated ledger tests
         run: |
           php -l src/dialogue_provider_sessions.php
-          php tests/dialogue_provider_sessions_test.php
+          php -l src/dialogue_realtime.php
+          php tests/dialogue_realtime_test.php
