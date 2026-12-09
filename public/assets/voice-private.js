@@ -158,10 +158,9 @@ document.addEventListener('selectionchange',()=>{clearTimeout(dictionaryTimer);d
 
 const levelSelect=document.getElementById('private-level'),durationSelect=document.getElementById('private-duration'),guide=document.getElementById('private-guide');
 let previewVersion=0,selectedDialogue=null,expandedUnit=null,previewPending=false;
-const speedSelect=document.getElementById('private-speed');
 const voiceSelect=document.getElementById('private-voice');
 function teacherVoice(){return 'verse';}
-function teacherSpeed(){const n=Number(speedSelect?.value||0.8);return [0.65,0.8,1].includes(n)?n:0.8;}
+function teacherSpeed(){return 0.8;}
 function updateClassPlan(plan){const selection=document.getElementById('private-dialogue-selected');if(selection)selection.textContent=plan.dialogue?.title||plan.title;renderRoute(plan);}
 
 function paragraph(parent,tag,content,cls){
@@ -698,7 +697,7 @@ async function finish(){
  try{if(call){await persistAll(call);if(stopped){if(placementMode)await evaluatePlacement(call);else await evaluateLesson(call);}await loadNotebook();}}finally{closingCall=false;if(!placementMode&&placementProfile){start.disabled=false;start.textContent='Continuar aprendizaje';}updateResume();}
 }
 async function startConversation(placement=false){
- if(busy||ended||previewPending||(!placement&&!placementProfile))return;placementMode=placement;cancelReplay();livePreparing=true;busy=true;const placementButton=document.getElementById('private-placement-start');if(placementButton)placementButton.disabled=true;stop.textContent=placement?'Finalizar evaluación':'Finalizar clase';start.disabled=true;updateResume();if(levelSelect)levelSelect.disabled=true;if(durationSelect)durationSelect.disabled=true;if(speedSelect)speedSelect.disabled=true;if(voiceSelect)voiceSelect.disabled=true;
+ if(busy||ended||previewPending||(!placement&&!placementProfile))return;placementMode=placement;cancelReplay();livePreparing=true;busy=true;const placementButton=document.getElementById('private-placement-start');if(placementButton)placementButton.disabled=true;stop.textContent=placement?'Finalizar evaluación':'Finalizar clase';start.disabled=true;updateResume();if(levelSelect)levelSelect.disabled=true;if(durationSelect)durationSelect.disabled=true;if(voiceSelect)voiceSelect.disabled=true;
  try{
   document.getElementById('mic-stop')?.click();
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
