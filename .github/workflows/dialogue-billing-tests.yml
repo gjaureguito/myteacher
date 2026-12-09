@@ -52,3 +52,5 @@ jobs:
           php -l scripts/dialogue-sideband-bridge.php
           python3 -m py_compile scripts/dialogue-sideband.py
           php tests/dialogue_oral_assessment_test.php
+
+          php tests/dialogue_payment_refund_test.php

@@ -95,6 +95,10 @@ function dialogue_sync_verified_payment(array $p): ?array {
         || !is_numeric($p['transaction_amount'] ?? null)
         || (int)round((float)$p['transaction_amount']*100) !== (int)$order['amount_cents']
         || ($p['live_mode'] ?? false) !== true) return null;
+    $refund=$p['transaction_amount_refunded']??0;
+    if(!is_numeric($refund)||!is_finite((float)$refund)||(float)$refund<0)return null;
+    $refundCents=min((int)$order['amount_cents'],(int)round((float)$refund*100));
+    $remainingSeconds=(int)floor((int)$order['seconds']*((int)$order['amount_cents']-$refundCents)/(int)$order['amount_cents']);
     $uid = (int)$order['user_id'];
     $pdo = db();
     $pdo->beginTransaction();
@@ -108,10 +112,12 @@ function dialogue_sync_verified_payment(array $p): ?array {
             // Do not restore a reversed credit automatically.
             if ($existing['status'] === 'approved' && in_array($status,['refunded','charged_back','cancelled'],true)) {
                 q('UPDATE dialogue_payment_credits SET status=?,updated_at=? WHERE payment_id=?',[$status,now_utc(),$pid]);
+            } elseif ($existing['status']==='approved' && $remainingSeconds<(int)$existing['seconds']) {
+                q('UPDATE dialogue_payment_credits SET seconds=?,status=?,updated_at=? WHERE payment_id=?',[$remainingSeconds,$remainingSeconds===0?'refunded':'approved',now_utc(),$pid]);
             }
-        } elseif ($status === 'approved' && (float)($p['transaction_amount_refunded'] ?? 0) === 0.0) {
+        } elseif ($status === 'approved' && $remainingSeconds>0) {
             q('INSERT INTO dialogue_payment_credits (payment_id,order_reference,user_id,seconds,status,updated_at) VALUES (?,?,?,?,?,?)',
-                [$pid,$ref,$uid,(int)$order['seconds'],'approved',now_utc()]);
+                [$pid,$ref,$uid,$remainingSeconds,'approved',now_utc()]);
         }
         $credit = q_one('SELECT status FROM dialogue_payment_credits WHERE order_reference=?',[$ref]);
         $pdo->commit();
