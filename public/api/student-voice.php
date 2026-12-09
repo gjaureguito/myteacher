@@ -39,5 +39,5 @@ try{
     $level=$plan['level'];
     json_out(dialogue_realtime_open($uid,$seconds,$level,$offer,
        static fn(string $sdp,array $config):array=>dialogue_realtime_http('create',$sdp,$config),
-       static fn(string $id):array=>dialogue_realtime_http('hangup',null,null,$id)),201);
+       static fn(string $id):array=>dialogue_realtime_http('hangup',null,null,$id),$plan['mode']==='placement'),201);
 }catch(Throwable $e){error_log('Student voice API: '.get_class($e));json_out(['error'=>'No se pudo completar la operación. No reintentes automáticamente.'],409);}

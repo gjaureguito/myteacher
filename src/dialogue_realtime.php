@@ -4,10 +4,11 @@ require_once __DIR__.'/dialogue_provider_sessions.php';
 
 /** Server-side adapter. Public release remains blocked until a trusted
  * usage event consumer and independent supervisor are operational. */
-function dialogue_realtime_config(string $level):array {
+function dialogue_realtime_config(string $level,bool $placement=false):array {
     if(!in_array($level,['A1','A2','B1','B2','C1','C2'],true))throw new InvalidArgumentException('Invalid level.');
+    $instruction=$placement?'Conduct an oral English placement interview. Begin at A1 and increase difficulty only when the learner demonstrates readiness. Ask one question at a time. Do not supply answers or teach during the assessment. Aim for six meaningful exchanges. Do not claim an official certification.':'You are Emma, a patient English conversation teacher. Adapt to CEFR '.$level.'. Speak naturally and clearly, with short complete sentences, one question at a time, and pauses for the learner. Correct gently. Keep the lesson focused on learning English. Do not request personal information.';
     return ['type'=>'realtime','model'=>'gpt-realtime-2.1-mini',
-      'instructions'=>'You are Emma, a patient English conversation teacher. Adapt to CEFR '.$level.'. Speak naturally and clearly, with short complete sentences, one question at a time, and pauses for the learner. Correct gently. Keep the lesson focused on learning English. Do not request personal information.',
+      'instructions'=>$instruction,
       'output_modalities'=>['audio'],'max_output_tokens'=>2048,
       'audio'=>['input'=>['transcription'=>['model'=>'gpt-live-transcribe','languages'=>['en']],
         'noise_reduction'=>['type'=>'near_field'],'turn_detection'=>['type'=>'semantic_vad','eagerness'=>'low','create_response'=>true,'interrupt_response'=>false]],
@@ -41,9 +42,9 @@ function dialogue_realtime_http(string $operation,?string $offer=null,?array $co
 /** Injected transport permits isolated fixtures. Caller must enforce release,
  * authenticated account, supervisor readiness and capacity before invocation.
  * Unknown provider creation results deliberately retain the reservation. */
-function dialogue_realtime_open(int $uid,int $seconds,string $level,string $offer,callable $create,callable $terminate):array {
+function dialogue_realtime_open(int $uid,int $seconds,string $level,string $offer,callable $create,callable $terminate,bool $placement=false):array {
     if(strlen($offer)>65536||!str_starts_with($offer,'v=0'))throw new InvalidArgumentException('Invalid offer.');
-    $config=dialogue_realtime_config($level);
+    $config=dialogue_realtime_config($level,$placement);
     $reservation=dialogue_voice_reserve($uid,$seconds);
     $id=$reservation['id'];$providerId=null;
     try{

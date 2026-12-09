@@ -48,4 +48,5 @@ jobs:
           php -l src/dialogue_learning.php
           php -l src/views/account.php
           php -l src/tutor.php
-          php tests/dialogue_learning_test.php
+          php -l src/dialogue_oral_assessment.php
+          php tests/dialogue_oral_assessment_test.php
