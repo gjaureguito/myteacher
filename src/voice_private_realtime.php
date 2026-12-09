@@ -54,7 +54,7 @@ function private_voice_start(string $offer,int $seconds=60,string $level='B1',?s
         if($hb<time()-8)throw new RuntimeException('Watchdog offline');
         if(q_val("SELECT COUNT(*) FROM voice_private_call WHERE state NOT IN ('hangup_accepted','manual_reviewed','expired_provider_limit')"))throw new RuntimeException('Unresolved call');
         $used=(int)q_val('SELECT COALESCE(SUM(deadline-created_at),0) FROM voice_private_call WHERE created_at>?',[time()-86400]);
-        if($used+$seconds>3600)throw new RuntimeException('Daily quota exhausted');
+        if($used+$seconds>7200)throw new RuntimeException('Daily quota exhausted');
         $id=bin2hex(random_bytes(24));$now=time();$deadline=$now+$seconds;
         q("INSERT INTO voice_private_call VALUES(?,?,?,NULL,'creating')",[$id,$now,$deadline]);private_curriculum_save($id,$plan);$pdo->commit();
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
