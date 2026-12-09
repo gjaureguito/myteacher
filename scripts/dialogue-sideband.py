@@ -46,14 +46,24 @@ def collect(call_id, deadline, key):
             except Exception:
                 pass
 
+def review():
+    try:
+        bridge("review", timeout=90)
+    except Exception:
+        print("Assessment review unavailable.", flush=True)
+
 def main():
     key = os.environ.get("OPENAI_API_KEY")
-    if not key or os.environ.get("DIALOGUE_VOICE_ENABLED") != "1":
+    if not key or os.environ.get("DIALOGUE_WORKERS_ENABLED") != "1":
         raise SystemExit("Student voice disabled")
     active = {}
+    last_review = 0
     while True:
         try:
             rows = json.loads(bridge("list"))
+            if time.time() - last_review >= 30:
+                last_review = time.time()
+                threading.Thread(target=review, daemon=True).start()
             for row in rows:
                 cid = row["provider_id"]
                 if cid in active or len(active) >= 3:

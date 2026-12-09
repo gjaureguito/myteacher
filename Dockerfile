@@ -14,7 +14,7 @@ FROM php:8.3-apache
 
 # Extensiones que usa la aplicación; la imagen base no incluye cURL ni mbstring.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libonig-dev libcurl4-openssl-dev \
+ && apt-get install -y --no-install-recommends libonig-dev libcurl4-openssl-dev python3 python3-venv \
  && docker-php-ext-install pdo_mysql opcache mbstring curl \
  && rm -rf /var/lib/apt/lists/*
 
@@ -27,6 +27,8 @@ COPY docker/php.ini /usr/local/etc/php/conf.d/app.ini
 COPY docker/start.sh /usr/local/bin/start.sh
 RUN sed -i 's/\r$//' /usr/local/bin/start.sh && chmod +x /usr/local/bin/start.sh
 
+COPY scripts/dialogue-sideband-requirements.txt /tmp/dialogue-sideband-requirements.txt
+RUN python3 -m venv /opt/dialogue-voice && /opt/dialogue-voice/bin/pip install --no-cache-dir -r /tmp/dialogue-sideband-requirements.txt
 WORKDIR /var/www/html
 COPY . .
 COPY --from=twilio-dependencies /app/vendor ./vendor
