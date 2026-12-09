@@ -158,7 +158,19 @@ $first = explode(' ', $u['name'])[0];
                   $stage++;
                   if ($stage < count($intervals)) $due = $practice->modify('+'.($intervals[$stage]-$intervals[$stage-1]).' days');
               }
-              $adaptiveUnits[] = ['unit'=>$candidate,'score'=>$score,'stage'=>$stage,'due'=>$stage<count($intervals)?$due->format('Y-m-d'):null];
+              // Verification uses first attempts on previously unseen grammar exercises.
+              // A minimum of five such exercises is required; never infer oral mastery.
+              $verification = q_one("SELECT COUNT(*) AS n, COALESCE(SUM(CASE WHEN a.is_correct=1 AND a.revealed=0 THEN 1 ELSE 0 END),0) AS ok
+                  FROM attempts a JOIN exercises ex ON ex.id=a.exercise_id
+                  WHERE a.user_id=? AND ex.unit_id=? AND ex.skill='grammar' AND a.created_at>?
+                  AND NOT EXISTS (SELECT 1 FROM attempts earlier WHERE earlier.user_id=a.user_id AND earlier.exercise_id=a.exercise_id AND earlier.id<a.id)",
+                  [(int)$u['id'],(int)$candidate['id'],$lastFeedback]);
+              $n = (int)$verification['n'];
+              $ok = (int)$verification['ok'];
+              $accuracy = $n ? (int)round(100*$ok/$n) : null;
+              $verified = $stage >= count($intervals) && $n >= 5 && $ok * 100 >= $n * 80;
+              $state = $verified ? 'Refuerzo escrito verificado' : ($stage >= 3 ? 'En consolidación' : (($stage > 0 || $n > 0) ? 'En aprendizaje' : 'Dificultad detectada'));
+              $adaptiveUnits[] = ['unit'=>$candidate,'score'=>$score,'stage'=>$stage,'due'=>$stage<count($intervals)?$due->format('Y-m-d'):null,'state'=>$state,'verification_n'=>$n,'verification_accuracy'=>$accuracy,'verified'=>$verified];
           }
           $todayReview = gmdate('Y-m-d');
           usort($adaptiveUnits, static function($a,$b) use ($todayReview) {
@@ -195,6 +207,18 @@ $first = explode(' ', $u['name'])[0];
           <a href="/unit.php?id=<?= (int)$adaptiveUnit['id'] ?>#t-practice"><span>Práctica relacionada</span><strong><?= e($adaptiveUnit['title']) ?></strong><small><?php if ($recommendation['due'] === null): ?>Ciclo de seis repasos completado<?php elseif ($recommendation['due'] <= gmdate('Y-m-d')): ?>Repaso pendiente · <?= (int)$recommendation['stage'] + 1 ?>/6<?php else: ?>Próximo repaso: <?= e(date('d/m/Y', strtotime($recommendation['due'].' UTC'))) ?> · <?= (int)$recommendation['stage'] + 1 ?>/6<?php endif; ?></small></a>
         <?php endforeach; ?>
       </div>
+      <h3>Comprobación de tu aprendizaje</h3>
+      <ul>
+        <?php foreach ($adaptiveUnits as $recommendation): ?>
+          <li><strong><?= e($recommendation['unit']['title']) ?></strong> · <?= e($recommendation['state']) ?>.
+          <?php if ($recommendation['verification_n'] > 0): ?>
+            <?= (int)$recommendation['verification_accuracy'] ?>% de aciertos en <?= (int)$recommendation['verification_n'] ?> primeros intentos de gramática.
+          <?php else: ?>Sin ejercicios nuevos evaluados todavía.<?php endif; ?>
+          <?php if (!$recommendation['verified'] && $recommendation['due'] === null): ?> Ciclo completado; falta evidencia suficiente para verificar el refuerzo escrito.<?php endif; ?>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+      <p class="fine">La verificación exige completar los seis repasos y acertar al menos el 80% de un mínimo de cinco ejercicios de gramática nunca intentados antes, sin revelar respuestas. Si no hay suficientes ejercicios nuevos, queda sin verificar. No certifica dominio del tema ni fluidez oral.</p>
       <p class="fine">Calendario sugerido de 0, 1, 3, 7, 14 y 30 días, ajustado a las sesiones realizadas. Una nueva mención del tema como dificultad reinicia el ciclo. Completarlo no certifica dominio oral; las fechas se calculan en UTC. Las unidades con menos de tres ejercicios no pueden acreditar un repaso por este criterio.</p>
     <?php endif; ?>
     <div class="mt-daily-grid">
