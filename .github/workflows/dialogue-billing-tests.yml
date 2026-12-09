@@ -55,3 +55,7 @@ jobs:
 
           php tests/dialogue_payment_refund_test.php
           php tests/dialogue_reconciliation_test.php
+          php -l public/admin/openai.php
+          php -l src/openai_admin_costs.php
+          php -l src/views/admin_openai.php
+          php -l src/views/admin_nav.php

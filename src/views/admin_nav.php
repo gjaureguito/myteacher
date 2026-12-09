@@ -1,4 +1,5 @@
 <nav class="admin-nav" aria-label="Administración">
+  <a href="/admin/openai.php">Saldo OpenAI</a>
   <a href="/admin/tutor.php">Profesor IA · piloto</a>
   <a href="/admin/whatsapp.php">Conversaciones WhatsApp</a>
   <a href="/admin/">Usuarios y pagos</a>
