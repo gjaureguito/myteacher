@@ -65,8 +65,13 @@ function tutor_payload(int $uid, string $message): array {
 
 /* ---------- Diálogo interactivo (OpenAI) ---------- */
 // Cuentas con acceso sin pago al diálogo: variable TUTOR_FREE_EMAILS en Railway (separadas por coma).
+function tutor_owner_access(?array $u): bool {
+    return $u !== null && is_admin($u)
+        && hash_equals('gjaureguito@gmail.com', strtolower(trim((string)($u['email'] ?? ''))));
+}
 function tutor_free_access(?array $u): bool {
     if (!$u) return false;
+    if (tutor_owner_access($u)) return true;
     $list = array_filter(array_map('trim', explode(',', strtolower((string) env('TUTOR_FREE_EMAILS', '')))));
     return in_array(strtolower((string) $u['email']), $list, true);
 }

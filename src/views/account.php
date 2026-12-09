@@ -8,7 +8,7 @@
 
   <div class="grid-2">
     <div class="panel">
-      <h2>Minutos de conversación</h2><p class="price">$15.000 ARS <small>por 60 minutos</small></p><p>Saldo recargable, sin suscripción mensual para las clases con IA.</p><p>Saldo disponible: <strong><?= (int)floor(dialogue_balance((int)$u["id"])/60) ?> min <?= dialogue_balance((int)$u["id"])%60 ?> s</strong></p><p class="note">Consultá el estado de las recargas y solicitá acceso desde tu academia.</p><p><a class="btn" href="/profesor.php">Ver recargas de conversación</a></p><hr><h3>Suscripción anterior</h3>
+      <h2>Minutos de conversación</h2><?php if(tutor_owner_access($u)): ?><p>Tu cuenta de administrador no requiere saldo ni recargas.</p><p><a class="btn" href="/profesor.php">Entrar a Emma</a></p><?php else: ?><p class="price">$15.000 ARS <small>por 60 minutos</small></p><p>Saldo recargable, sin suscripción mensual para las clases con IA.</p><p>Saldo disponible: <strong><?= (int)floor(dialogue_balance((int)$u["id"])/60) ?> min <?= dialogue_balance((int)$u["id"])%60 ?> s</strong></p><p class="note">Consultá el estado de las recargas y solicitá acceso desde tu academia.</p><p><a class="btn" href="/profesor.php">Ver recargas de conversación</a></p><?php endif; ?><hr><h3>Suscripción anterior</h3>
       <p class="status-line"><span class="pill <?= $full ? 'pill-ok' : 'pill-demo' ?>"><?= e(sub_label($u)) ?></span></p>
 
       <?php if (is_admin($u)): ?>

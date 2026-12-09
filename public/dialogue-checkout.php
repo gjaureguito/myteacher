@@ -5,6 +5,7 @@ require_once ROOT.'/src/mercadopago.php';
 require_once ROOT.'/src/contract.php';
 require_once ROOT.'/src/billing.php';
 $u=require_login();
+if(tutor_owner_access($u)){flash('info','Tu cuenta de administrador no necesita recargas.');redirect('/profesor.php');exit;}
 header('Cache-Control: private, no-store');
 $ready=dialogue_sales_enabled() && legal_provider_ready();
 $errors=[];
