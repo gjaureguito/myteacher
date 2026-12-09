@@ -184,8 +184,8 @@ function bilingual(parent,title,items){
 function updateAcademyProgress(plan){
  const level=document.getElementById('academy-level'),meter=document.getElementById('academy-progress'),label=document.getElementById('academy-progress-label');
  if(level)level.textContent=plan.level;
- if(meter){meter.max=plan.total||1;meter.value=plan.visited??0;}
- if(label)label.textContent=(plan.visited??0)+' de '+plan.total+' unidades estudiadas';
+ if(meter){meter.max=plan.total||1;meter.value=plan.completed??0;meter.setAttribute('aria-label','Unidades dominadas');}
+ if(label)label.textContent=(plan.completed??0)+' de '+plan.total+' unidades dominadas';
 }
 const academyLinks=[...document.querySelectorAll('[data-academy-nav]')];
 function markAcademySection(name){
@@ -198,27 +198,23 @@ function renderRoute(plan){
  if(plan)updateAcademyProgress(plan);
  const target=document.getElementById('private-route');if(!target||!plan?.route)return;
  target.replaceChildren();
- paragraph(target,'p','Nivel '+plan.level+' · '+plan.visited+' de '+plan.total+' unidades estudiadas','route-progress');
- const meter=document.createElement('progress');meter.max=plan.total;meter.value=plan.visited;meter.setAttribute('aria-label','Unidades estudiadas');target.append(meter);
- const auto=document.createElement('button');auto.type='button';auto.className='route-auto';auto.textContent='Seguir recomendación de Emma';auto.disabled=busy||!!id||ended||selectedDialogue===null;auto.onclick=()=>{selectedDialogue=null;expandedUnit=null;void previewGuide();};target.append(auto);
- paragraph(target,'p','32 diálogos por nivel. Emma selecciona las situaciones según tu progreso.','muted');
- const list=document.createElement('ol');list.className='route-list dialogue-route';
- for(const unit of plan.route){
-  const item=document.createElement('li');item.className='route-unit'+(unit.current?' route-current':'');
-  const number=document.createElement('span');number.className='route-number';number.textContent=unit.id.split('-')[1];item.append(number);
-  const description=document.createElement('div');description.className='route-description';
-  const toggle=document.createElement('button');toggle.type='button';toggle.className='route-toggle';toggle.textContent=unit.title+' ('+(unit.dialogues?.length||0)+')';toggle.setAttribute('aria-expanded',String((expandedUnit||plan.id)===unit.id));description.append(toggle);paragraph(description,'p',unit.objective);
-  const label=(unit.recommended?'Recomendada por Emma · ':'')+(unit.status==='achieved'?'Objetivo demostrado':unit.status==='studied'?'Estudiada':'Pendiente');
-  paragraph(description,'small',label,'route-state');
-  const choices=document.createElement('div');choices.className='dialogue-choices';choices.hidden=(expandedUnit||plan.id)!==unit.id;
-  toggle.onclick=()=>{expandedUnit=choices.hidden?unit.id:null;choices.hidden=!choices.hidden;toggle.setAttribute('aria-expanded',String(!choices.hidden));};
-  for(const d of unit.dialogues||[]){
-   const button=document.createElement('button');button.type='button';button.className='dialogue-choice'+(d.selected?' dialogue-selected':'');button.setAttribute('aria-pressed',String(!!d.selected));
-   button.disabled=adaptiveMode||busy||!!id||ended;
-   paragraph(button,'strong',d.title);paragraph(button,'span',d.description);paragraph(button,'small',d.selected?'Seleccionado':d.studied?'Practicado · disponible para repasar':'Nuevo');
-   button.onclick=()=>{selectedDialogue=d.id;expandedUnit=unit.id;void previewGuide();};choices.append(button);
-  }
-  description.append(choices);item.append(description);list.append(item);
+ const mastered=plan.route.filter(u=>u.status==='achieved').length;
+ const visited=plan.visited??0;
+ const header=document.createElement('div');header.className='route-overview';
+ const level=document.createElement('div');paragraph(level,'small','NIVEL ACTUAL','route-kicker');paragraph(level,'strong',plan.level,'route-level');header.append(level);
+ const stats=document.createElement('div');stats.className='route-stats';paragraph(stats,'strong',mastered+' de '+plan.total+' unidades dominadas');paragraph(stats,'small',visited+' unidades estudiadas · '+Math.round(mastered/Math.max(1,plan.total)*100)+' % de dominio','muted');header.append(stats);target.append(header);
+ const meter=document.createElement('progress');meter.max=plan.total||1;meter.value=mastered;meter.setAttribute('aria-label','Unidades dominadas');target.append(meter);
+ paragraph(target,'p','Emma organiza las clases y los refuerzos según tu aprendizaje.','route-hint');
+ const list=document.createElement('ol');list.className='mastery-route';
+ for(const [index,unit] of plan.route.entries()){
+  const achieved=unit.status==='achieved',current=!!unit.current,studied=unit.status==='studied';
+  const item=document.createElement('li');item.className='mastery-step'+(achieved?' mastery-achieved':'')+(current?' mastery-current':'');
+  const marker=document.createElement('span');marker.className='mastery-marker';marker.setAttribute('aria-hidden','true');marker.textContent=achieved?'✓':String(index+1).padStart(2,'0');item.append(marker);
+  const detail=document.createElement('div');detail.className='mastery-detail';paragraph(detail,'strong',unit.title);paragraph(detail,'p',unit.objective);item.append(detail);
+  const state=achieved?(current?'Dominada · repaso':'Dominada'):current?(studied?'Unidad actual · refuerzo':'Unidad actual'):studied?'En aprendizaje':'Pendiente';
+  paragraph(item,'span',state,'mastery-status');
+  if(current)item.setAttribute('aria-current','step');
+  list.append(item);
  }
  target.append(list);
 }
