@@ -25,7 +25,7 @@ try{
     if(($body['action']??null)==='placement_status'){
         $now=time();$rows=q_all('SELECT created_at,deadline FROM voice_private_call WHERE created_at>? ORDER BY created_at ASC',[$now-86400]);
         $used=0;foreach($rows as $row)$used+=max(0,(int)$row['deadline']-(int)$row['created_at']);
-        $remaining=max(0,3600-$used);$durations=array_values(array_intersect([300,900],private_voice_allowed_seconds()));
+        $remaining=max(0,3600-$used);$durations=array_values(array_intersect([300],private_voice_allowed_seconds()));
         $available=array_values(array_filter($durations,static fn(int $s):bool=>$s<=$remaining));
         $next=null;$released=$remaining;
         foreach($rows as $row){$released+=max(0,(int)$row['deadline']-(int)$row['created_at']);if($released>=300){$next=(int)$row['created_at']+86400;break;}}
@@ -144,7 +144,7 @@ try{
     $dialogue=$body['dialogue']??null;
     if($dialogue!==null&&(!is_string($dialogue)||!preg_match('/^'.preg_quote($level,'/').'-0[1-8]-D[1-4]$/D',$dialogue)))json_out(['error'=>'Diálogo inválido para este nivel.'],400);
     $placement=($body['placement']??false)===true;
-    if($placement&&!in_array($seconds,[300,900],true))json_out(['error'=>'Elegí una entrevista de 5 o 15 minutos.'],400);
+    if($placement&&$seconds!==300)json_out(['error'=>'La evaluación oral tiene una duración fija de 5 minutos.'],400);
     if(!$placement&&($body['adaptive']??false)===true){$adaptive=private_adaptive_plan($seconds);if(!$adaptive)json_out(['error'=>'Completá primero la evaluación de nivel.'],409);$level=$adaptive['level'];$dialogue=null;}
     $speed=$body['speed']??0.8;
     if(!is_numeric($speed)||!in_array((float)$speed,[0.65,0.8,1.0],true))json_out(['error'=>'Velocidad inválida.'],400);
