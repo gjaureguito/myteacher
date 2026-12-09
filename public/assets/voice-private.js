@@ -599,46 +599,35 @@ function renderBilingualTurn(turn){
  if(!turn.complete&&turn.role!=='emma'){turn.words.textContent=turn.raw;return;}
  renderTeachingText(turn.words,turn.raw,turn.role,turn.corrections||[],turn.highlights||[]);
 }
-// Transcript generation can run ahead of the WebRTC audio buffer.
-// Reveal captions only during playback, using an approximate speaking pace.
+// Gate generated transcript on the audio lifecycle. No simulated word clock.
 let captionTimer=null,captionResponse=null,captionStarted=0;
-const captionFinished=new Set();
+const captionFinished=new Set(),captionCancelled=new Set();
 function captionMatches(turn,response){return !response||!turn.responseId||turn.responseId===response;}
 function renderTeacherCaption(turn,final=false){
- const raw=turn.raw;
- if(final){turn.words.closest('.transcript-turn').hidden=false;renderTeachingText(turn.words,raw,turn.role,turn.corrections||[],turn.highlights||[],turn.complete);turn.visibleText=raw;return;}
- if(!liveSpeaking||!captionStarted||!captionMatches(turn,captionResponse))return;
- const rate=teacherSpeed()<=0.65?75:teacherSpeed()<=0.8?95:125;
- const count=Math.max(1,Math.floor((performance.now()-captionStarted)*rate/60000)+1);
- const matches=[...raw.matchAll(/\S+/g)];
- const last=matches[Math.min(count,matches.length)-1];
- if(!last)return;
- const end=last.index+last[0].length;
- const visible=raw.slice(0,end);
- if(visible===turn.visibleText)return;
- turn.visibleText=visible;
- turn.words.closest('.transcript-turn').hidden=false;
- renderTeachingText(turn.words,visible,turn.role,[],[],false);
+ if(turn.captionInterrupted)return;
+ const raw=turn.raw;if(!raw.trim())return;
+ if(!final&&(!liveSpeaking||!captionMatches(turn,captionResponse)))return;
+ const row=turn.words.closest('.transcript-turn');
+ if(row)row.hidden=false;
+ if(!final&&raw===turn.visibleText)return;
+ turn.visibleText=raw;
+ renderTeachingText(turn.words,raw,turn.role,turn.corrections||[],turn.highlights||[],final&&turn.complete);
  if(transcript)transcript.scrollTop=transcript.scrollHeight;
 }
-function paintCaptions(){for(const turn of turns.values())if(turn.role==='emma'&&!turn.captionFinished&&captionMatches(turn,captionResponse))renderTeacherCaption(turn);}
 function startCaptions(response){
- clearInterval(captionTimer);captionResponse=response||null;captionStarted=performance.now();
- paintCaptions();captionTimer=setInterval(paintCaptions,180);
+ captionResponse=response||null;captionStarted=performance.now();
+ for(const turn of turns.values())if(turn.role==='emma'&&!turn.captionFinished&&captionMatches(turn,captionResponse))renderTeacherCaption(turn);
 }
 function endCaptions(response,interrupted=false){
- clearInterval(captionTimer);captionTimer=null;
  const target=response||captionResponse;
- if(target)captionFinished.add(target);
+ if(target){captionFinished.add(target);if(interrupted)captionCancelled.add(target);}
  for(const turn of turns.values()){
   if(turn.role!=='emma'||turn.captionFinished||!captionMatches(turn,target))continue;
   turn.captionFinished=true;
   if(!interrupted)renderTeacherCaption(turn,true);
-  else if(turn.visibleText){renderTeachingText(turn.words,turn.visibleText,turn.role,[],[],false);paragraph(turn.words,'small','Audio interrumpido.','muted');turn.captionInterrupted=true;}
-  else turn.captionInterrupted=true;
+  else {turn.captionInterrupted=true;if(turn.visibleText){renderTeachingText(turn.words,turn.visibleText,turn.role,[],[],false);paragraph(turn.words,'small','Audio interrumpido.','muted');}}
  }
  captionResponse=null;captionStarted=0;
- if(transcript)transcript.scrollTop=transcript.scrollHeight;
 }
 function showTranscript(event){
  if(!transcript)return;
@@ -656,7 +645,7 @@ function showTranscript(event){
   turns.set(key,{key,seq:turns.size,words,raw:'',lines:[],translations:[],translationText:'',translationPending:false,role:student?'student':'emma',complete:false,failed:false});
  }
  const turn=turns.get(key);
- if(teacher){turn.responseId=event.response_id||turn.responseId||null;if(turn.responseId&&captionFinished.has(turn.responseId))turn.captionFinished=true;}
+ if(teacher){turn.responseId=event.response_id||turn.responseId||null;if(turn.responseId&&captionFinished.has(turn.responseId))turn.captionFinished=true;if(turn.responseId&&captionCancelled.has(turn.responseId))turn.captionInterrupted=true;}
  if(type.endsWith('.delta')){turn.raw+=typeof event.delta==='string'?event.delta:'';if(!turn.complete){if(teacher){if(!turn.captionInterrupted)renderTeacherCaption(turn,!!turn.captionFinished);}else turn.words.textContent=turn.raw;}}
  else if(type.endsWith('.done')||type.endsWith('.completed')){
   if(typeof event.transcript==='string')turn.raw=event.transcript;
