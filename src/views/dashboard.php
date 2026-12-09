@@ -64,22 +64,25 @@ $first = explode(' ', $u['name'])[0];
     </div>
   </div>
   <?php
-  // Reuse the latest completed conversation feedback; no extra AI calls.
+  // Reuse up to 20 recent completed conversations; no extra AI calls.
   $adaptiveFeedback = null;
   $adaptiveClass = null;
+  $adaptiveHistory = [];
   if (tutor_dialog_access($u)) {
       require_once ROOT . '/src/tutor_classes.php';
       tutor_classes_schema();
-      $adaptiveClass = q_one("SELECT lesson_key, level, score, feedback FROM tutor_classes WHERE user_id=? AND status='completed' AND feedback IS NOT NULL ORDER BY finished_at DESC, id DESC LIMIT 1", [(int)$u['id']]);
-      if ($adaptiveClass) $adaptiveFeedback = json_decode($adaptiveClass['feedback'], true);
+      $adaptiveHistory = q_all("SELECT lesson_key, level, score, feedback, finished_at FROM tutor_classes WHERE user_id=? AND status='completed' AND feedback IS NOT NULL ORDER BY finished_at DESC, id DESC LIMIT 20", [(int)$u['id']]);
+      foreach ($adaptiveHistory as $row) {
+          $decoded = json_decode($row['feedback'], true);
+          if (is_array($decoded)) { $adaptiveClass = $row; $adaptiveFeedback = $decoded; break; }
+      }
   }
   ?>
   <?php
   $adaptiveUnits = [];
+  $topicMemory = [];
+  $memoryClasses = 0;
   if (is_array($adaptiveFeedback)) {
-      $parts = [];
-      foreach (['mejorar','proximo_paso'] as $key) foreach ((array)($adaptiveFeedback[$key] ?? []) as $part) if (is_string($part)) $parts[] = $part;
-      foreach ((array)($adaptiveFeedback['correcciones'] ?? []) as $fix) if (is_array($fix) && is_string($fix['explicacion'] ?? null)) $parts[] = $fix['explicacion'];
       $norm = static fn(string $s): string => strtr(mb_strtolower($s,'UTF-8'), ['á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u']);
       $topics = [
           ['present simple','presente simple','third person','tercera persona'],
@@ -105,14 +108,32 @@ $first = explode(' ', $u['name'])[0];
           foreach ($aliases as $alias) if (preg_match('/(?<![a-z])'.preg_quote($alias,'/').'(?![a-z])/u',$text)) return true;
           return false;
       };
-      $feedbackText = $norm(implode(' ', $parts));
-      $activeTopics = array_filter($topics, static fn($aliases) => $matches($feedbackText,$aliases));
+      // Count each topic at most once per evaluated class, prioritizing recent evidence.
+      $labels = ['Presente simple','Pasado simple y verbos irregulares','Presente continuo','Pasado continuo','Presente perfecto','Pasado perfecto','Verbo to be','Comparativos y superlativos','Preposiciones','Posesivos','Condicionales','Voz pasiva','Estilo indirecto','Verbos modales','Sustantivos contables e incontables','Artículos','Pronombres','Futuro'];
+      foreach ($adaptiveHistory as $row) {
+          $fb = json_decode($row['feedback'], true);
+          if (!is_array($fb)) continue;
+          $memoryClasses++;
+          $parts = [];
+          // Next-step suggestions are recommendations, not evidence of mistakes.
+          foreach ((array)($fb['mejorar'] ?? []) as $part) if (is_string($part)) $parts[] = $part;
+          foreach ((array)($fb['correcciones'] ?? []) as $fix) if (is_array($fix) && is_string($fix['explicacion'] ?? null)) $parts[] = $fix['explicacion'];
+          $feedbackText = $norm(implode(' ', $parts));
+          foreach ($topics as $i => $aliases) {
+              if (!$matches($feedbackText,$aliases)) continue;
+              if (!isset($topicMemory[$i])) $topicMemory[$i] = ['label'=>$labels[$i],'count'=>0,'weight'=>0,'last'=>$row['finished_at']];
+              $topicMemory[$i]['count']++;
+              $topicMemory[$i]['weight'] += max(1, 6 - intdiv($memoryClasses-1,4));
+          }
+      }
+      uasort($topicMemory, static fn($a,$b) => $b['weight'] <=> $a['weight'] ?: $b['count'] <=> $a['count']);
+      $activeTopics = array_intersect_key($topics,$topicMemory);
       if ($activeTopics) {
           foreach (q_all('SELECT * FROM units WHERE is_published=1 AND level_code=? ORDER BY position,id', [strtolower($adaptiveClass['level'])]) as $candidate) {
               if (!can_access_unit($u,$candidate)) continue;
               $unitText = $norm(str_replace(['-','_'],' ',$candidate['slug'].' '.$candidate['title'].' '.$candidate['summary']));
               $score = 0;
-              foreach ($activeTopics as $aliases) if ($matches($unitText,$aliases)) $score++;
+              foreach ($activeTopics as $i => $aliases) if ($matches($unitText,$aliases)) $score += $topicMemory[$i]['weight'];
               if ($score) $adaptiveUnits[] = ['unit'=>$candidate,'score'=>$score];
           }
           usort($adaptiveUnits, static fn($a,$b) => $b['score'] <=> $a['score'] ?: (int)$a['unit']['position'] <=> (int)$b['unit']['position']);
@@ -122,10 +143,20 @@ $first = explode(' ', $u['name'])[0];
   ?>
   <?php if (is_array($adaptiveFeedback)): ?>
   <section class="mt-daily" aria-labelledby="adaptive-heading">
-    <header><div><p class="eyebrow">TU PROFESOR IA · APRENDIZAJE PERSONALIZADO</p><h2 id="adaptive-heading">Tu próximo desafío</h2><p>Recomendaciones basadas en tu última conversación evaluada.</p></div><span class="mt-daily-time"><?= e($adaptiveClass['level']) ?></span></header>
+    <header><div><p class="eyebrow">TU PROFESOR IA · APRENDIZAJE PERSONALIZADO</p><h2 id="adaptive-heading">Tu próximo desafío</h2><p>Recomendaciones basadas en tus conversaciones evaluadas más recientes.</p></div><span class="mt-daily-time"><?= e($adaptiveClass['level']) ?></span></header>
     <?php if (!empty($adaptiveFeedback['proximo_paso'])): ?><p><strong><?= e((string)$adaptiveFeedback['proximo_paso']) ?></strong></p><?php endif; ?>
     <?php if (!empty($adaptiveFeedback['mejorar']) && is_array($adaptiveFeedback['mejorar'])): ?>
       <h3>Qué necesitás reforzar</h3><ul><?php foreach (array_slice($adaptiveFeedback['mejorar'],0,3) as $tip): if (!is_string($tip)) continue; ?><li><?= e($tip) ?></li><?php endforeach; ?></ul>
+    <?php endif; ?>
+    <?php if ($topicMemory): ?>
+      <h3>Tu memoria de aprendizaje</h3>
+      <p>Basada en <?= (int)$memoryClasses ?> conversaciones evaluadas (hasta 20).</p>
+      <ul>
+        <?php foreach (array_slice($topicMemory,0,5,true) as $topic): ?>
+          <li><strong><?= e($topic['label']) ?></strong> · apareció como tema de mejora en <?= (int)$topic['count'] ?> <?= $topic['count'] === 1 ? 'clase' : 'clases' ?></li>
+        <?php endforeach; ?>
+      </ul>
+      <p class="fine">Se priorizan menciones recientes y repetidas. No se mide dominio ni pronunciación con estas menciones.</p>
     <?php endif; ?>
     <?php if ($adaptiveUnits): ?>
       <h3>Contenidos sugeridos para reforzar</h3>
