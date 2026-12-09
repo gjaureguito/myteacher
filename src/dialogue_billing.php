@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-/** One-time dialogue credit purchases. Never enable sales before tested metering. */
+/** One-time dialogue credit purchases. Explicit operator opt-in; default off. */
 const DIALOGUE_PACK_ARS = 15000;
 const DIALOGUE_PACK_SECONDS = 3600;
-const DIALOGUE_METER_READY = false;
+define('DIALOGUE_METER_READY', env('DIALOGUE_METER_READY','0') === '1');
 // Separate release gate for account-isolated realtime voice and verified settlement.
-const DIALOGUE_STUDENT_VOICE_READY = false;
+define('DIALOGUE_STUDENT_VOICE_READY', env('DIALOGUE_STUDENT_VOICE_READY','0') === '1');
 
 function dialogue_sales_enabled(): bool {
     return DIALOGUE_METER_READY && DIALOGUE_STUDENT_VOICE_READY && env('DIALOGUE_SALES_ENABLED','0') === '1' && mp_enabled() && !mp_test_mode();
