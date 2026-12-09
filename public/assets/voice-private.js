@@ -206,13 +206,30 @@ function renderRoute(plan){
   const achieved=unit.status==='achieved',current=!!unit.current,studied=unit.status==='studied';
   const item=document.createElement('li');item.className='mastery-step'+(achieved?' mastery-achieved':'')+(current?' mastery-current':'');
   const marker=document.createElement('span');marker.className='mastery-marker';marker.setAttribute('aria-hidden','true');marker.textContent=achieved?'✓':String(index+1).padStart(2,'0');item.append(marker);
-  const detail=document.createElement('div');detail.className='mastery-detail';paragraph(detail,'strong',unit.title);paragraph(detail,'p',unit.objective);item.append(detail);
+  const detail=document.createElement('div');detail.className='mastery-detail';paragraph(detail,'strong',unit.title);paragraph(detail,'p',unit.objective);if(unit.attempts)paragraph(detail,'small',unit.attempts+' '+(unit.attempts===1?'conversación':'conversaciones'),'muted');if(current&&unit.feedback)paragraph(detail,'p',unit.feedback,'route-focus');item.append(detail);
   const state=achieved?(current?'Dominada · repaso':'Dominada'):current?(studied?'Unidad actual · refuerzo':'Unidad actual'):studied?'En aprendizaje':'Pendiente';
   paragraph(item,'span',state,'mastery-status');
   if(current)item.setAttribute('aria-current','step');
   list.append(item);
  }
  target.append(list);
+ const next=document.createElement('section');next.className='route-next';
+ paragraph(next,'small','PRÓXIMO DIÁLOGO','route-kicker');paragraph(next,'strong',plan.dialogue?.title||plan.title);
+ paragraph(next,'p',plan.recommendation_reason||'Seleccionado por Emma según tu progreso.');
+ if(plan.learning_focus)paragraph(next,'p','Objetivo de refuerzo: '+plan.learning_focus,'route-focus');
+ target.append(next);
+ paragraph(target,'p',(plan.dialogues_completed??0)+' diálogos distintos practicados · '+(plan.dialogue_attempts??0)+' conversaciones en este nivel.','route-hint');
+ if(plan.journey?.length){
+  const history=document.createElement('details');history.className='route-journey';
+  const heading=document.createElement('summary');heading.textContent='Historial de tu recorrido';history.append(heading);
+  const labels={achieved:'Objetivo demostrado',needs_review:'Requiere refuerzo',insufficient_evidence:'Evidencia insuficiente'};
+  for(const visit of plan.journey){
+   const entry=document.createElement('div');entry.className='route-visit';
+   paragraph(entry,'strong',visit.title);paragraph(entry,'small',new Date(visit.date).toLocaleDateString('es-AR')+' · '+(labels[visit.status]||'Practicado'),'muted');
+   if(visit.next)paragraph(entry,'p',visit.next);history.append(entry);
+  }
+  target.append(history);
+ }
 }
 function lessonPhoto(topic,unitId){
  const t=String(topic||'').toLowerCase();
@@ -559,7 +576,7 @@ async function evaluateLesson(call){
   const data=await request({action:'evaluate',id:call,turns:complete});
   learningResult.replaceChildren();renderLesson(learningResult,data.summary);learningResult.scrollIntoView({block:'nearest',behavior:'smooth'});annotateLive(data.summary);
   learningStatus.textContent='Lección guardada. Evaluación orientativa basada en la transcripción.';
-  try{const upcoming=await request({action:'adaptive',seconds:activePlan?.seconds||900});if(upcoming.plan)renderRoute(upcoming.plan);}catch(e){diagnostic('Ruta de aprendizaje: '+e.message);}
+  try{const upcoming=await request({action:'adaptive',seconds:activePlan?.seconds||900});if(upcoming.plan){renderRoute(upcoming.plan);const selected=document.getElementById('private-dialogue-selected');if(selected)selected.textContent=upcoming.plan.dialogue?.title||upcoming.plan.title;}}catch(e){diagnostic('Ruta de aprendizaje: '+e.message);}
   await loadLearning();
  }catch(e){learningResult.hidden=false;learningResult.textContent='Evaluación no disponible. No se asignó un resultado de aprendizaje.';learningStatus.textContent='No se pudo guardar la evaluación: '+e.message;}
 }
