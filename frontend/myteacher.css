@@ -22,3 +22,20 @@
 @media(max-width:850px){.mt-hero{grid-template-columns:1fr}.mt-top{flex-wrap:wrap}.mt-top nav{gap:16px}.mt-public main,.mt-public footer,.mt-top{padding:18px}.mt-public .section{margin:42px 0}.mt-dashboard .student-shell{gap:16px}}
 @media(max-width:480px){.mt-hero{padding:22px}.mt-top nav{gap:12px}.mt-benefits{grid-template-columns:1fr;gap:12px}.mt-benefits div+div{border-left:0;border-top:1px solid var(--mt-line);padding-top:12px}.mt-demo-body{padding:14px}.mt-studio .academy-workspace .transcript{height:60vh;min-height:320px}.mt-actions .mt-btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.mt-dashboard #profesores .tile{transition:none}}
+
+/* Focused conversation workspace v3. */
+.mt-studio .academy-sidebar{background:#101e34;color:#e8effb;border:0;border-radius:16px;padding:20px 12px}
+.mt-studio .academy-sidebar .eyebrow,.mt-studio .academy-sidebar .muted,.mt-studio .academy-sidebar .academy-usage{color:#b9cbe4}
+.mt-studio .academy-sidebar .academy-menu a,.mt-studio .academy-sidebar .academy-menu a span{color:#e8effb}
+.mt-studio .academy-sidebar .academy-menu a:hover,.mt-studio .academy-sidebar .academy-menu a[aria-current=location]{background:#304968;color:white}
+.mt-studio .academy-sidebar-progress{border-color:#43516a}
+.mt-studio .academy-workspace .studio-grid>.teacher-panel{background:#101e34;border-color:#101e34;overflow:hidden}
+.mt-studio .academy-workspace .teacher-stage{background:#101e34;padding:24px 18px}
+.mt-studio .academy-workspace .teacher-controls{border-radius:14px;margin:8px;background:#fff}
+.mt-studio .academy-workspace .chat-panel{border-radius:18px;overflow:hidden}
+.mt-studio .academy-workspace .transcript{background:#fff}
+.mt-studio .academy-workspace .transcript-turn.teacher{background:#f2f5fa;border:0}
+.mt-studio .academy-workspace .intro h1{font-size:clamp(29px,3.5vw,46px)}
+.mt-studio .academy-workspace .panel-heading h2{font-size:23px}
+.mt-studio .academy-workspace .academy-call-actions .primary{background:#254dba}
+@media(max-width:900px){.mt-studio .academy-sidebar{padding:8px}.mt-studio .academy-sidebar .academy-menu a{padding:8px}}
