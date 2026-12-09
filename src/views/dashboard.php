@@ -74,12 +74,68 @@ $first = explode(' ', $u['name'])[0];
       if ($adaptiveClass) $adaptiveFeedback = json_decode($adaptiveClass['feedback'], true);
   }
   ?>
+  <?php
+  $adaptiveUnits = [];
+  if (is_array($adaptiveFeedback)) {
+      $parts = [];
+      foreach (['mejorar','proximo_paso'] as $key) foreach ((array)($adaptiveFeedback[$key] ?? []) as $part) if (is_string($part)) $parts[] = $part;
+      foreach ((array)($adaptiveFeedback['correcciones'] ?? []) as $fix) if (is_array($fix) && is_string($fix['explicacion'] ?? null)) $parts[] = $fix['explicacion'];
+      $norm = static fn(string $s): string => strtr(mb_strtolower($s,'UTF-8'), ['á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u']);
+      $topics = [
+          ['present simple','presente simple','third person','tercera persona'],
+          ['past simple','pasado simple','irregular verbs','verbos irregulares'],
+          ['present continuous','presente continuo','presente progresivo'],
+          ['past continuous','pasado continuo'],
+          ['present perfect','presente perfecto'],
+          ['past perfect','pasado perfecto'],
+          ['verb to be','verbo to be'],
+          ['comparative','comparativo','comparatives','comparativos','superlative','superlativo'],
+          ['preposition','prepositions','preposicion','preposiciones'],
+          ['possessive','possessives','posesivo','posesivos'],
+          ['conditional','conditionals','condicional','condicionales'],
+          ['passive voice','voz pasiva'],
+          ['reported speech','estilo indirecto'],
+          ['modal verbs','verbos modales'],
+          ['countable','contable','uncountable','incontable'],
+          ['articles','articulos definidos','articulos indefinidos'],
+          ['pronouns','pronombres'],
+          ['future','futuro','going to'],
+      ];
+      $matches = static function(string $text, array $aliases): bool {
+          foreach ($aliases as $alias) if (preg_match('/(?<![a-z])'.preg_quote($alias,'/').'(?![a-z])/u',$text)) return true;
+          return false;
+      };
+      $feedbackText = $norm(implode(' ', $parts));
+      $activeTopics = array_filter($topics, static fn($aliases) => $matches($feedbackText,$aliases));
+      if ($activeTopics) {
+          foreach (q_all('SELECT * FROM units WHERE is_published=1 AND level_code=? ORDER BY position,id', [strtolower($adaptiveClass['level'])]) as $candidate) {
+              if (!can_access_unit($u,$candidate)) continue;
+              $unitText = $norm(str_replace(['-','_'],' ',$candidate['slug'].' '.$candidate['title'].' '.$candidate['summary']));
+              $score = 0;
+              foreach ($activeTopics as $aliases) if ($matches($unitText,$aliases)) $score++;
+              if ($score) $adaptiveUnits[] = ['unit'=>$candidate,'score'=>$score];
+          }
+          usort($adaptiveUnits, static fn($a,$b) => $b['score'] <=> $a['score'] ?: (int)$a['unit']['position'] <=> (int)$b['unit']['position']);
+          $adaptiveUnits = array_slice($adaptiveUnits,0,3);
+      }
+  }
+  ?>
   <?php if (is_array($adaptiveFeedback)): ?>
   <section class="mt-daily" aria-labelledby="adaptive-heading">
     <header><div><p class="eyebrow">TU PROFESOR IA · APRENDIZAJE PERSONALIZADO</p><h2 id="adaptive-heading">Tu próximo desafío</h2><p>Recomendaciones basadas en tu última conversación evaluada.</p></div><span class="mt-daily-time"><?= e($adaptiveClass['level']) ?></span></header>
     <?php if (!empty($adaptiveFeedback['proximo_paso'])): ?><p><strong><?= e((string)$adaptiveFeedback['proximo_paso']) ?></strong></p><?php endif; ?>
     <?php if (!empty($adaptiveFeedback['mejorar']) && is_array($adaptiveFeedback['mejorar'])): ?>
       <h3>Qué necesitás reforzar</h3><ul><?php foreach (array_slice($adaptiveFeedback['mejorar'],0,3) as $tip): if (!is_string($tip)) continue; ?><li><?= e($tip) ?></li><?php endforeach; ?></ul>
+    <?php endif; ?>
+    <?php if ($adaptiveUnits): ?>
+      <h3>Contenidos sugeridos para reforzar</h3>
+      <div class="mt-daily-grid">
+        <?php foreach ($adaptiveUnits as $recommendation): $adaptiveUnit = $recommendation['unit']; ?>
+          <a href="/book.php?code=<?= e($adaptiveUnit['level_code']) ?>&amp;chapter=<?= e($adaptiveUnit['slug']) ?>"><span>Teoría relacionada</span><strong><?= e($adaptiveUnit['title']) ?></strong><small>Leer y repasar</small></a>
+          <a href="/unit.php?id=<?= (int)$adaptiveUnit['id'] ?>#t-practice"><span>Práctica relacionada</span><strong><?= e($adaptiveUnit['title']) ?></strong><small>Resolver ejercicios de esta unidad</small></a>
+        <?php endforeach; ?>
+      </div>
+      <p class="fine">Sugerencias por coincidencia de temas; no constituyen un diagnóstico de dominio.</p>
     <?php endif; ?>
     <div class="mt-daily-grid">
       <a href="/book.php?code=<?= e(strtolower($adaptiveClass['level'])) ?>"><span>01 · Comprender</span><strong>Repasá la teoría</strong><small>Libro de tu nivel</small></a>
