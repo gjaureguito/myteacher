@@ -21,13 +21,14 @@ function private_placement_questions(): array {
 }
 function private_placement_profile(): ?array {
     private_placement_schema();
-    $raw=q_val("SELECT result FROM voice_private_placement WHERE state='ready' ORDER BY created_at DESC,id DESC LIMIT 1");
+    $raw=q_val("SELECT p.result FROM voice_private_placement p JOIN voice_private_call c ON c.id=p.id WHERE p.state='ready' AND c.user_id=? ORDER BY p.created_at DESC,p.id DESC LIMIT 1",[private_voice_account_id()]);
     if(!is_string($raw))return null;
     $profile=json_decode($raw,true,32,JSON_THROW_ON_ERROR);
     if(!is_array($profile)||($profile['evidence']??null)!=='oral_transcript'||!in_array($profile['level']??null,['A1','A2','B1','B2','C1'],true))return null;
     return $profile;
 }
 function private_placement_evaluate(string $call): array {
+    private_voice_assert_owner($call);
     private_placement_schema();
     if(env('VOICE_TEST_REALTIME_ENABLED','0')!=='1'||!env('VOICE_TEST_OPENAI_API_KEY'))throw new RuntimeException('Private provider disabled');
     if(!preg_match('/^[a-f0-9]{48}$/D',$call))throw new InvalidArgumentException('Invalid placement call');
