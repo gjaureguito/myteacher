@@ -360,7 +360,7 @@ function showPlacement(questions,profile){
 }
 async function loadPlacement(){
  start.disabled=true;
- try{const data=await request({action:'placement_status'});placementProfile=data.profile;placementQuota=data.quota||null;showPlacement(data.questions,placementProfile);await previewGuide();}
+ try{const data=await request({action:'placement_status'});placementProfile=data.profile;placementQuota=data.quota||null;if(durationSelect){const allowed=placementQuota?.class_seconds||[];for(const option of durationSelect.options)option.disabled=!allowed.includes(Number(option.value));if(!allowed.includes(Number(durationSelect.value))&&allowed.length)durationSelect.value=String(allowed[0]);}showPlacement(data.questions,placementProfile);await previewGuide();}
  catch(e){status.textContent='No se pudo cargar la evaluación: '+e.message;}
 }
 async function evaluatePlacement(call){
@@ -378,9 +378,9 @@ async function previewGuide(){
  if(busy||id||ended)return;
  const version=++previewVersion;previewPending=true;start.disabled=true;
  try{
-  const data=await request(adaptiveMode?{action:'adaptive',seconds:Number(durationSelect?.value||300)}:{action:'curriculum',level:levelSelect?.value||'B1',seconds:Number(durationSelect?.value||300),dialogue:selectedDialogue});
+  const data=await request(adaptiveMode?{action:'adaptive',seconds:Number(durationSelect?.value||900)}:{action:'curriculum',level:levelSelect?.value||'B1',seconds:Number(durationSelect?.value||900),dialogue:selectedDialogue});
   if(version===previewVersion&&!busy&&!id&&!ended){if(data.plan){if(levelSelect)levelSelect.value=data.plan.level;updateClassPlan(data.plan);status.textContent='Emma ha seleccionado tu próxima clase.';}else{status.textContent='Completá la evaluación inicial para iniciar tu ruta.';document.getElementById('private-route')?.replaceChildren(document.createTextNode('Tu ruta se generará después de la evaluación.'));}}
- }catch(e){if(version===previewVersion&&!busy&&!id&&!ended)status.textContent='No se pudo cargar la ruta: '+e.message;}finally{if(version===previewVersion){previewPending=false;if(!busy&&!id&&!ended)start.disabled=start.dataset.enabled!=='1'||(adaptiveMode&&!placementProfile);}}
+ }catch(e){if(version===previewVersion&&!busy&&!id&&!ended)status.textContent='No se pudo cargar la ruta: '+e.message;}finally{if(version===previewVersion){previewPending=false;if(!busy&&!id&&!ended)start.disabled=start.dataset.enabled!=='1'||(adaptiveMode&&!placementProfile)||!(placementQuota?.class_seconds||[]).includes(Number(durationSelect?.value||900));if(placementProfile&&!(placementQuota?.class_seconds||[]).includes(Number(durationSelect?.value||900)))status.textContent='No hay suficiente tiempo reservado disponible para una clase de 15 minutos. Consultá el consumo o actualizá la disponibilidad.';}}
 }
 levelSelect?.addEventListener('change',()=>{selectedDialogue=null;expandedUnit=null;void previewGuide();});
 durationSelect?.addEventListener('change',()=>void previewGuide());
@@ -565,7 +565,7 @@ async function evaluateLesson(call){
   const data=await request({action:'evaluate',id:call,turns:complete});
   learningResult.replaceChildren();renderLesson(learningResult,data.summary);learningResult.scrollIntoView({block:'nearest',behavior:'smooth'});annotateLive(data.summary);
   learningStatus.textContent='Lección guardada. Evaluación orientativa basada en la transcripción.';
-  try{const upcoming=await request({action:'adaptive',seconds:activePlan?.seconds||Number(durationSelect?.value||300)});if(upcoming.plan)renderRoute(upcoming.plan);}catch(e){diagnostic('Ruta de aprendizaje: '+e.message);}
+  try{const upcoming=await request({action:'adaptive',seconds:activePlan?.seconds||Number(durationSelect?.value||900)});if(upcoming.plan)renderRoute(upcoming.plan);}catch(e){diagnostic('Ruta de aprendizaje: '+e.message);}
   await loadLearning();
  }catch(e){learningResult.hidden=false;learningResult.textContent='Evaluación no disponible. No se asignó un resultado de aprendizaje.';learningStatus.textContent='No se pudo guardar la evaluación: '+e.message;}
 }
@@ -681,7 +681,7 @@ async function startConversation(placement=false){
   dc.onopen=()=>{diagnostic('Canal de eventos conectado');if(!ended)dc.send(JSON.stringify({type:'response.create',response:{instructions:placement?'Start the oral placement interview now. Greet briefly, ask one easy question and wait. Do not teach or give examples.':'Begin the assigned lesson with its theoretical teaching phase. Explain the objective, meaning, rule, and worked examples before any practice question. Teach in clear short chunks, follow the planned duration, and explicitly announce the transition to oral practice. Do not ask the student to choose a topic.'}}));};
   const offer=await pc.createOffer();await pc.setLocalDescription(offer);
   status.textContent='Conectando con Emma…';
-  const seconds=placement?placementSeconds:Number(document.getElementById('private-duration')?.value||60);diagnostic('Duración solicitada: '+seconds+' s');
+  const seconds=placement?placementSeconds:Number(document.getElementById('private-duration')?.value||900);diagnostic('Duración solicitada: '+seconds+' s');
   const result=await request({action:'start',sdp:offer.sdp,seconds,level:levelSelect?.value||'B1',dialogue:adaptiveMode?null:selectedDialogue,speed:teacherSpeed(),adaptive:!placement&&adaptiveMode,placement});
   id=result.id;activePlan=result.plan;if(placement){const selected=document.getElementById('private-dialogue-selected');if(selected)selected.textContent='Entrevista de nivel con Emma';}else updateClassPlan(activePlan);
   if(ended){await finish();return;}
