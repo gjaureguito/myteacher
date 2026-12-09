@@ -10,7 +10,7 @@ function dialogue_voice_reserve(int $uid,int $seconds): array {
     try{
         q('UPDATE users SET id=id WHERE id=?',[$uid]);
         if(!q_one('SELECT id FROM users WHERE id=?',[$uid]))throw new RuntimeException('Unknown account.');
-        if(q_val("SELECT COUNT(*) FROM dialogue_voice_reservations WHERE user_id=? AND state='reserved'",[$uid]))throw new RuntimeException('An existing voice session requires settlement.');
+        if(q_val("SELECT COUNT(*) FROM dialogue_voice_reservations WHERE user_id=? AND state IN ('reserved','unverified')",[$uid]))throw new RuntimeException('An existing voice session requires settlement.');
         if(dialogue_balance($uid)<$seconds)throw new RuntimeException('Insufficient conversation balance.');
         $id=bin2hex(random_bytes(24));$now=time();
         q("INSERT INTO dialogue_voice_reservations(id,user_id,reserved_seconds,state,created_at,deadline) VALUES(?,?,?,'reserved',?,?)",[$id,$uid,$seconds,$now,$now+$seconds]);
@@ -38,5 +38,19 @@ function dialogue_voice_settle(int $uid,string $id,int $verifiedSeconds): array 
         }else throw new RuntimeException('Invalid reservation state.');
         $balance=dialogue_balance($uid);
         $pdo->commit();return ['used_seconds'=>$used,'balance_seconds'=>$balance];
+    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
+}
+
+/** Release funds, but prohibit further provider calls until reconciliation.
+ * No unverified consumption is charged and no provider closure is fabricated. */
+function dialogue_voice_release_unverified(int $uid,string $id):bool {
+    dialogue_billing_schema();$pdo=db();$pdo->beginTransaction();
+    try{
+        q('UPDATE users SET id=id WHERE id=?',[$uid]);
+        $r=q_one("SELECT id FROM dialogue_voice_reservations WHERE id=? AND user_id=? AND state='reserved' AND deadline<=?",[$id,$uid,time()-120]);
+        if(!$r){$pdo->commit();return false;}
+        if(q_one('SELECT reservation_id FROM dialogue_provider_sessions WHERE reservation_id=? AND closed_at IS NOT NULL',[$id])){$pdo->commit();return false;}
+        q("UPDATE dialogue_voice_reservations SET state='unverified',used_seconds=0 WHERE id=? AND user_id=?",[$id,$uid]);
+        $pdo->commit();return true;
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
 }

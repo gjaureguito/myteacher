@@ -54,3 +54,4 @@ jobs:
           php tests/dialogue_oral_assessment_test.php
 
           php tests/dialogue_payment_refund_test.php
+          php tests/dialogue_reconciliation_test.php

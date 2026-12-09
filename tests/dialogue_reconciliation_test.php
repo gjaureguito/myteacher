@@ -1,0 +1,12 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/dialogue_supervisor_test.php';
+$x=dialogue_voice_reserve(3,300);
+dialogue_provider_bind(3,$x['id'],'call_unverified');
+$held=dialogue_balance(3);
+q('UPDATE dialogue_voice_reservations SET deadline=? WHERE id=?',[time()-121,$x['id']]);
+check(dialogue_supervisor_tick(static fn()=>['status'=>200])['released_unverified']>=1,'expired uncertain hold released');
+check(dialogue_balance(3)===$held+300,'unverified minutes returned without charge');
+check(q_val('SELECT state FROM dialogue_voice_reservations WHERE id=?',[$x['id']])==='unverified','uncertain call quarantined');
+try{dialogue_voice_reserve(3,300);throw new LogicException('quarantine bypassed');}catch(RuntimeException $e){check(true,'new call blocked until reconciliation');}
+check(dialogue_provider_verified_close('call_unverified',0)['used_seconds']===0,'confirmed closure clears quarantine without debit');

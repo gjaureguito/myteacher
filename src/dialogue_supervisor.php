@@ -10,7 +10,7 @@ function dialogue_supervisor_healthy():bool {
 function dialogue_supervisor_tick(callable $terminate):array {
     dialogue_billing_schema();
     q('UPDATE dialogue_voice_supervisor SET heartbeat=? WHERE id=1',[time()]);
-    $result=['accepted'=>0,'unconfirmed'=>0,'skipped'=>0];
+    $result=['accepted'=>0,'unconfirmed'=>0,'skipped'=>0,'released_unverified'=>0];
     foreach(dialogue_provider_due() as $row){
         $id=$row['id'];$now=time();
         $pdo=db();$pdo->beginTransaction();
@@ -37,6 +37,12 @@ function dialogue_supervisor_tick(callable $terminate):array {
     // Resume settlement after crashes only from previously persisted trusted evidence.
     foreach(q_all("SELECT p.provider_id,p.verified_seconds FROM dialogue_provider_sessions p JOIN dialogue_voice_reservations r ON r.id=p.reservation_id WHERE p.closed_at IS NOT NULL AND p.verified_seconds IS NOT NULL AND r.state='reserved'") as $row){
         dialogue_provider_verified_close($row['provider_id'],(int)$row['verified_seconds']);
+    }
+    // Customer-protective reconciliation: after the deadline and a grace period,
+    // release the wallet hold without charging unverified time. Quarantine the
+    // call separately; it must not be treated as a confirmed provider closure.
+    foreach(q_all("SELECT id,user_id FROM dialogue_voice_reservations WHERE state='reserved' AND deadline<=?",[time()-120]) as $row){
+        if(dialogue_voice_release_unverified((int)$row['user_id'],$row['id']))$result['released_unverified']++;
     }
     q('UPDATE dialogue_voice_supervisor SET heartbeat=? WHERE id=1',[time()]);
     return $result;

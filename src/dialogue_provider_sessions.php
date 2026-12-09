@@ -24,7 +24,7 @@ function dialogue_provider_request_stop(int $uid,string $reservation):void {
 }
 function dialogue_provider_due():array {
     dialogue_billing_schema();
-    return q_all("SELECT r.id,r.user_id,r.deadline,p.provider_id FROM dialogue_voice_reservations r JOIN dialogue_provider_sessions p ON p.reservation_id=r.id WHERE r.state='reserved' AND p.closed_at IS NULL AND (r.deadline<=? OR p.stop_requested_at IS NOT NULL)",[time()]);
+    return q_all("SELECT r.id,r.user_id,r.deadline,p.provider_id FROM dialogue_voice_reservations r JOIN dialogue_provider_sessions p ON p.reservation_id=r.id WHERE r.state IN ('reserved','unverified') AND p.closed_at IS NULL AND (r.deadline<=? OR p.stop_requested_at IS NOT NULL)",[time()]);
 }
 /** Only a trusted provider event consumer may invoke this function. A hangup
  * HTTP acknowledgment or browser timestamp is not sufficient evidence.
@@ -37,5 +37,18 @@ function dialogue_provider_verified_close(string $providerId,int $seconds):array
     q('UPDATE dialogue_provider_sessions SET closed_at=?,verified_seconds=? WHERE provider_id=? AND closed_at IS NULL',[time(),$seconds,$providerId]);
     $saved=q_one('SELECT verified_seconds FROM dialogue_provider_sessions WHERE provider_id=?',[$providerId]);
     if((int)$saved['verified_seconds']!==$seconds)throw new RuntimeException('Conflicting provider evidence.');
+    // Once a hold was released without charge, later proof resolves the
+    // quarantine but never retroactively debits returned credit.
+    $pdo=db();$pdo->beginTransaction();
+    try{
+        q('UPDATE users SET id=id WHERE id=?',[(int)$row['user_id']]);
+        $r=q_one('SELECT state FROM dialogue_voice_reservations WHERE id=?',[$row['id']]);
+        if($r['state']==='unverified'){
+            q("UPDATE dialogue_voice_reservations SET state='settled',used_seconds=0 WHERE id=?",[$row['id']]);
+            $balance=dialogue_balance((int)$row['user_id']);$pdo->commit();
+            return ['used_seconds'=>0,'balance_seconds'=>$balance];
+        }
+        $pdo->commit();
+    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
     return dialogue_voice_settle((int)$row['user_id'],$row['id'],$seconds);
 }
