@@ -159,6 +159,11 @@ document.addEventListener('selectionchange',()=>{clearTimeout(dictionaryTimer);d
 const levelSelect=document.getElementById('private-level'),durationSelect=document.getElementById('private-duration'),guide=document.getElementById('private-guide');
 let previewVersion=0,selectedDialogue=null,expandedUnit=null,previewPending=false;
 const speedSelect=document.getElementById('private-speed');
+const voiceSelect=document.getElementById('private-voice');
+const teacherVoices=["coral","marin","cedar","sage","shimmer","ballad","alloy","ash","echo","verse"];
+function teacherVoice(){return teacherVoices.includes(voiceSelect?.value)?voiceSelect.value:'coral';}
+try{const saved=localStorage.getItem('myteacher-voice-choice');if(voiceSelect&&teacherVoices.includes(saved))voiceSelect.value=saved;}catch{}
+voiceSelect?.addEventListener('change',()=>{try{localStorage.setItem('myteacher-voice-choice',teacherVoice());}catch{}});
 function teacherSpeed(){const n=Number(speedSelect?.value||0.8);return [0.65,0.8,1].includes(n)?n:0.8;}
 function updateClassPlan(plan){const selection=document.getElementById('private-dialogue-selected');if(selection)selection.textContent=plan.dialogue?.title||plan.title;renderRoute(plan);}
 
@@ -647,7 +652,7 @@ async function finish(){
  try{if(call){await persistAll(call);if(stopped){if(placementMode)await evaluatePlacement(call);else await evaluateLesson(call);}await loadNotebook();}}finally{closingCall=false;if(!placementMode&&placementProfile){start.disabled=false;start.textContent='Continuar aprendizaje';}updateResume();}
 }
 async function startConversation(placement=false){
- if(busy||ended||previewPending||(!placement&&!placementProfile))return;placementMode=placement;cancelReplay();livePreparing=true;busy=true;const placementButton=document.getElementById('private-placement-start');if(placementButton)placementButton.disabled=true;stop.textContent=placement?'Finalizar evaluación':'Finalizar clase';start.disabled=true;updateResume();if(levelSelect)levelSelect.disabled=true;if(durationSelect)durationSelect.disabled=true;if(speedSelect)speedSelect.disabled=true;
+ if(busy||ended||previewPending||(!placement&&!placementProfile))return;placementMode=placement;cancelReplay();livePreparing=true;busy=true;const placementButton=document.getElementById('private-placement-start');if(placementButton)placementButton.disabled=true;stop.textContent=placement?'Finalizar evaluación':'Finalizar clase';start.disabled=true;updateResume();if(levelSelect)levelSelect.disabled=true;if(durationSelect)durationSelect.disabled=true;if(speedSelect)speedSelect.disabled=true;if(voiceSelect)voiceSelect.disabled=true;
  try{
   document.getElementById('mic-stop')?.click();
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
@@ -690,7 +695,7 @@ async function startConversation(placement=false){
   const offer=await pc.createOffer();await pc.setLocalDescription(offer);
   status.textContent='Conectando con Emma…';
   const seconds=placement?placementSeconds:900;diagnostic('Duración solicitada: '+seconds+' s');
-  const result=await request({action:'start',sdp:offer.sdp,seconds,level:levelSelect?.value||'B1',dialogue:adaptiveMode?null:selectedDialogue,speed:teacherSpeed(),adaptive:!placement&&adaptiveMode,placement});
+  const result=await request({action:'start',sdp:offer.sdp,seconds,level:levelSelect?.value||'B1',dialogue:adaptiveMode?null:selectedDialogue,speed:teacherSpeed(),voice:teacherVoice(),adaptive:!placement&&adaptiveMode,placement});
   id=result.id;activePlan=result.plan;if(placement){const selected=document.getElementById('private-dialogue-selected');if(selected)selected.textContent='Entrevista de nivel con Emma';}else updateClassPlan(activePlan);
   if(ended){await finish();return;}
   await pc.setRemoteDescription({type:'answer',sdp:result.sdp});
