@@ -16,12 +16,13 @@ $shade = fn(int $n) => $n === 0 ? 0 : min(4, (int) ceil(4 * $n / $maxDay));
   <?php require __DIR__ . '/scene_overview.php'; ?>
   <div class="dash-head">
     <div>
-      <h1>Mis estadísticas</h1>
+      <h1>Mi evolución en las prácticas</h1>
       <p class="muted">Cómo venís en cada habilidad, cuánto practicaste y qué conviene reforzar.</p>
     </div>
     <a class="btn" href="/review.php">Repasar mis errores<?php if ($pending): ?> (<?= $pending ?>)<?php endif; ?></a>
   </div>
 
+  <p class="mt-return-dialogue"><a href="/dashboard.php#adaptive-plan">Mi ruta personalizada</a><span aria-hidden="true"> · </span><a href="<?= tutor_dialog_access(current_user()) ? '/profesor.php' : '/english-dialogues.php' ?>">Volver a conversar →</a></p>
   <div class="stat-row stat-row-5">
     <div class="stat"><span class="stat-ico" aria-hidden="true">⏱️</span><div><strong data-count="<?= $minutes ?>"><?= $minutes ?></strong><span>minutos de práctica</span></div></div>
     <div class="stat"><span class="stat-ico" aria-hidden="true">✅</span><div><strong data-count="<?= $solvedTotal ?>"><?= $solvedTotal ?></strong><span>ejercicios resueltos</span></div></div>
