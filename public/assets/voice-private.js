@@ -160,10 +160,7 @@ const levelSelect=document.getElementById('private-level'),durationSelect=docume
 let previewVersion=0,selectedDialogue=null,expandedUnit=null,previewPending=false;
 const speedSelect=document.getElementById('private-speed');
 const voiceSelect=document.getElementById('private-voice');
-const teacherVoices=["coral","marin","cedar","sage","shimmer","ballad","alloy","ash","echo","verse"];
-function teacherVoice(){return teacherVoices.includes(voiceSelect?.value)?voiceSelect.value:'coral';}
-try{const saved=localStorage.getItem('myteacher-voice-choice');if(voiceSelect&&teacherVoices.includes(saved))voiceSelect.value=saved;}catch{}
-voiceSelect?.addEventListener('change',()=>{try{localStorage.setItem('myteacher-voice-choice',teacherVoice());}catch{}});
+function teacherVoice(){return 'verse';}
 function teacherSpeed(){const n=Number(speedSelect?.value||0.8);return [0.65,0.8,1].includes(n)?n:0.8;}
 function updateClassPlan(plan){const selection=document.getElementById('private-dialogue-selected');if(selection)selection.textContent=plan.dialogue?.title||plan.title;renderRoute(plan);}
 
