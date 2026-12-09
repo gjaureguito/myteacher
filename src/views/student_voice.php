@@ -2,7 +2,7 @@
 <header class="mt-access-hero"><p class="eyebrow">MYTEACHER / ENGLISH STUDIO</p><h1>Tu clase con Emma</h1><p>Conversación en inglés con inteligencia artificial.</p></header>
 <div class="mt-access-grid"><article class="mt-access-card"><p class="eyebrow">AULA INDIVIDUAL</p><h2>Emma</h2><p>Profesora de conversación · Voz Verse</p>
 <p id="sv-status" role="status" aria-live="polite"><?= $enabled?'Prepará tu micrófono para comenzar.':'El aula todavía no está habilitada para conversaciones comerciales.' ?></p>
-<div class="form"><label>Duración máxima<select id="sv-duration"><option value="300">5 minutos</option><option value="900">15 minutos</option></select></label>
+<div class="form"><p><?= $plan['mode']==='placement'?'Evaluación inicial de nivel · 5 minutos':'Clase adaptada a tu nivel '.e($plan['level']).' · 15 minutos' ?></p><input type="hidden" id="sv-duration" value="<?= (int)$plan['seconds'] ?>">
 <button class="btn" type="button" id="sv-start" <?= $enabled?'':'disabled' ?>>Iniciar conversación</button>
 <button class="btn btn-ghost" type="button" id="sv-stop" disabled>Finalizar conversación</button></div>
 <audio id="sv-audio" autoplay playsinline></audio></article>
