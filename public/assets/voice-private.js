@@ -4,6 +4,47 @@ const room=document.getElementById('private-call');
 if(!room)return;
 const start=document.getElementById('private-start'),stop=document.getElementById('private-stop'),status=document.getElementById('private-status'),audio=document.getElementById('private-audio'),clock=document.getElementById('private-clock');
 let pc=null,stream=null,id=null,timer=null,busy=false,ended=false,qualityTimer=null;
+let replay=null,liveSpeaking=false,livePreparing=false;
+const speechAvailable=typeof window.speechSynthesis!=='undefined'&&typeof window.SpeechSynthesisUtterance==='function';
+const replayStatus=document.createElement('span');replayStatus.className='sentence-audio-status';replayStatus.setAttribute('role','status');replayStatus.setAttribute('aria-live','polite');room.append(replayStatus);
+const replayIcon='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>';
+const replayStopIcon='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>';
+function resetReplay(state){
+ if(replay!==state)return;
+ replay=null;
+ state.button.innerHTML=replayIcon;state.button.setAttribute('aria-pressed','false');state.button.title='Escuchar oración';
+ if(!ended&&stream===state.stream)for(const [track,enabled] of state.tracks){if(track.readyState==='live')track.enabled=enabled;}
+}
+function cancelReplay(){
+ const current=replay;if(!current)return;
+ resetReplay(current);window.speechSynthesis.cancel();
+}
+function playSentence(text,button){
+ if(!speechAvailable)return;
+ if(replay?.button===button){cancelReplay();replayStatus.textContent='Reproducción detenida.';return;}
+ if(busy||(id&&(liveSpeaking||livePreparing))){replayStatus.textContent='Esperá a que Emma termine de hablar para escuchar esta oración.';return;}
+ cancelReplay();
+ const utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-GB';utterance.rate=0.85;utterance.pitch=1;
+ const voices=window.speechSynthesis.getVoices();
+ const voice=voices.find(v=>v.localService&&/^en-GB$/i.test(v.lang))||voices.find(v=>/^en-GB$/i.test(v.lang))||voices.find(v=>v.localService&&/^en(?:-|$)/i.test(v.lang))||voices.find(v=>/^en(?:-|$)/i.test(v.lang));
+ if(voice){utterance.voice=voice;utterance.lang=voice.lang;}
+ const tracks=id&&stream?stream.getAudioTracks().map(t=>[t,t.enabled]):[];
+ for(const [track] of tracks)track.enabled=false;
+ const state={button,utterance,tracks,stream};replay=state;
+ button.innerHTML=replayStopIcon;button.setAttribute('aria-pressed','true');button.title='Detener reproducción';
+ replayStatus.textContent='Reproduciendo oración.'+(tracks.length?' Micrófono de la clase pausado temporalmente.':'');
+ utterance.onend=()=>{if(replay===state){resetReplay(state);replayStatus.textContent='Reproducción finalizada.';}};
+ utterance.onerror=()=>{if(replay===state){resetReplay(state);replayStatus.textContent='No se pudo reproducir el audio. Verificá las voces del navegador.';}};
+ try{window.speechSynthesis.speak(utterance);}catch{resetReplay(state);replayStatus.textContent='El navegador no pudo iniciar la reproducción.';}
+}
+function appendPlayableSentence(parent,text,corrections,highlights){
+ const line=document.createElement('div');line.className='sentence-audio-line';
+ const words=document.createElement('p');words.className='sentence-audio-text';words.lang='en';highlightWords(words,text,corrections,highlights);line.append(words);
+ if(speechAvailable){const button=document.createElement('button');button.type='button';button.className='sentence-audio-button';button.innerHTML=replayIcon;button.title='Escuchar oración';button.setAttribute('aria-label','Escuchar o detener esta oración');button.setAttribute('aria-pressed','false');button.addEventListener('click',()=>playSentence(text,button));line.append(button);}
+ parent.append(line);
+}
+if(speechAvailable)window.speechSynthesis.getVoices();else replayStatus.textContent='La reproducción por oración no está disponible en este navegador.';
+
 async function request(body){
  const res=await fetch('/api/voice-private.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':room.dataset.csrf},body:JSON.stringify(body)});
  const data=await res.json();
@@ -456,7 +497,7 @@ function sentenceLines(text){
 function renderTeachingText(node,raw,role,corrections=[],highlights=[]){
  node.replaceChildren();
  if(role!=='emma'){
-  const p=document.createElement('p');p.className='continuous-en';p.lang='en';highlightWords(p,raw,corrections,highlights);node.append(p);return;
+  for(const sentence of sentenceLines(raw))appendPlayableSentence(node,sentence,corrections,highlights);return;
  }
  const sentences=sentenceLines(raw);
  let pending=[],kind='explanation';
@@ -465,7 +506,7 @@ function renderTeachingText(node,raw,role,corrections=[],highlights=[]){
   const block=document.createElement('section');block.className='teaching-block teaching-'+kind;
   const labels={rule:'RULE',example:'EXAMPLE',remember:'REMEMBER',practice:'PRACTICE',topic:'TODAY’S TOPIC'};
   if(labels[kind])paragraph(block,'small',labels[kind],'teaching-label');
-  const p=document.createElement('p');p.className='teaching-text';p.lang='en';highlightWords(p,pending.join(' '),corrections,highlights);block.append(p);node.append(block);pending=[];
+  for(const sentence of pending)appendPlayableSentence(block,sentence,corrections,highlights);node.append(block);pending=[];
  }
  for(const sentence of sentences){
   let next=null;
@@ -510,6 +551,7 @@ function showTranscript(event){
  transcript.scrollTop=transcript.scrollHeight;
 }
 function cleanup(){
+ cancelReplay();liveSpeaking=false;livePreparing=false;
  clearInterval(timer);timer=null;clearInterval(qualityTimer);qualityTimer=null;
  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
  if(pc)pc.close();pc=null;audio.srcObject=null;
@@ -517,7 +559,7 @@ function cleanup(){
 }
 async function finish(){
  if(ended&&!id)return;
- ended=true;const call=id;id=null;
+ ended=true;cancelReplay();const call=id;id=null;
  clearInterval(timer);timer=null;stop.disabled=true;start.disabled=true;
  // Stop capturing immediately, but keep transport alive until the provider
  // accepts hangup. Closing RTCPeerConnection first can race with hangup.
@@ -536,7 +578,7 @@ async function finish(){
  if(call){await persistAll(call);if(stopped)await evaluateLesson(call);await loadNotebook();}
 }
 start.addEventListener('click',async()=>{
- if(busy||ended||previewPending)return;busy=true;start.disabled=true;if(levelSelect)levelSelect.disabled=true;if(durationSelect)durationSelect.disabled=true;
+ if(busy||ended||previewPending)return;cancelReplay();livePreparing=true;busy=true;start.disabled=true;if(levelSelect)levelSelect.disabled=true;if(durationSelect)durationSelect.disabled=true;
  try{
   document.getElementById('mic-stop')?.click();
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
@@ -555,7 +597,7 @@ start.addEventListener('click',async()=>{
   const dc=pc.createDataChannel('oai-events');
  dc.addEventListener('close',()=>diagnostic('Canal de eventos cerrado'));
  dc.addEventListener('error',()=>diagnostic('Error en canal de eventos'));
-  dc.onmessage=e=>{if(ended)return;try{const event=JSON.parse(e.data);showTranscript(event);if(event.type==='error')diagnostic('OpenAI: error de eventos');if(event.type==='output_audio_buffer.cleared')diagnostic('OpenAI: búfer de audio interrumpido');if(event.type==='response.done')diagnostic('Respuesta: '+String(event.response?.status||'desconocida')+' / '+String(event.response?.status_details?.reason||'sin motivo').slice(0,80));if(event.type==='response.done'){const r=event.response;const reason=r?.status_details?.reason;if(r?.status==='incomplete'||r?.status==='cancelled'||r?.status==='failed'){status.textContent='Respuesta interrumpida: '+(typeof reason==='string'?reason:r.status);}}else if(event.type==='input_audio_buffer.speech_started'){status.textContent='Emma está escuchando…';}else if(event.type==='input_audio_buffer.speech_stopped'){status.textContent='Emma está preparando su respuesta…';}else if(event.type==='output_audio_buffer.started'){status.textContent='Emma está hablando…';}else if(event.type==='output_audio_buffer.stopped'){status.textContent='Tu turno de hablar.';}}catch{}};
+  dc.onmessage=e=>{if(ended)return;try{const event=JSON.parse(e.data);if(event.type==='response.created'||event.type==='input_audio_buffer.speech_stopped'){livePreparing=true;cancelReplay();}if(event.type==='output_audio_buffer.started'){liveSpeaking=true;livePreparing=false;cancelReplay();}if(event.type==='output_audio_buffer.stopped'||event.type==='output_audio_buffer.cleared'){liveSpeaking=false;livePreparing=false;}if(event.type==='response.done'&&event.response?.status!=='completed'){livePreparing=false;}showTranscript(event);if(event.type==='error')diagnostic('OpenAI: error de eventos');if(event.type==='output_audio_buffer.cleared')diagnostic('OpenAI: búfer de audio interrumpido');if(event.type==='response.done')diagnostic('Respuesta: '+String(event.response?.status||'desconocida')+' / '+String(event.response?.status_details?.reason||'sin motivo').slice(0,80));if(event.type==='response.done'){const r=event.response;const reason=r?.status_details?.reason;if(r?.status==='incomplete'||r?.status==='cancelled'||r?.status==='failed'){status.textContent='Respuesta interrumpida: '+(typeof reason==='string'?reason:r.status);}}else if(event.type==='input_audio_buffer.speech_started'){status.textContent='Emma está escuchando…';}else if(event.type==='input_audio_buffer.speech_stopped'){status.textContent='Emma está preparando su respuesta…';}else if(event.type==='output_audio_buffer.started'){status.textContent='Emma está hablando…';}else if(event.type==='output_audio_buffer.stopped'){status.textContent='Tu turno de hablar.';}}catch{}};
   dc.onopen=()=>{diagnostic('Canal de eventos conectado');if(!ended)dc.send(JSON.stringify({type:'response.create',response:{instructions:'Begin the assigned lesson with its theoretical teaching phase. Explain the objective, meaning, rule, and worked examples before any practice question. Teach in clear short chunks, follow the planned duration, and explicitly announce the transition to oral practice. Do not ask the student to choose a topic.'}}));};
   const offer=await pc.createOffer();await pc.setLocalDescription(offer);
   status.textContent='Conectando con Emma…';
