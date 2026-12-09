@@ -7,6 +7,8 @@ require ROOT . '/src/billing.php';
 $u = require_login();
 if (!is_post()) redirect('/account.php');
 csrf_check();
+flash('info','La contratación de la modalidad anterior está cerrada. Consultá las recargas de conversación.');
+redirect('/profesor.php');
 
 if (!mp_enabled()) {
     flash('info', 'El pago online todavía no está disponible. Escribinos y te habilitamos el acceso.');

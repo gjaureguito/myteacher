@@ -61,9 +61,9 @@ $description = match ($path) {
 <link rel="stylesheet" href="/assets/nav.css?v=5">
 <?php if ($u): ?><link rel="stylesheet" href="/assets/profesor-entry.css?v=2"><?php endif; ?>
 <link rel="stylesheet" href="/assets/app-shell.css?v=1">
-<link rel="stylesheet" href="/assets/myteacher-live.css?v=4">
+<link rel="stylesheet" href="/assets/myteacher-live.css?v=5">
 </head>
-<body class="site-modern mt-live<?= $u ? ' has-bottom-nav' : '' ?><?= in_array($path, ['/login.php', '/register.php', '/forgot.php', '/reset.php'], true) ? ' mt-auth-page' : '' ?>">
+<body class="site-modern mt-live<?= $u ? ' has-bottom-nav mt-student-page' : '' ?><?= in_array($path, ['/login.php', '/register.php', '/forgot.php', '/reset.php'], true) ? ' mt-auth-page' : '' ?>">
 <a class="skip" href="#main">Saltar al contenido</a>
 <?php
 $initials = '';
@@ -122,7 +122,7 @@ $navCur = fn(string $p) => $path === $p ? ' aria-current="page"' : '';
   </a>
   <nav class="mt-sidebar-links" aria-label="Secciones de MyTeacher">
     <p class="mt-sidebar-heading">CLASES PARTICULARES</p>
-    <a class="mt-professor-nav" href="/profesor.php"<?= $navCur('/profesor.php') ?>><span><strong>Mi profesor IA</strong><small><?= tutor_dialog_access($u) ? 'Iniciar o continuar clases' : 'Consultar disponibilidad' ?></small></span></a>
+    <a class="mt-professor-nav" href="/profesor.php"<?= $navCur('/profesor.php') ?>><span><strong>Mi profesor IA</strong><small><?= tutor_dialog_access($u) ? 'Iniciar o continuar clases' : 'Contratación y saldo' ?></small></span></a>
     <?php if (tutor_dialog_access($u)): ?><a href="/profesor.php#historial"><span>Historial y devoluciones</span></a><?php endif; ?>
     <p class="mt-sidebar-heading">CUENTA</p>
     <a href="/account.php"<?= $navCur('/account.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Mi cuenta</span></a>

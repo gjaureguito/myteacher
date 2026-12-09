@@ -1,5 +1,5 @@
 <?php $full = has_full_access($u); ?>
-<section class="wrap page">
+<section class="wrap page mt-account-page">
   <h1>Mi cuenta</h1>
   <p>Clases particulares con IA: <strong><?= tutor_dialog_access($u) ? "Acceso habilitado" : "Acceso pendiente de habilitación" ?></strong>.</p><p><a href="/profesor.php">Ir a mi profesor →</a></p>
   <p><a class="btn btn-ghost" href="/opinion.php">Compartir mi experiencia</a></p>
@@ -8,7 +8,7 @@
 
   <div class="grid-2">
     <div class="panel">
-      <h2>Minutos de conversación</h2><p class="price">$15.000 ARS <small>por 60 minutos</small></p><p>Saldo recargable, sin suscripción mensual para las clases con IA.</p><p>Saldo disponible: <strong><?= (int)floor(dialogue_balance((int)$u["id"])/60) ?> min <?= dialogue_balance((int)$u["id"])%60 ?> s</strong></p><p class="note">Recargas temporalmente no disponibles.</p><hr><h3>Suscripción anterior</h3>
+      <h2>Minutos de conversación</h2><p class="price">$15.000 ARS <small>por 60 minutos</small></p><p>Saldo recargable, sin suscripción mensual para las clases con IA.</p><p>Saldo disponible: <strong><?= (int)floor(dialogue_balance((int)$u["id"])/60) ?> min <?= dialogue_balance((int)$u["id"])%60 ?> s</strong></p><p class="note">Consultá el estado de las recargas y solicitá acceso desde tu academia.</p><p><a class="btn" href="/profesor.php">Ver recargas de conversación</a></p><hr><h3>Suscripción anterior</h3>
       <p class="status-line"><span class="pill <?= $full ? 'pill-ok' : 'pill-demo' ?>"><?= e(sub_label($u)) ?></span></p>
 
       <?php if (is_admin($u)): ?>

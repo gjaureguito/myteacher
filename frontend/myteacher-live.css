@@ -102,3 +102,27 @@ html[data-theme=dark] .mt-live.mt-auth-page .auth-card .eyebrow{color:#a9ceff}
 html[data-theme=dark] .mt-live.mt-auth-page .auth-card .center a,html[data-theme=dark] .mt-live.mt-auth-page .auth-card .check a{color:#a9ceff}
 .mt-live.mt-auth-page .auth-card .divider{color:var(--live-muted);font-size:12px}
 @media(max-width:850px){.mt-live.mt-auth-page .mt-auth-layout{grid-template-columns:1fr;min-height:0}.mt-live .mt-auth-brand{padding:32px 24px}.mt-live .mt-auth-brand-inner{max-width:510px}.mt-live .mt-auth-brand h2{font-size:clamp(36px,7vw,52px);margin-bottom:16px}.mt-live .mt-auth-brand .mt-auth-kicker{margin-bottom:14px}.mt-auth-wave,.mt-auth-quote{display:none}.mt-live .mt-auth-form-area{padding:24px 16px 40px}.mt-live .mt-auth-brand .mt-auth-back{margin-top:10px}}
+
+/* Student account / access: visually consistent with public English Studio */
+.mt-live.mt-student-page #main{background:var(--live-bg);min-height:calc(100dvh - 70px);min-width:0}
+.mt-live.mt-student-page .mtn-sidebar{background:#101e34!important;color:#e6efff!important;border-right:0!important}
+.mt-live.mt-student-page .mtn-sidebar .mt-sidebar-heading{color:#93c5fd!important;border-top-color:#43516a!important}
+.mt-live.mt-student-page .mtn-sidebar .mt-sidebar-links a,.mt-live.mt-student-page .mtn-sidebar .mt-sidebar-links button,.mt-live.mt-student-page .mtn-sidebar .mtn-side-user{color:#e6efff!important;background:transparent!important}
+.mt-live.mt-student-page .mtn-sidebar .mt-sidebar-links a[aria-current=page]{background:#a9ceff!important;color:#101e34!important;border-color:transparent!important}
+.mt-live.mt-student-page .mtn-sidebar .mt-sidebar-links a[aria-current=page] small{color:#24354e!important}
+.mt-live.mt-student-page .mtn-sidebar .mt-sidebar-links small,.mt-live.mt-student-page .mtn-sidebar .mtn-side-user small{color:#b9cbe4}
+.mt-live.mt-student-page .mt-live-access{box-sizing:border-box;width:calc(100% - 48px)!important;max-width:1120px!important;margin:0 auto!important;padding:32px 0 48px!important}
+.mt-live .mt-access-hero{background:#101e34;color:white;padding:clamp(24px,4vw,42px);border-radius:18px;margin-bottom:22px}
+.mt-live .mt-access-hero .eyebrow{color:#93c5fd!important;font-size:11px;letter-spacing:.12em}.mt-live .mt-access-hero h1{color:white!important;font-size:clamp(30px,4vw,46px)!important;margin:8px 0 12px!important;letter-spacing:-.045em!important;line-height:1.1}
+.mt-live .mt-access-hero p:last-child{color:#cbd5e1;margin:0;line-height:1.6}
+.mt-live .mt-access-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.mt-live .mt-access-grid .mt-access-card{background:var(--live-surface);color:var(--live-ink);border:1px solid var(--live-border);border-radius:16px;min-width:0;padding:28px}
+.mt-live .mt-access-grid .mt-access-card h2{font-size:26px!important;letter-spacing:-.035em!important;line-height:1.2;margin:8px 0 12px!important;color:var(--live-ink)!important}
+.mt-live .mt-access-grid .mt-access-card p{font-size:14px;line-height:1.6;color:var(--live-muted);margin:8px 0}
+.mt-live .mt-access-grid .mt-pack-price,.mt-live .mt-access-grid .mt-balance-number{font-size:42px!important;font-weight:800;letter-spacing:-.05em;color:var(--live-ink)!important;line-height:1.2}
+.mt-live .mt-access-grid .mt-pack-price small,.mt-live .mt-access-grid .mt-balance-number small{font-size:14px;font-weight:650;letter-spacing:0}
+.mt-pack-divider{border-top:1px solid var(--live-border);margin:20px 0}.mt-live .mt-pack-notice{background:var(--live-bg);padding:12px;border-radius:10px;margin:16px 0!important}
+.mt-live.mt-student-page #main .btn:not(.btn-ghost):not(.btn-social){background:#254dba!important;color:white!important;border-color:#254dba!important;border-radius:10px!important;box-shadow:none!important}
+.mt-live .mt-pack-action{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;font-weight:750;margin-top:14px}
+.mt-live .mt-account-page{box-sizing:border-box;max-width:1120px!important;width:calc(100% - 48px)!important;margin-inline:auto!important}.mt-live .mt-account-page .panel{border-radius:16px;border-color:var(--live-border);background:var(--live-surface)}
+@media(max-width:850px){.mt-live .mt-access-grid{grid-template-columns:1fr}.mt-live.mt-student-page .mt-live-access,.mt-live .mt-account-page{width:calc(100% - 28px)!important}.mt-live .mt-access-grid .mt-access-card{padding:20px}}

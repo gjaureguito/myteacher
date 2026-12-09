@@ -4,6 +4,8 @@ require ROOT.'/src/mercadopago.php';
 require ROOT.'/src/contract.php';
 require ROOT.'/src/billing.php';
 $u=require_login();
+flash('info','Las nuevas contrataciones corresponden a minutos de conversación, no a la suscripción anterior.');
+redirect('/profesor.php');
 header('Cache-Control: private, no-store');
 $raw=$_GET['kind']??'subscription';
 $kind=purchase_kind(is_string($raw)?$raw:'subscription');
