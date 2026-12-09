@@ -1,10 +1,13 @@
 name: Dialogue billing tests
 on:
   push:
-    branches: [dialogue-hour-billing]
+    branches: [main, dialogue-hour-billing]
   pull_request:
     paths:
       - 'src/dialogue_billing.php'
+      - 'src/dialogue_voice_ledger.php'
+      - 'src/dialogue_provider_sessions.php'
+      - 'tests/dialogue*test.php'
       - 'tests/dialogue_billing_test.php'
       - 'public/api/dialogue-meter.php'
       - 'public/assets/profesor-clase.js'
@@ -30,4 +33,6 @@ jobs:
           php -l src/views/tutor_clases.php
           node --check public/assets/profesor-clase.js
       - name: Isolated ledger tests
-        run: php tests/dialogue_billing_test.php
+        run: |
+          php -l src/dialogue_provider_sessions.php
+          php tests/dialogue_provider_sessions_test.php

@@ -39,6 +39,10 @@ function dialogue_billing_schema(): void {
         reserved_seconds INT NOT NULL, used_seconds INT NULL,
         state VARCHAR(24) NOT NULL, created_at BIGINT NOT NULL, deadline BIGINT NOT NULL
     )$engine");
+    db()->exec("CREATE TABLE IF NOT EXISTS dialogue_provider_sessions (
+        reservation_id VARCHAR(48) PRIMARY KEY, provider_id VARCHAR(200) NOT NULL UNIQUE,
+        stop_requested_at BIGINT NULL, closed_at BIGINT NULL, verified_seconds INT NULL
+    )$engine");
     $done = true;
 }
 function dialogue_balance(int $uid): int {
