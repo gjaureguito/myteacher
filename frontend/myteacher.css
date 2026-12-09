@@ -42,3 +42,37 @@
 
 /* Independent workspaces: preserve existing session DOM, show one task at a time. */
 .mt-studio [hidden]{display:none!important}.mt-studio .academy-menu a{display:flex;align-items:center;gap:12px;white-space:nowrap}.mt-studio .academy-menu a span{flex:0 0 20px;white-space:nowrap}.mt-studio .academy-workspace[data-view=classroom] .studio-grid{grid-template-columns:minmax(230px,260px) minmax(0,1fr);align-items:start}.mt-studio .academy-workspace[data-view=classroom] .transcript{height:clamp(380px,calc(100dvh - 260px),850px);min-height:380px}.mt-studio .academy-workspace:not([data-view=classroom]) .studio-grid{grid-template-columns:minmax(0,1fr)}.mt-studio .academy-workspace:not([data-view=classroom]) .intro .pill{display:none}.mt-studio .academy-workspace .mt-level-hint{font-size:12px;margin-top:8px}.mt-studio .academy-workspace .mt-level-hint a{color:#254dba;text-decoration:underline}.mt-studio .academy-workspace #placement,.mt-studio .academy-workspace #learning-path,.mt-studio .academy-workspace #learning,.mt-studio .academy-workspace #settings{max-width:1100px;width:100%;margin:0}.mt-studio .academy-workspace[data-view=settings] #settings{background:#fff;padding:24px;border-radius:16px;border:1px solid #dfe6ef}.mt-studio .academy-workspace .intro{margin-bottom:20px}.mt-studio .academy-workspace .teacher-controls .academy-clock{margin:10px 0}.mt-studio .academy-workspace .teacher-controls .selected-dialogue-label{margin-top:12px}@media(max-width:680px){.mt-studio .academy-workspace[data-view=classroom] .studio-grid{grid-template-columns:minmax(0,1fr)}.mt-studio .academy-workspace[data-view=classroom] .transcript{height:60vh;min-height:320px}}
+
+/* Unified English Studio identity, matching the production landing. */
+.mt-studio,.mt-studio-login{--brand-navy:#101e34;--brand-soft:#24354e;--brand-sky:#93c5fd;--brand-action:#254dba;--brand-pale:#a9ceff;--brand-ink:#17253d;--brand-muted:#52647b;--brand-border:#dfe6f0;--brand-bg:#f4f7fb;--ink:var(--brand-ink);--muted:var(--brand-muted);--accent:var(--brand-action);--line:var(--brand-border);font-family:Manrope,"Segoe UI",system-ui,sans-serif;background:var(--brand-bg);color:var(--brand-ink);font-size:14px;min-height:100vh}
+.mt-studio .brand,.mt-studio-login .brand{font-size:21px;font-weight:800;letter-spacing:-.045em;gap:8px}.brand-image{width:42px;height:42px;object-fit:contain;flex:none;border-radius:10px}
+.mt-studio .topbar,.mt-studio-login .topbar{background:#fff;border-bottom:1px solid var(--brand-border);min-height:72px;padding:12px 24px;border-radius:0 0 14px 14px}
+.mt-studio .academy-top-label{font-size:11px;font-weight:750;letter-spacing:.12em;color:var(--brand-muted)}
+.mt-studio .academy-logout button{min-height:42px;border-radius:10px;font-weight:700}
+.mt-studio .academy-layout{margin-top:20px;gap:24px;align-items:start}
+.mt-studio .academy-sidebar{background:var(--brand-navy);border-radius:16px;padding:22px 14px}
+.mt-studio .academy-menu a{font-family:inherit;font-size:14px;font-weight:650;padding:12px 10px;min-height:44px;gap:10px}
+.mt-studio .academy-menu a[aria-current=location]{background:var(--brand-pale);color:var(--brand-navy)}.mt-studio .academy-menu a[aria-current=location] span{color:var(--brand-navy)}
+.mt-studio .academy-workspace .intro{background:var(--brand-navy);color:#fff;padding:20px 26px;border-radius:18px;margin:0 0 18px;align-items:center}
+.mt-studio .academy-workspace .intro h1{color:#fff;font-size:clamp(28px,3vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.05em;margin:6px 0}
+.mt-studio .academy-workspace .intro .eyebrow{color:var(--brand-sky);letter-spacing:.12em;font-size:10px}
+.mt-studio .academy-workspace .intro .muted{color:#cbd5e1;font-size:14px}
+.mt-studio .academy-workspace .intro .pill{background:var(--brand-soft);color:#dceaff;border:1px solid #50617b}
+.mt-studio .academy-workspace .studio-grid>.teacher-panel{background:var(--brand-navy);border-color:var(--brand-navy);border-radius:18px}
+.mt-studio .academy-workspace .teacher-stage{background:var(--brand-navy);padding:20px 18px}
+.mt-studio .academy-workspace .teacher-avatar{background:var(--brand-pale);color:var(--brand-navy);border:0;border-radius:12px;box-shadow:none;font-weight:750}
+.mt-studio .academy-workspace .teacher-stage h2{font-size:24px;font-weight:800}.mt-studio .academy-workspace .stage-label{color:var(--brand-sky)}
+.mt-studio .academy-workspace .teacher-controls{margin:0 10px 10px;padding:16px;border-radius:12px}
+.mt-studio .academy-workspace .teacher-controls .academy-clock{background:var(--brand-bg);border-color:var(--brand-border)}
+.mt-studio .academy-workspace .teacher-controls .academy-clock #private-clock{color:var(--brand-navy);font-weight:750}
+.mt-studio .academy-workspace .academy-call-actions .primary,.mt-studio button.primary,.mt-studio-login .login button{background:var(--brand-action);border-color:var(--brand-action);color:white;box-shadow:none;font-weight:750;border-radius:10px}
+.mt-studio .academy-workspace .panel-heading h2{font-weight:800;letter-spacing:-.035em;color:var(--brand-ink)}
+.mt-studio .academy-workspace .panel-heading p,.mt-studio .academy-workspace .chat-footer{color:var(--brand-muted)}
+.mt-studio .academy-workspace .chat-panel,.mt-studio .academy-workspace .placement-panel,.mt-studio .academy-workspace .route-panel,.mt-studio .academy-workspace .learning-panel{border:1px solid var(--brand-border);border-radius:18px;box-shadow:0 6px 24px #102b4308}
+.mt-studio .academy-workspace .transcript-turn.teacher{background:#f0f4fa;border:1px solid var(--brand-border);border-radius:5px 14px 14px 14px}
+.mt-studio .academy-workspace .transcript-turn.student{background:#e8efff;border-color:#dce6ff;color:var(--brand-ink)}
+.mt-studio .academy-workspace .sentence-audio-text,.mt-studio .academy-workspace .teaching-text,.mt-studio .academy-workspace .continuous-en{font-family:"Atkinson Hyperlegible",Manrope,system-ui,sans-serif}
+.mt-studio .academy-workspace[data-view=classroom] .transcript{height:clamp(360px,calc(100dvh - 320px),820px);min-height:360px}
+.mt-studio .academy-workspace[data-view=classroom] .chat-panel:has(.reading-expand:checked) .transcript{height:auto;min-height:360px}
+@media(max-width:900px){.mt-studio .academy-layout{margin-top:12px}.mt-studio .academy-sidebar{padding:8px}.mt-studio .academy-menu a{padding:9px;font-size:12px;gap:5px}.mt-studio .topbar,.mt-studio-login .topbar{padding:12px}.mt-studio .academy-workspace .intro{padding:18px}}
+@media(max-width:680px){.mt-studio .academy-workspace[data-view=classroom] .transcript{height:60vh;min-height:320px}.mt-studio .academy-workspace .intro .pill{display:none}}
