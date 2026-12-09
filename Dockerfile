@@ -1,3 +1,10 @@
+FROM node:22-bookworm-slim AS frontend
+WORKDIR /app
+RUN npm install --no-audit --no-fund --save-exact tailwindcss@4.3.5 @tailwindcss/cli@4.3.5
+COPY frontend ./frontend
+COPY src/views ./src/views
+RUN mkdir -p /app/dist && ./node_modules/.bin/tailwindcss -i ./frontend/myteacher-live.css -o ./dist/myteacher-live.css --minify && test -s ./dist/myteacher-live.css
+
 FROM composer:2 AS twilio-dependencies
 WORKDIR /app
 COPY composer.json composer.lock ./
@@ -23,6 +30,7 @@ RUN sed -i 's/\r$//' /usr/local/bin/start.sh && chmod +x /usr/local/bin/start.sh
 WORKDIR /var/www/html
 COPY . .
 COPY --from=twilio-dependencies /app/vendor ./vendor
+COPY --from=frontend /app/dist/myteacher-live.css ./public/assets/myteacher-live.css
 RUN chown -R www-data:www-data storage
 
 CMD ["start.sh"]

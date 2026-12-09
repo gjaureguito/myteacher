@@ -1,0 +1,44 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw) source(none);
+@source "../src/views/home.php";
+@source "../src/views/tutor_clases.php";
+@source "../src/views/tutor.php";
+.mt-live{--live-accent:#254dba;--live-ink:#17253d;--live-muted:#52647b;--live-border:#dfe6f0;--live-surface:#fff;--live-bg:#f4f7fb}
+html[data-theme=dark] .mt-live{--live-ink:#edf3ff;--live-muted:#b4c3d9;--live-border:#34475f;--live-surface:#17283d;--live-bg:#101c2c}
+.mt-live .mt-live-home{--mh-orange:#254dba;--mh-orange-hover:#1c3c97;--mh-on-orange:#fff;--mh-blue:#254dba;--mh-mark:transparent;--mh-ink:var(--live-ink);--mh-muted:var(--live-muted);--mh-bg:var(--live-surface);--mh-sky:var(--live-bg)}
+html[data-theme=dark] .mt-live .mt-live-home{--mh-blue:#a3bdff}
+.mt-live .mt-live-home .mh-hero{background:var(--live-bg);padding:clamp(38px,6vw,90px) 0;border:0}
+.mt-live .mt-live-home .mh-hero-grid{gap:clamp(24px,5vw,68px)}
+.mt-live .mt-live-home .mh-hero h1{font-size:clamp(44px,5.8vw,82px);letter-spacing:-.065em;line-height:1.04}
+.mt-live .mt-live-home .mh-hl{background:none;padding:0}
+.mt-live .mt-live-home .mt-private-demo{background:var(--live-surface);color:var(--live-ink);border:1px solid var(--live-border);border-radius:22px;padding:24px;box-shadow:0 20px 60px #102b4312}
+.mt-live .mt-live-home .mt-private-msg{background:var(--live-bg);color:var(--live-ink);border:1px solid var(--live-border);padding:16px;border-radius:5px 14px 14px 14px}
+.mt-live .mt-live-home .mt-private-msg.student{background:#254dba;color:#fff;border-color:#254dba;border-radius:14px 5px 14px 14px}
+.mt-live .mt-live-home .mt-private-demo small{color:var(--live-muted);display:block;font-size:12px}
+.mt-demo-identity{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--live-border)}
+.mt-demo-avatar{display:grid;place-items:center;width:46px;height:46px;flex:none;background:#e8efff;color:#254dba;border-radius:14px;font-weight:800}
+.mt-price-line{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--live-border)}.mt-price-line strong{font-size:27px;letter-spacing:-.04em}.mt-price-line small,.mt-price-line span{font-size:12px;color:var(--live-muted);font-weight:500;letter-spacing:0}
+.mt-live .mt-live-home .mt-benefits{background:var(--live-surface);color:var(--live-ink);padding-block:56px}
+.mt-live .mt-live-home .mt-benefit{background:var(--live-bg);border-color:var(--live-border);border-radius:14px}
+.mt-live .mt-live-home .mt-benefit p,.mt-live .mt-live-home .mt-benefits-heading p:last-child,.mt-live .mt-live-home .mt-benefits-bottom p{color:var(--live-muted)}
+.mt-live .mt-live-home .mt-benefit-number{color:var(--mh-blue)}
+.mt-live .mt-live-home .mt-benefits-bottom{background:var(--live-bg);border:1px solid var(--live-border)}
+.mt-live .mt-live-home .mt-benefits-bottom strong{color:var(--mh-blue)}
+.mt-live .mt-live-home .mh-steps li{border:1px solid var(--live-border);background:var(--live-surface);padding:22px;border-radius:14px}
+.mt-live .mt-live-class,.mt-live .mt-live-access{max-width:1200px;width:min(100% - 32px,1200px);margin-inline:auto}
+.mt-live .mt-live-class .pc-head{padding:24px 0;border-bottom:1px solid var(--live-border);margin-bottom:20px}
+.mt-live .mt-live-class .pc-head h1,.mt-live .mt-live-access h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.045em;line-height:1.15}
+.mt-live .mt-live-class .pc-tabs{background:var(--live-bg);border:1px solid var(--live-border);padding:5px;border-radius:12px}
+.mt-live .mt-live-class .pc-tab{min-height:44px}.mt-live .mt-live-class .pc-tab.is-active{background:#254dba;color:white}
+.mt-live .mt-live-class #pc-ruta,.mt-live .mt-live-access .mt-access-card{background:var(--live-surface);border:1px solid var(--live-border);padding:clamp(20px,3vw,36px);border-radius:18px}
+.mt-class-intro h2{margin:4px 0;font-size:25px;letter-spacing:-.03em}.mt-class-intro p{color:var(--live-muted)}.mt-live .mt-live-class .pc-levelbar{padding:18px 0;gap:16px}
+.mt-live .mt-live-class .pc-levelbar .btn,.mt-live .mt-live-access .btn{background:#254dba;color:white;border-color:#254dba;min-height:44px;border-radius:10px}
+.mt-live .mt-live-class .pd-chat{background:var(--live-bg);padding:24px;gap:18px;height:clamp(360px,60vh,740px)}
+.mt-live .mt-live-class .pd-teacher{background:var(--live-surface);border-color:var(--live-border);color:var(--live-ink)}
+.mt-live .mt-live-class .pd-student,.mt-live .mt-live-class .pd-send{background:#254dba;color:white}
+.mt-live .mt-live-class .pd-msg{font-size:16px;line-height:1.65}.mt-live .mt-live-class .pd-options{gap:12px 20px;align-items:center}.mt-live .mt-live-class .pd-composer textarea{min-width:0}
+.mt-live .mtn-sidebar .mt-sidebar-links>a,.mt-live .mtn-sidebar .mt-sidebar-links button{border-radius:10px;min-height:44px}.mt-live .mtn-sidebar .mt-sidebar-links>a[aria-current=page]{background:#e8efff;color:#254dba}
+html[data-theme=dark] .mt-live .mtn-sidebar .mt-sidebar-links>a[aria-current=page]{background:#243d65;color:#e4edff}
+@media(max-width:900px){.mt-live .mt-live-home .mh-hero-grid{grid-template-columns:1fr}.mt-live .mt-live-home .mh-hero-grid.wrap{width:calc(100% - 32px)}}
+@media(max-width:600px){.mt-live .mt-live-class .pd-chat{padding:12px}.mt-live .mt-live-class .pc-tabs{flex-wrap:wrap}.mt-live .mt-live-class .pc-levelbar{align-items:stretch}.mt-live .mt-live-class .pc-levelbar label{width:100%}.mt-live .mt-live-home .mt-private-demo{padding:16px}}

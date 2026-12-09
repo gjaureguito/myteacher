@@ -1,6 +1,6 @@
 <link rel="stylesheet" href="/assets/profesor.css?v=1">
 <link rel="stylesheet" href="/assets/profesor-clase.css?v=1">
-<section class="wrap page professor-page pc-page">
+<section class="wrap page professor-page pc-page mt-live-class">
 <header class="pc-head">
   <div>
     <p class="eyebrow">MYTEACHER · PROFESOR CON IA</p>
@@ -23,7 +23,7 @@
     <a class="btn" href="https://myteacher-voice-voice-testing.up.railway.app/voice-test.php">Iniciar conversación con Emma</a>
   </div>
   <?php endif; ?>
-  <div class="pc-levelbar">
+  <div class="mt-class-intro"><p class="eyebrow">TU PRÓXIMA CONVERSACIÓN</p><h2>Prepará tu clase</h2><p>Practicá con tu profesor y recibí una devolución al finalizar.</p></div><div class="pc-levelbar">
     <label>Nivel <select id="pc-level"></select></label>
     <button class="btn" type="button" id="pc-next" disabled>Iniciar clase particular</button>
   </div>
@@ -54,8 +54,8 @@
   </div>
   <?php endif; ?>
   <div class="pd-options">
-    <label><input type="checkbox" id="pd-voice" checked> 🔊 Leer en voz alta</label>
-    <label><input type="checkbox" id="pd-auto"> 🎙️ Responder con voz automáticamente</label>
+    <label><input type="checkbox" id="pd-voice" checked> Leer en voz alta</label>
+    <label><input type="checkbox" id="pd-auto"> Respuesta automática por voz</label>
     <label><input type="checkbox" id="pd-translate"> Mostrar traducción</label>
   </div>
   <div id="pd-chat" class="pd-chat" role="log" aria-label="Clase con el profesor" aria-live="polite"></div>
