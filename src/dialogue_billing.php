@@ -34,13 +34,19 @@ function dialogue_billing_schema(): void {
         class_id BIGINT NOT NULL, phase VARCHAR(16) NOT NULL,
         last_seen BIGINT NOT NULL, sequence_no BIGINT NOT NULL DEFAULT 0
     )$engine");
+    db()->exec("CREATE TABLE IF NOT EXISTS dialogue_voice_reservations (
+        id VARCHAR(48) PRIMARY KEY, user_id BIGINT NOT NULL,
+        reserved_seconds INT NOT NULL, used_seconds INT NULL,
+        state VARCHAR(24) NOT NULL, created_at BIGINT NOT NULL, deadline BIGINT NOT NULL
+    )$engine");
     $done = true;
 }
 function dialogue_balance(int $uid): int {
     dialogue_billing_schema();
     $credits = (int)q_val("SELECT COALESCE(SUM(seconds),0) FROM dialogue_payment_credits WHERE user_id=? AND status='approved'",[$uid]);
     $spent = (int)q_val("SELECT COALESCE(SUM(seconds),0) FROM dialogue_usage WHERE user_id=?",[$uid]);
-    return max(0,$credits-$spent);
+    $reserved=(int)q_val("SELECT COALESCE(SUM(reserved_seconds),0) FROM dialogue_voice_reservations WHERE user_id=? AND state='reserved'",[$uid]);
+    return max(0,$credits-$spent-$reserved);
 }
 function dialogue_create_preference(array $u, string $reference): string {
     if (!dialogue_sales_enabled()) throw new RuntimeException('La venta de minutos todavía no está habilitada.');
