@@ -5,6 +5,7 @@ function private_notebook_schema(): void {
     db()->exec("CREATE TABLE IF NOT EXISTS voice_private_turn (call_id CHAR(48) NOT NULL, turn_key VARCHAR(180) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, seq INT NOT NULL, role VARCHAR(10) NOT NULL, words TEXT NOT NULL, complete TINYINT NOT NULL, updated_at BIGINT NOT NULL, PRIMARY KEY(call_id,turn_key), INDEX(call_id,seq)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 function private_notebook_save(string $id,array $turns): int {
+    private_voice_assert_owner($id);
     private_notebook_schema();
     if(!preg_match('/^[a-f0-9]{48}$/D',$id)||count($turns)>50)throw new InvalidArgumentException('Invalid transcript batch');
     $clean=[];$bytes=0;
@@ -28,9 +29,10 @@ function private_notebook_save(string $id,array $turns): int {
 }
 function private_notebook_index(): array {
     private_notebook_schema();
-    return q_all("SELECT c.id AS id,c.created_at AS created_at,COUNT(t.turn_key) AS turns FROM voice_private_call c JOIN voice_private_turn t ON t.call_id=c.id GROUP BY c.id,c.created_at ORDER BY c.created_at DESC LIMIT 100");
+    return q_all("SELECT c.id AS id,c.created_at AS created_at,COUNT(t.turn_key) AS turns FROM voice_private_call c JOIN voice_private_turn t ON t.call_id=c.id WHERE c.user_id=? GROUP BY c.id,c.created_at ORDER BY c.created_at DESC LIMIT 100",[private_voice_account_id()]);
 }
 function private_notebook_read(string $id): array {
+    private_voice_assert_owner($id);
     private_notebook_schema();
     if(!preg_match('/^[a-f0-9]{48}$/D',$id))throw new InvalidArgumentException('Invalid notebook');
     $rows=q_all('SELECT turn_key AS turn_id,seq,role,words AS text,complete FROM voice_private_turn WHERE call_id=? ORDER BY seq,turn_key',[$id]);
