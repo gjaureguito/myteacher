@@ -1,7 +1,7 @@
 <?php $full = has_full_access($u); ?>
 <section class="wrap page">
   <h1>Mi cuenta</h1>
-  <?php trial_notice($u); ?>
+  <p>Clases particulares con IA: <strong><?= tutor_dialog_access($u) ? "Acceso habilitado" : "Acceso pendiente de habilitación" ?></strong>.</p><p><a href="/profesor.php">Ir a mi profesor →</a></p>
   <p><a class="btn btn-ghost" href="/opinion.php">Compartir mi experiencia</a></p>
   <?php $agreements=q_all('SELECT id,accepted_at FROM purchase_agreements WHERE user_id=? ORDER BY id DESC LIMIT 10',[$u['id']]); if($agreements): ?>
   <details class="panel"><summary>Contratos aceptados y datos de facturación</summary><?php foreach($agreements as $agreement): ?><p><a href="/agreement.php?id=<?= (int)$agreement['id'] ?>">Contratación del <?= e($agreement['accepted_at']) ?> UTC</a></p><?php endforeach; ?></details><?php endif; ?>
@@ -25,25 +25,7 @@
           <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="action" value="refresh">
             <button class="btn btn-ghost btn-sm">Ya pagué, actualizar estado</button></form>
         <?php endif; ?>
-        <div class="price-box">
-          <?php $mode = mp_mode(); $days = mp_once_days(); ?>
-          <p class="price"><?= money_ars(plan_price()) ?><span><?= $mode === 'once' ? ' por ' . $days . ' días' : '/mes' ?></span></p>
-          <p>Acceso completo a los 6 niveles, todas las unidades, ejercicios con corrección y audio.<?= $mode === 'once' ? ' Sin débito automático: pagás cuando querés renovar.' : ' Cancelás cuando quieras.' ?></p>
-          <?php if (!mp_enabled()): ?>
-            <p class="note">El pago online todavía no está disponible. Escribinos y te habilitamos el acceso.</p>
-          <?php else: ?>
-            <?php if ($mode !== 'once'): ?>
-              <form method="get" action="/checkout.php"><input type="hidden" name="kind" value="subscription">
-                <button class="btn btn-mp">Revisar contrato y suscribirme</button></form>
-            <?php endif; ?>
-            <?php if ($mode !== 'subscription'): ?>
-              <form method="get" action="/checkout.php" style="margin-top:10px"><input type="hidden" name="kind" value="once">
-                <button class="btn <?= $mode === 'once' ? 'btn-mp' : 'btn-ghost' ?>" style="width:100%">Revisar contrato y pagar <?= $days ?> días</button></form>
-              <p class="fine">El pago único acepta tarjeta, débito, dinero en cuenta y efectivo (Rapipago, Pago Fácil).</p>
-            <?php endif; ?>
-            <p class="fine">Usá en Mercado Pago el mismo email de tu cuenta (<?= e($u['email']) ?>) para que el pago se asocie sin demoras.</p>
-          <?php endif; ?>
-        </div>
+        <div class="price-box"><p>La contratación de clases particulares con IA todavía requiere habilitación. No realices pagos de la modalidad anterior para acceder al profesor.</p><a class="btn" href="https://wa.me/5492646263385" target="_blank" rel="noopener noreferrer">Consultar disponibilidad</a></div>
       <?php endif; ?>
     </div>
 
