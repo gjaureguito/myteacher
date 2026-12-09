@@ -18,9 +18,9 @@
 <div id="pc-ruta" class="pc-panel">
   <div class="pc-levelbar">
     <label>Nivel <select id="pc-level"></select></label>
-    <button class="btn" type="button" id="pc-next" disabled>▶ Empezar la próxima clase</button>
+    <button class="btn" type="button" id="pc-next" disabled>Iniciar clase particular</button>
   </div>
-  <details class="pc-class-catalog"><summary>Ver todas las clases del nivel</summary><ol id="pc-lessons" class="pc-lessons"></ol></details>
+  <p class="pc-lead">Elegí tu nivel e iniciá una conversación. El profesor guiará la clase y adaptará la práctica según tus devoluciones anteriores.</p>
 </div>
 
 <!-- Historial -->
@@ -65,4 +65,4 @@
 <p class="fine">Tus respuestas se procesan con OpenAI para generar las del profesor. Las clases (diálogo y devolución) se guardan en tu cuenta para que puedas repasarlas. No incluyas datos personales. La IA puede equivocarse y no reemplaza a un docente.</p>
 <style>.pc-learning-link{margin:0 0 18px}.pc-learning-link a{font-weight:650;text-underline-offset:4px}</style>
 </section>
-<script src="/assets/profesor-clase.js?v=3" defer></script>
+<script src="/assets/profesor-clase.js?v=4" defer></script>
