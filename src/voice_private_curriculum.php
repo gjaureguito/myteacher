@@ -40,7 +40,7 @@ function private_curriculum_plan(string $level,int $seconds,?string $dialogueId=
         if(!isset($reviews[$u]))$reviews[$u]=['status'=>$s['unit_status']??'insufficient_evidence','note'=>substr((string)($s['next']??''),0,400)];
     }
     $units=$catalog[$level];$unit=null;
-    foreach($units as $u){if(!isset($visited[$u['id']])){$unit=$u;break;}}
+    foreach($units as $u){if(!isset($passed[$u['id']])){$unit=$u;break;}}
     $all=$unit===null;
     if($all){
         // After first exposure to every unit, rotate through fresh applications
@@ -73,7 +73,7 @@ function private_curriculum_plan(string $level,int $seconds,?string $dialogueId=
     $unit['review']=implode(' | ',$review);
     $unit['completed']=count($passed);$unit['total']=count($units);
     $unit['visited']=count($visited);
-    $unit['course_review']=$all;
+    $unit['course_review']=$all;$unit['next_level_ready']=count($passed)===count($units);
     $unit['visit_number']=($counts[$unit['id']]??0)+1;
     $unit['scenario']=$chosen['title'].'. '.$chosen['description'].'. Use this exact setting with fresh examples and questions; teach the unit grammar before practising this dialogue.';
     $theories=private_theory_catalog();
