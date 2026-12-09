@@ -27,7 +27,7 @@ function private_curriculum_plan(string $level,int $seconds,?string $dialogueId=
     // teaching itinerary even if its evaluation fails or suggests review.
     require_once __DIR__.'/voice_private_notebook.php';
     private_notebook_schema();
-    $rows=q_all("SELECT c.unit_id,c.plan,l.summary,v.created_at,(SELECT COUNT(*) FROM voice_private_turn t WHERE t.call_id=c.call_id AND t.complete=1 AND t.role='student' AND CHAR_LENGTH(TRIM(t.words))>=3) AS student_turns,(SELECT COUNT(*) FROM voice_private_turn t WHERE t.call_id=c.call_id AND t.complete=1 AND t.role='emma') AS teacher_turns FROM voice_private_curriculum_call c JOIN voice_private_call v ON v.id=c.call_id LEFT JOIN voice_private_lesson l ON l.call_id=c.call_id AND l.state='ready' WHERE c.level=? AND v.provider_id IS NOT NULL AND v.state IN ('hangup_accepted','closure_review','manual_reviewed','expired_provider_limit','stop_requested') ORDER BY v.created_at DESC",[$level]);
+    $rows=q_all("SELECT c.unit_id,c.plan,l.summary,v.created_at,(SELECT COUNT(*) FROM voice_private_turn t WHERE t.call_id=c.call_id AND t.complete=1 AND t.role='student' AND CHAR_LENGTH(TRIM(t.words))>=3) AS student_turns,(SELECT COUNT(*) FROM voice_private_turn t WHERE t.call_id=c.call_id AND t.complete=1 AND t.role='emma') AS teacher_turns FROM voice_private_curriculum_call c JOIN voice_private_call v ON v.id=c.call_id LEFT JOIN voice_private_lesson l ON l.call_id=c.call_id AND l.state='ready' WHERE c.level=? AND v.user_id=? AND v.provider_id IS NOT NULL AND v.state IN ('hangup_accepted','closure_review','manual_reviewed','expired_provider_limit','stop_requested') ORDER BY v.created_at DESC",[$level,private_voice_account_id()]);
     $passed=[];$visited=[];$reviews=[];$last=null;$counts=[];$dialogueCounts=[];$dialogueResults=[];$journey=[];
     foreach($rows as $row){
         $s=json_decode((string)($row['summary']??''),true);
@@ -100,6 +100,7 @@ function private_curriculum_save(string $call,array $plan): void {
     q('INSERT INTO voice_private_curriculum_call(call_id,level,unit_id,plan) VALUES(?,?,?,?)',[$call,$plan['level'],$plan['id'],json_encode($plan,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE)]);
 }
 function private_curriculum_read(string $call): ?array {
+    private_voice_assert_owner($call);
     private_curriculum_schema();
     $raw=q_val('SELECT plan FROM voice_private_curriculum_call WHERE call_id=?',[$call]);
     return is_string($raw)?json_decode($raw,true,32,JSON_THROW_ON_ERROR):null;
