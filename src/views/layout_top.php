@@ -61,9 +61,9 @@ $description = match ($path) {
 <link rel="stylesheet" href="/assets/nav.css?v=5">
 <?php if ($u): ?><link rel="stylesheet" href="/assets/profesor-entry.css?v=2"><?php endif; ?>
 <link rel="stylesheet" href="/assets/app-shell.css?v=1">
-<link rel="stylesheet" href="/assets/myteacher-live.css?v=3">
+<link rel="stylesheet" href="/assets/myteacher-live.css?v=4">
 </head>
-<body class="site-modern mt-live<?= $u ? ' has-bottom-nav' : '' ?>">
+<body class="site-modern mt-live<?= $u ? ' has-bottom-nav' : '' ?><?= in_array($path, ['/login.php', '/register.php', '/forgot.php', '/reset.php'], true) ? ' mt-auth-page' : '' ?>">
 <a class="skip" href="#main">Saltar al contenido</a>
 <?php
 $initials = '';
@@ -139,7 +139,7 @@ $navCur = fn(string $p) => $path === $p ? ' aria-current="page"' : '';
 <?php endif; ?>
 <main id="main">
 <style>.mt-return-dialogue{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 22px;padding:12px 16px;border:1px solid #cbd9e7;border-radius:12px}.mt-return-dialogue a{font-weight:650;text-underline-offset:4px}</style>
-<?php if (!$u): ?><div class="mtn-facebook-strip" aria-label="MyTeacher en Facebook">
+<?php if (!$u && in_array($path, ['/', '/index.php'], true)): ?><div class="mtn-facebook-strip" aria-label="MyTeacher en Facebook">
   <span>¡Seguinos en Facebook!</span>
   <a class="mtn-facebook-button" href="https://www.facebook.com/profile.php?id=61595955180180" target="_blank" rel="noopener noreferrer" aria-label="Visitar MyTeacher en Facebook (se abre en otra pestaña)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M24 12a12 12 0 1 0-13.875 11.855v-8.386H7.078V12h3.047V9.356c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953h-1.513c-1.49 0-1.956.925-1.956 1.874V12h3.328l-.532 3.469h-2.796v8.386A12.003 12.003 0 0 0 24 12Z"/></svg>Ir a Facebook <span aria-hidden="true">↗</span></a>
 </div><?php endif; ?>
