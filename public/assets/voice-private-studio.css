@@ -79,3 +79,27 @@ body{background:#fafafa;color:var(--ink);font-size:14px}.shell{max-width:1680px}
 @media(max-width:1100px){.academy-layout{grid-template-columns:150px minmax(0,1fr);gap:14px}.academy-workspace .studio-grid{grid-template-columns:minmax(0,210px) minmax(0,1fr)}}
 @media(max-width:900px){.academy-layout{display:block}.academy-sidebar{position:static}.academy-workspace .studio-grid{grid-template-columns:minmax(0,210px) minmax(0,1fr)}}
 @media(max-width:680px){.academy-app .shell{padding:0 10px 20px}.academy-workspace .studio-grid{grid-template-columns:minmax(0,1fr)}.academy-workspace .studio-grid>.teacher-panel,.academy-workspace .studio-grid>.chat-panel,.academy-workspace .studio-grid>.chat-panel:has(.reading-expand:checked){grid-column:1/-1;grid-row:auto}.academy-workspace .transcript{height:65vh;min-height:360px;resize:none}.academy-workspace .route-list{grid-template-columns:minmax(0,1fr)}}
+
+/* Editorial photography, contained in normal document flow. */
+.lesson-guide-v2,.lesson-guide-v2 .lesson-card,.lesson-guide-v2 .lesson-hero-main{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.lesson-guide-v2 .lesson-photo,.dialogue-choice .lesson-photo{display:block;position:relative;float:none;margin:0;width:100%;min-width:0;max-width:100%;overflow:hidden;background:#e9edf1;border-radius:10px;box-sizing:border-box}
+.lesson-photo img{display:block;width:100%;height:100%;max-width:100%;object-fit:cover;object-position:center;position:static}
+.lesson-guide-v2 .lesson-photo-hero{height:clamp(150px,22vw,280px);margin:12px 0 18px;border:1px solid #e4e8ed}
+.lesson-guide-v2 .lesson-photo-practice{height:clamp(120px,16vw,190px);margin:0 0 12px}
+.dialogue-choice .lesson-photo-thumbnail{height:78px;grid-column:1/-1;margin:0 0 7px;border-radius:6px}
+.lesson-guide-v2 .lesson-hero{background:#17365b;overflow:hidden}
+.lesson-guide-v2 .lesson-guide-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.lesson-guide-v2 .lesson-card{background:#fff;border:1px solid #dfe5ed;padding:18px;box-shadow:0 2px 5px #17365b06}
+.lesson-guide-v2 .lesson-card-heading{align-items:center;gap:9px;padding-bottom:10px;border-bottom:1px solid #e8edf2}
+.lesson-guide-v2 .lesson-card-index{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;border-radius:7px;background:#edf3fa;color:#315e8e;font-weight:650;flex:none}
+.lesson-guide-v2 .lesson-card-heading h4{color:#17365b;font-size:16px;letter-spacing:-.2px;line-height:1.3}
+.lesson-guide-v2 .lesson-formula{background:#edf3fa;border:1px solid #d9e5f3;color:#17365b;font-weight:650;font-size:18px;overflow-wrap:anywhere;white-space:normal}
+.lesson-guide-v2 .lesson-example-card{grid-column:1/-1}
+.lesson-guide-v2 .lesson-examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:9px}
+.lesson-guide-v2 .lesson-example{background:#f6f7f9;border:1px solid #e7eaf0}
+.lesson-guide-v2 .lesson-error-card,.lesson-guide-v2 .lesson-vocab-card{grid-column:span 6}
+.lesson-guide-v2 .lesson-practice-card{grid-column:1/-1;background:#f5f7fa}
+.lesson-guide-v2 .lesson-vocabulary>div{background:#f6f7f9;border-color:#e3e7ee}
+.lesson-guide-v2 .lesson-correct-line p{color:#196944}
+.lesson-guide-v2 .lesson-outcome{background:#edf3fa;border-color:#dae4f2}
+@media(max-width:780px){.lesson-guide-v2 .lesson-card,.lesson-guide-v2 .lesson-error-card,.lesson-guide-v2 .lesson-vocab-card{grid-column:1/-1}.lesson-guide-v2 .lesson-photo-hero{height:180px}.lesson-guide-v2 .lesson-card{padding:14px}.lesson-guide-v2 .lesson-formula{font-size:16px}}
