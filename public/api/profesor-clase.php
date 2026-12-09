@@ -96,6 +96,7 @@ if ($action === 'start') {
     $row['transcript'][] = ['role' => 'student', 'text' => $message];
     $exchange = (int) $row['turns_done'] + 1;
 }
+$memory = tutor_class_memory($uid, (int)$row['id']);
 session_write_close();
 
 $started = false;
@@ -111,7 +112,7 @@ $begin = static function () use (&$started, $emit, $row): void {
     $emit(['class_id' => $row['id']]);
 };
 $r = openai_respond([
-    'instructions' => tutor_class_system($lesson, $exchange),
+    'instructions' => tutor_class_system($lesson, $exchange, $memory),
     'input' => tutor_class_input($row['transcript']),
     'max_output_tokens' => 600,
 ], static function (string $delta) use ($begin, $emit): void { $begin(); $emit(['delta' => $delta]); });
