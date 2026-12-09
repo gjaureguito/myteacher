@@ -362,9 +362,7 @@ function showPlacement(questions,profile){
  paragraph(placementHost,'p','El nivel es orientativo, basado en la conversación transcrita. No certifica pronunciación ni comprensión auditiva por separado.','muted');
  const quota=placementQuota;
  const allowed=Array.isArray(quota?.allowed_seconds)?quota.allowed_seconds:[];
- const mins=Math.floor((quota?.remaining_seconds||0)/60);
- paragraph(placementHost,'p',quota?'Tiempo disponible: '+mins+' min de los '+Math.floor((quota.limit_seconds||7200)/60)+' min reservables cada 24 horas.':'No se pudo consultar el tiempo disponible.','muted');
- if(!allowed.includes(placementSeconds)&&quota?.next_slot_at)paragraph(placementHost,'p','Próxima disponibilidad estimada: '+new Date(quota.next_slot_at*1000).toLocaleString('es-AR')+'.','muted');
+ paragraph(placementHost,'p',quota?.unlimited?'Sin límite diario de minutos en testing.':'Consultando disponibilidad de la evaluación.','muted');
  paragraph(placementHost,'strong','Duración de la evaluación: 5 minutos.');
  const button=document.createElement('button');button.type='button';button.className='primary';button.style.margin='8px';button.textContent=profile?'Reevaluar nivel con Emma':'Iniciar evaluación oral';button.id='private-placement-start';
  button.disabled=!allowed.includes(placementSeconds)||!!id||busy||ended||start.dataset.enabled!=='1';
@@ -394,7 +392,7 @@ async function previewGuide(){
  try{
   const data=await request(adaptiveMode?{action:'adaptive',seconds:900}:{action:'curriculum',level:levelSelect?.value||'B1',seconds:900,dialogue:selectedDialogue});
   if(version===previewVersion&&!busy&&!id&&!ended){if(data.plan){if(levelSelect)levelSelect.value=data.plan.level;updateClassPlan(data.plan);status.textContent='Emma ha seleccionado tu próxima clase.';}else{status.textContent='Completá la evaluación inicial para iniciar tu ruta.';document.getElementById('private-route')?.replaceChildren(document.createTextNode('Tu ruta se generará después de la evaluación.'));}}
- }catch(e){if(version===previewVersion&&!busy&&!id&&!ended)status.textContent='No se pudo cargar la ruta: '+e.message;}finally{if(version===previewVersion){previewPending=false;if(!busy&&!id&&!ended)start.disabled=start.dataset.enabled!=='1'||(adaptiveMode&&!placementProfile)||!(placementQuota?.class_seconds||[]).includes(900);if(placementProfile&&!(placementQuota?.class_seconds||[]).includes(900))status.textContent='No hay suficiente tiempo reservado disponible para una clase de 15 minutos. Consultá el consumo o actualizá la disponibilidad.';}}
+ }catch(e){if(version===previewVersion&&!busy&&!id&&!ended)status.textContent='No se pudo cargar la ruta: '+e.message;}finally{if(version===previewVersion){previewPending=false;if(!busy&&!id&&!ended)start.disabled=start.dataset.enabled!=='1'||(adaptiveMode&&!placementProfile)||!(placementQuota?.class_seconds||[]).includes(900);if(placementProfile&&!(placementQuota?.class_seconds||[]).includes(900))status.textContent='La clase de 15 minutos no está habilitada por la configuración del servidor. Actualizá la disponibilidad.';}}
 }
 levelSelect?.addEventListener('change',()=>{selectedDialogue=null;expandedUnit=null;void previewGuide();});
 durationSelect?.addEventListener('change',()=>void previewGuide());
