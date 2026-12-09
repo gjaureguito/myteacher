@@ -188,3 +188,6 @@ body{background:#fafafa;color:var(--ink);font-size:14px}.shell{max-width:1680px}
 .bilingual-turn.reading-block-active{background:#e6effb;border-radius:8px;box-shadow:inset 3px 0 #2868ad,0 0 0 4px #e6effb}.reading-block-active .teaching-block{background-color:transparent}.sentence-audio-text.reading-replay-active{background:#dceafe;border-radius:5px;box-shadow:0 0 0 2px #dceafe;color:#17365b}.reading-block-active mark{box-decoration-break:clone}
 
 .teaching-block.reading-block-active{background:#e6effb!important;box-shadow:inset 3px 0 #2868ad;border-radius:7px;outline:1px solid #c6d9f2}.teaching-block.reading-block-active .sentence-audio-text{color:#17365b}
+
+/* Keep pending teacher turns invisible until audio starts. */
+#private-transcript .transcript-turn[hidden]{display:none!important}
