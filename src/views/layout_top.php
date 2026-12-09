@@ -61,7 +61,7 @@ $description = match ($path) {
 <link rel="stylesheet" href="/assets/nav.css?v=5">
 <?php if ($u): ?><link rel="stylesheet" href="/assets/profesor-entry.css?v=2"><?php endif; ?>
 <link rel="stylesheet" href="/assets/app-shell.css?v=1">
-<link rel="stylesheet" href="/assets/myteacher-live.css?v=2">
+<link rel="stylesheet" href="/assets/myteacher-live.css?v=3">
 </head>
 <body class="site-modern mt-live<?= $u ? ' has-bottom-nav' : '' ?>">
 <a class="skip" href="#main">Saltar al contenido</a>
