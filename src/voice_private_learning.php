@@ -6,7 +6,7 @@ function private_learning_schema(): void {
 }
 function private_learning_history(): array {
     private_learning_schema();
-    $rows=q_all("SELECT created_at,summary FROM voice_private_lesson WHERE state='ready' ORDER BY created_at DESC LIMIT 20");
+    $rows=q_all("SELECT l.created_at,l.summary FROM voice_private_lesson l JOIN voice_private_call c ON c.id=l.call_id WHERE l.state='ready' AND c.user_id=? ORDER BY l.created_at DESC LIMIT 20",[private_voice_account_id()]);
     $out=[];
     foreach($rows as $row){
         $s=json_decode((string)$row['summary'],true);
@@ -22,6 +22,7 @@ function private_learning_memory(): string {
     }catch(Throwable $e){error_log('Private learning memory unavailable');return '';}
 }
 function private_learning_evaluate(string $id,array $turns): array {
+    private_voice_assert_owner($id);
     private_learning_schema();
     if(!preg_match('/^[a-f0-9]{48}$/D',$id)||count($turns)>300)throw new InvalidArgumentException('Invalid lesson');
     if(env('VOICE_TEST_REALTIME_ENABLED','0')!=='1'||!env('VOICE_TEST_OPENAI_API_KEY'))throw new RuntimeException('Evaluation disabled');
