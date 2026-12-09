@@ -336,7 +336,8 @@ function renderGuide(target,plan,summary){
  }
  if(!plan&&!summary?.theory?.length)paragraph(target,'p','No hay guía teórica para esta conversación anterior.');
 }
-let placementProfile=null,adaptiveMode=true,placementBusy=false,placementMode=false,placementQuota=null,placementSeconds=300;
+let placementProfile=null,adaptiveMode=true,placementBusy=false,placementMode=false,placementQuota=null;
+const placementSeconds=300;
 const placementHost=document.getElementById('private-placement');
 function showPlacement(questions,profile){
  if(!placementHost)return;
@@ -347,23 +348,17 @@ function showPlacement(questions,profile){
   paragraph(placementHost,'p',profile.feedback);
   for(const p of profile.priorities||[])paragraph(placementHost,'p','• '+p,'muted');
  }
- paragraph(placementHost,'p','Conversá con Emma en inglés. Ella comenzará con preguntas sencillas y ajustará la dificultad a tus respuestas. Elegí una duración de 5 o 15 minutos. No necesitás escribir.','muted');
+ paragraph(placementHost,'p','Conversá con Emma en inglés. Ella comenzará con preguntas sencillas y ajustará la dificultad a tus respuestas. La entrevista dura 5 minutos. No necesitás escribir.','muted');
  paragraph(placementHost,'p','El nivel es orientativo, basado en la conversación transcrita. No certifica pronunciación ni comprensión auditiva por separado.','muted');
  const quota=placementQuota;
  const allowed=Array.isArray(quota?.allowed_seconds)?quota.allowed_seconds:[];
  const mins=Math.floor((quota?.remaining_seconds||0)/60);
  paragraph(placementHost,'p',quota?'Tiempo disponible: '+mins+' min de los 60 min reservables cada 24 horas.':'No se pudo consultar el tiempo disponible.','muted');
- if(!allowed.length&&quota?.next_slot_at)paragraph(placementHost,'p','Próxima disponibilidad estimada: '+new Date(quota.next_slot_at*1000).toLocaleString('es-AR')+'.','muted');
- const label=document.createElement('label');label.textContent='Duración de la entrevista';label.style.display='block';label.style.margin='8px 0 4px';
- const select=document.createElement('select');select.id='private-placement-duration';label.htmlFor=select.id;
- if(!allowed.includes(placementSeconds))placementSeconds=allowed[0]||300;
- for(const seconds of [300,900]){const option=document.createElement('option');option.value=String(seconds);option.textContent=(seconds/60)+' minutos'+(allowed.includes(seconds)?'':' (no disponible)');option.disabled=!allowed.includes(seconds);select.append(option);}
- select.value=String(placementSeconds);select.disabled=!allowed.length||!!id||busy||ended;
- select.onchange=()=>{placementSeconds=Number(select.value);};
- placementHost.append(label,select);
+ if(!allowed.includes(placementSeconds)&&quota?.next_slot_at)paragraph(placementHost,'p','Próxima disponibilidad estimada: '+new Date(quota.next_slot_at*1000).toLocaleString('es-AR')+'.','muted');
+ paragraph(placementHost,'strong','Duración de la evaluación: 5 minutos.');
  const button=document.createElement('button');button.type='button';button.className='primary';button.style.margin='8px';button.textContent=profile?'Reevaluar nivel con Emma':'Iniciar evaluación oral';button.id='private-placement-start';
- button.disabled=!allowed.length||!!id||busy||ended||start.dataset.enabled!=='1';
- button.onclick=()=>{if(busy||id||ended||previewPending||!allowed.includes(placementSeconds))return;placementMode=true;button.disabled=true;select.disabled=true;startConversation(true);};
+ button.disabled=!allowed.includes(placementSeconds)||!!id||busy||ended||start.dataset.enabled!=='1';
+ button.onclick=()=>{if(busy||id||ended||previewPending||!allowed.includes(placementSeconds))return;placementMode=true;button.disabled=true;startConversation(true);};
  placementHost.append(button);
  const refresh=document.createElement('button');refresh.type='button';refresh.textContent='Actualizar disponibilidad';refresh.disabled=!!id||busy||ended;refresh.onclick=()=>{if(!busy&&!id&&!ended)void loadPlacement();};placementHost.append(refresh);
 }
