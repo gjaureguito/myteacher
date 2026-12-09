@@ -5,9 +5,11 @@ declare(strict_types=1);
 const DIALOGUE_PACK_ARS = 15000;
 const DIALOGUE_PACK_SECONDS = 3600;
 const DIALOGUE_METER_READY = false;
+// Separate release gate for account-isolated realtime voice and verified settlement.
+const DIALOGUE_STUDENT_VOICE_READY = false;
 
 function dialogue_sales_enabled(): bool {
-    return DIALOGUE_METER_READY && env('DIALOGUE_SALES_ENABLED','0') === '1' && mp_enabled() && !mp_test_mode();
+    return DIALOGUE_METER_READY && DIALOGUE_STUDENT_VOICE_READY && env('DIALOGUE_SALES_ENABLED','0') === '1' && mp_enabled() && !mp_test_mode();
 }
 function dialogue_billing_schema(): void {
     static $done = false;
@@ -40,10 +42,10 @@ function dialogue_balance(int $uid): int {
     $spent = (int)q_val("SELECT COALESCE(SUM(seconds),0) FROM dialogue_usage WHERE user_id=?",[$uid]);
     return max(0,$credits-$spent);
 }
-function dialogue_create_preference(array $u): string {
+function dialogue_create_preference(array $u, string $reference): string {
     if (!dialogue_sales_enabled()) throw new RuntimeException('La venta de minutos todavía no está habilitada.');
     dialogue_billing_schema();
-    $reference = 'dialogue:' . bin2hex(random_bytes(24));
+    if (!preg_match('/^dialogue:[a-f0-9]{48}$/D',$reference) || !q_one('SELECT reference FROM dialogue_purchase_reviews WHERE reference=? AND user_id=?',[$reference,(int)$u['id']])) throw new RuntimeException('Revisión de contratación requerida.');
     q('INSERT INTO dialogue_orders (reference,user_id,amount_cents,seconds,created_at) VALUES (?,?,?,?,?)',
         [$reference,(int)$u['id'],DIALOGUE_PACK_ARS*100,DIALOGUE_PACK_SECONDS,now_utc()]);
     $r = mp_request('POST','/checkout/preferences',[
@@ -55,7 +57,10 @@ function dialogue_create_preference(array $u): string {
         'auto_return'=>'approved'
     ]);
     if ($r['code'] !== 201 || empty($r['data']['init_point'])) throw new RuntimeException('No pudimos iniciar la recarga.');
-    return (string)$r['data']['init_point'];
+    $url=(string)$r['data']['init_point'];
+    $parts=parse_url($url);
+    if(($parts['scheme']??'')!=='https'||!in_array(strtolower($parts['host']??''),['www.mercadopago.com.ar','mercadopago.com.ar','www.mercadopago.com','mercadopago.com'],true)||isset($parts['user'])||isset($parts['pass']))throw new RuntimeException('URL de pago inválida.');
+    return $url;
 }
 
 /** Only accepts provider-verified data fetched with our merchant credentials. */
@@ -156,4 +161,18 @@ function dialogue_meter_tick(int $uid, int $classId, string $key, int $seq, stri
         if ($pdo->inTransaction()) $pdo->rollBack();
         throw $e;
     }
+}
+
+function dialogue_purchase_terms(): array {
+    $p=legal_provider();
+    $version='dialogue-2026-12-09.1';
+    $text="Prestador: ".$p['name'].". CUIT: ".$p['cuit'].". Domicilio: ".$p['address'].". Contacto: ".$p['email'].".\n\n"
+      ."Recarga personal de 60 minutos de conversación con profesor de inglés de inteligencia artificial. Precio final: 15.000 pesos argentinos. Pago único, sin renovación automática ni suscripción. No incluye una prueba gratuita. El saldo solo se acredita tras la confirmación de Mercado Pago.\n\n"
+      ."El servicio requiere conexión a Internet y un navegador compatible con audio y micrófono. La evaluación de nivel es orientativa; no se garantiza un resultado educativo ni una certificación oficial. Los datos de pago se procesan en Mercado Pago. Consultá nuestra política de privacidad y los canales de reclamo y arrepentimiento. No se renuncia a derechos del consumidor.";
+    return ['version'=>$version,'text'=>$text,'hash'=>hash('sha256',$version."\n".$text)];
+}
+function dialogue_record_purchase_review(string $reference,int $uid,string $nonce,array $terms,array $billing):void {
+    $engine=db_is_sqlite()?'':' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
+    db()->exec("CREATE TABLE IF NOT EXISTS dialogue_purchase_reviews (reference VARCHAR(64) PRIMARY KEY,user_id BIGINT NOT NULL,nonce VARCHAR(64) NOT NULL UNIQUE,version VARCHAR(40) NOT NULL,document_hash VARCHAR(64) NOT NULL,document_text TEXT NOT NULL,billing_data TEXT NOT NULL,accepted_at DATETIME NOT NULL)$engine");
+    q('INSERT INTO dialogue_purchase_reviews(reference,user_id,nonce,version,document_hash,document_text,billing_data,accepted_at) VALUES(?,?,?,?,?,?,?,?)',[$reference,$uid,$nonce,$terms['version'],$terms['hash'],$terms['text'],json_encode($billing,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),now_utc()]);
 }
