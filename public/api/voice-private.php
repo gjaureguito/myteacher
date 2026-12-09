@@ -144,7 +144,9 @@ try{
     if(!$placement&&($body['adaptive']??false)===true){$adaptive=private_adaptive_plan($seconds);if(!$adaptive)json_out(['error'=>'Completá primero la evaluación de nivel.'],409);$level=$adaptive['level'];$dialogue=null;}
     $speed=$body['speed']??0.8;
     if(!is_numeric($speed)||!in_array((float)$speed,[0.65,0.8,1.0],true))json_out(['error'=>'Velocidad inválida.'],400);
-    json_out(private_voice_start($offer,$seconds,$level,$dialogue,(float)$speed,$placement),201);
+    $voice=$body['voice']??'coral';
+    if(!is_string($voice)||!in_array($voice,['coral','marin','cedar','sage','shimmer','ballad','alloy','ash','echo','verse'],true))json_out(['error'=>'Voz inválida.'],400);
+    json_out(private_voice_start($offer,$seconds,$level,$dialogue,(float)$speed,$placement,$voice),201);
  }catch(Throwable $e){
     $known=['Placement evidence insufficient'=>'Necesitamos más respuestas en inglés para estimar tu nivel.','Placement quota reached'=>'Límite de tres evaluaciones de nivel en 24 horas alcanzado.','Placement provider unavailable'=>'La evaluación de nivel no está disponible.','Study transcript unavailable'=>'Todavía no hay intervenciones completas de Emma.','Study analysis pending'=>'El análisis ya está en curso.','Study quota reached'=>'Límite de 12 análisis de repaso en 24 horas alcanzado.','Study provider unavailable'=>'El servicio de análisis no está disponible.','Evaluation quota reached'=>'Límite de evaluaciones pedagógicas alcanzado.','Evaluation already attempted'=>'La evaluación anterior no está disponible.','Unresolved call'=>'Hay una conversación anterior pendiente de cierre. No inicies otra.','Watchdog offline'=>'El supervisor no está disponible. No se inició la llamada.','Private provider disabled'=>'El motor privado no está disponible.'];
     $message=$e instanceof RuntimeException?($known[$e->getMessage()]??null):null;
