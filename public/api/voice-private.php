@@ -29,7 +29,7 @@ try{
         $available=array_values(array_filter($durations,static fn(int $s):bool=>$s<=$remaining));
         $next=null;$released=$remaining;
         foreach($rows as $row){$released+=max(0,(int)$row['deadline']-(int)$row['created_at']);if($released>=300){$next=(int)$row['created_at']+86400;break;}}
-        json_out(['profile'=>private_placement_profile(),'questions'=>private_placement_questions(),'quota'=>['remaining_seconds'=>$remaining,'allowed_seconds'=>$available,'next_slot_at'=>$remaining<300?$next:null]]);
+        json_out(['profile'=>private_placement_profile(),'questions'=>private_placement_questions(),'quota'=>['remaining_seconds'=>$remaining,'allowed_seconds'=>$available,'class_seconds'=>array_values(array_filter(private_voice_allowed_seconds(),static fn(int $s):bool=>$s>=900&&$s<=$remaining)),'next_slot_at'=>$remaining<300?$next:null]]);
     }
     if(($body['action']??null)==='placement_submit'){
         $call=$body['id']??null;
@@ -37,13 +37,13 @@ try{
         json_out(['profile'=>private_placement_evaluate($call)]);
     }
     if(($body['action']??null)==='adaptive'){
-        $seconds=$body['seconds']??300;
-        if(!is_int($seconds)||!in_array($seconds,private_voice_allowed_seconds(),true))json_out(['error'=>'Duración inválida.'],400);
+        $seconds=$body['seconds']??900;
+        if(!is_int($seconds)||$seconds<900||!in_array($seconds,private_voice_allowed_seconds(),true))json_out(['error'=>'La clase debe durar al menos 15 minutos.'],400);
         json_out(['plan'=>private_adaptive_plan($seconds),'profile'=>private_placement_profile()]);
     }
     if(($body['action']??null)==='curriculum'){
-        $level=$body['level']??'B1';$seconds=$body['seconds']??300;
-        if(!is_string($level)||!isset(private_curriculum_catalog()[$level])||!is_int($seconds)||!in_array($seconds,private_voice_allowed_seconds(),true))json_out(['error'=>'Nivel o duración inválidos.'],400);
+        $level=$body['level']??'B1';$seconds=$body['seconds']??900;
+        if(!is_string($level)||!isset(private_curriculum_catalog()[$level])||!is_int($seconds)||$seconds<900||!in_array($seconds,private_voice_allowed_seconds(),true))json_out(['error'=>'Nivel o duración inválidos.'],400);
         $dialogue=$body['dialogue']??null;
         if($dialogue!==null&&(!is_string($dialogue)||!preg_match('/^'.preg_quote($level,'/').'-0[1-8]-D[1-4]$/D',$dialogue)))json_out(['error'=>'Diálogo inválido para este nivel.'],400);
         json_out(['plan'=>private_curriculum_plan($level,$seconds,$dialogue)]);
@@ -137,7 +137,7 @@ try{
     if(env('VOICE_TEST_REALTIME_ENABLED','0')!=='1')json_out(['error'=>'Motor de voz aún deshabilitado'],503);
     $offer=$body['sdp']??null;
     if(!is_string($offer))json_out(['error'=>'Oferta inválida'],400);
-    $seconds=$body['seconds']??60;
+    $seconds=$body['seconds']??900;
     if(!is_int($seconds)||!in_array($seconds,private_voice_allowed_seconds(),true))json_out(['error'=>'Duración no autorizada'],400);
     $level=$body['level']??'B1';
     if(!is_string($level)||!isset(private_curriculum_catalog()[$level]))json_out(['error'=>'Nivel inválido.'],400);
@@ -145,6 +145,7 @@ try{
     if($dialogue!==null&&(!is_string($dialogue)||!preg_match('/^'.preg_quote($level,'/').'-0[1-8]-D[1-4]$/D',$dialogue)))json_out(['error'=>'Diálogo inválido para este nivel.'],400);
     $placement=($body['placement']??false)===true;
     if($placement&&$seconds!==300)json_out(['error'=>'La evaluación oral tiene una duración fija de 5 minutos.'],400);
+    if(!$placement&&$seconds<900)json_out(['error'=>'La clase debe durar al menos 15 minutos.'],400);
     if(!$placement&&($body['adaptive']??false)===true){$adaptive=private_adaptive_plan($seconds);if(!$adaptive)json_out(['error'=>'Completá primero la evaluación de nivel.'],409);$level=$adaptive['level'];$dialogue=null;}
     $speed=$body['speed']??0.8;
     if(!is_numeric($speed)||!in_array((float)$speed,[0.65,0.8,1.0],true))json_out(['error'=>'Velocidad inválida.'],400);
