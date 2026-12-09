@@ -31,7 +31,7 @@ function private_curriculum_plan(string $level,int $seconds,?string $dialogueId=
     $passed=[];$visited=[];$reviews=[];$last=null;$counts=[];$dialogueCounts=[];
     foreach($rows as $row){
         $s=json_decode((string)($row['summary']??''),true);
-        $u=$row['unit_id'];
+        $u=$row['unit_id'];if(!preg_match('/^[ABC][12]-0[1-8]$/D',$u))continue;
         if(($s['unit_status']??null)==='achieved')$passed[$u]=true;
         if((int)$row['student_turns']<1||(int)$row['teacher_turns']<1)continue;
         $visited[$u]=true;$counts[$u]=($counts[$u]??0)+1;
