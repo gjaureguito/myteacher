@@ -180,11 +180,21 @@ function updateAcademyProgress(plan){
  if(label)label.textContent=(plan.completed??0)+' de '+plan.total+' unidades dominadas';
 }
 const academyLinks=[...document.querySelectorAll('[data-academy-nav]')];
+const academyViews={classroom:['Clase virtual','Conversá con Emma y avanzá a tu ritmo.'],placement:['Evaluación de nivel','Conocé tu punto de partida.'],'learning-path':['Mi progreso','Consultá tu ruta de aprendizaje.'],learning:['Mi cuaderno','Repasá tus conversaciones y correcciones.'],settings:['Ajustes','Configurá tu micrófono y consultá el consumo.']};
 function markAcademySection(name){
+ if(!Object.hasOwn(academyViews,name))name='classroom';
+ if((id||busy||closingCall)&&name!=='classroom')name='classroom';
  for(const link of academyLinks){if(link.dataset.academyNav===name)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
+ const workspace=document.querySelector('.academy-workspace');workspace.dataset.view=name;
+ const title=document.getElementById('academy-view-title'),description=document.getElementById('academy-view-description');
+ title.textContent=academyViews[name][0];description.textContent=academyViews[name][1];
+ for(const key of ['placement','learning-path','learning','settings']){const node=document.getElementById(key);if(node)node.hidden=key!==name;}
+ for(const node of room.querySelectorAll(':scope > .teacher-panel,:scope > .chat-panel'))node.hidden=name!=='classroom';
+ room.hidden=!['classroom','learning-path','learning'].includes(name);
 }
-for(const link of academyLinks)link.addEventListener('click',()=>markAcademySection(link.dataset.academyNav));
-window.addEventListener('hashchange',()=>markAcademySection(location.hash.slice(1)||'classroom'));
+function openAcademySection(name){markAcademySection(name);const actual=document.querySelector('.academy-workspace').dataset.view;if(location.hash!=='#'+actual)history.replaceState(null,'','#'+actual);}
+for(const link of academyLinks)link.addEventListener('click',event=>{event.preventDefault();openAcademySection(link.dataset.academyNav);});
+window.addEventListener('hashchange',()=>openAcademySection(location.hash.slice(1)||'classroom'));
 markAcademySection(location.hash.slice(1)||'classroom');
 function renderRoute(plan){
  if(plan)updateAcademyProgress(plan);
@@ -379,7 +389,7 @@ async function evaluatePlacement(call){
  }catch(e){
   message.textContent=e.message;const retry=document.createElement('button');retry.type='button';retry.textContent='Volver a la evaluación';retry.onclick=()=>location.reload();placementHost.append(retry);
  }
- placementHost.scrollIntoView({block:'start',behavior:'smooth'});
+ markAcademySection('placement');placementHost.scrollIntoView({block:'start',behavior:'smooth'});
 }
 async function previewGuide(){
  if(busy||id||ended)return;
@@ -387,7 +397,7 @@ async function previewGuide(){
  try{
   const data=await request(adaptiveMode?{action:'adaptive',seconds:900}:{action:'curriculum',level:levelSelect?.value||'B1',seconds:900,dialogue:selectedDialogue});
   if(version===previewVersion&&!busy&&!id&&!ended){if(data.plan){if(levelSelect)levelSelect.value=data.plan.level;updateClassPlan(data.plan);status.textContent='Emma ha seleccionado tu próxima clase.';}else{status.textContent='Completá la evaluación inicial para iniciar tu ruta.';document.getElementById('private-route')?.replaceChildren(document.createTextNode('Tu ruta se generará después de la evaluación.'));}}
- }catch(e){if(version===previewVersion&&!busy&&!id&&!ended)status.textContent='No se pudo cargar la ruta: '+e.message;}finally{if(version===previewVersion){previewPending=false;if(!busy&&!id&&!ended)start.disabled=start.dataset.enabled!=='1'||(adaptiveMode&&!placementProfile)||!(placementQuota?.class_seconds||[]).includes(900);if(placementProfile&&!(placementQuota?.class_seconds||[]).includes(900))status.textContent='La clase de 15 minutos no está habilitada por la configuración del servidor. Actualizá la disponibilidad.';}}
+ }catch(e){if(version===previewVersion&&!busy&&!id&&!ended)status.textContent='No se pudo cargar la ruta: '+e.message;}finally{if(version===previewVersion){previewPending=false;if(!busy&&!id&&!ended)start.disabled=start.dataset.enabled!=='1'||(adaptiveMode&&!placementProfile)||!(placementQuota?.class_seconds||[]).includes(900);if(!placementProfile){status.textContent='Primero completá la evaluación de nivel desde el menú.';}if(placementProfile&&!(placementQuota?.class_seconds||[]).includes(900))status.textContent='La clase de 15 minutos no está habilitada por la configuración del servidor. Actualizá la disponibilidad.';}}
 }
 levelSelect?.addEventListener('change',()=>{selectedDialogue=null;expandedUnit=null;void previewGuide();});
 durationSelect?.addEventListener('change',()=>void previewGuide());
@@ -570,7 +580,7 @@ async function evaluateLesson(call){
  learningStatus.textContent='Analizando los conceptos practicados. No cierres ni actualices la página hasta ver el resultado.';
  try{
   const data=await request({action:'evaluate',id:call,turns:complete});
-  learningResult.replaceChildren();renderLesson(learningResult,data.summary);learningResult.scrollIntoView({block:'nearest',behavior:'smooth'});annotateLive(data.summary);
+  learningResult.replaceChildren();renderLesson(learningResult,data.summary);annotateLive(data.summary);
   learningStatus.textContent='Lección guardada. Evaluación orientativa basada en la transcripción.';
   try{const upcoming=await request({action:'adaptive',seconds:activePlan?.seconds||900});if(upcoming.plan){renderRoute(upcoming.plan);const selected=document.getElementById('private-dialogue-selected');if(selected)selected.textContent=upcoming.plan.dialogue?.title||upcoming.plan.title;}}catch(e){diagnostic('Ruta de aprendizaje: '+e.message);}
   await loadLearning();
@@ -694,10 +704,10 @@ async function finish(){
   }
  }catch{status.textContent='El supervisor debe completar el cierre.';}
  finally{cleanup();}
- try{if(call){await persistAll(call);if(stopped){if(placementMode)await evaluatePlacement(call);else await evaluateLesson(call);}await loadNotebook();}}finally{closingCall=false;if(!placementMode&&placementProfile){start.disabled=false;start.textContent='Continuar aprendizaje';}updateResume();}
+ try{if(call){await persistAll(call);if(stopped){if(placementMode)await evaluatePlacement(call);else await evaluateLesson(call);}await loadNotebook();}}finally{closingCall=false;if(!placementMode&&placementProfile){start.disabled=false;start.textContent='Continuar aprendizaje';}updateResume();if(placementMode)openAcademySection('placement');}
 }
 async function startConversation(placement=false){
- if(busy||ended||previewPending||(!placement&&!placementProfile))return;placementMode=placement;cancelReplay();livePreparing=true;busy=true;const placementButton=document.getElementById('private-placement-start');if(placementButton)placementButton.disabled=true;stop.textContent=placement?'Finalizar evaluación':'Finalizar clase';start.disabled=true;updateResume();if(levelSelect)levelSelect.disabled=true;if(durationSelect)durationSelect.disabled=true;if(voiceSelect)voiceSelect.disabled=true;
+ if(busy||ended||previewPending||(!placement&&!placementProfile))return;placementMode=placement;openAcademySection('classroom');cancelReplay();livePreparing=true;busy=true;const placementButton=document.getElementById('private-placement-start');if(placementButton)placementButton.disabled=true;stop.textContent=placement?'Finalizar evaluación':'Finalizar clase';start.disabled=true;updateResume();if(levelSelect)levelSelect.disabled=true;if(durationSelect)durationSelect.disabled=true;if(voiceSelect)voiceSelect.disabled=true;
  try{
   document.getElementById('mic-stop')?.click();
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
