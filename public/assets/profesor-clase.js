@@ -50,6 +50,7 @@
    meta.append(b); li.append(num, body, meta); list.append(li);
   });
   const btn = $('pc-next');
+  btn.disabled = false;
   if (next) { btn.hidden = false; btn.textContent = (next.times ? 'Reforzar con mi profesor: ' : 'Empezar mi próxima clase: ') + next.title; btn.onclick = () => startLesson(next.key); }
   else {
    const idx = catalog.levels.findIndex(x => x.code === level), up = catalog.levels[idx + 1];
