@@ -172,3 +172,6 @@ body{background:#fafafa;color:var(--ink);font-size:14px}.shell{max-width:1680px}
 .sentence-audio-text.reading-current{background:#dceafe;color:#17365b;box-shadow:inset 3px 0 #2868ad;padding-inline:7px;font-weight:550}
 .sentence-audio-text.reading-current mark{box-decoration-break:clone}
 @media(prefers-reduced-motion:reduce){.sentence-audio-text{transition:none}}
+
+/* Private diagnostic */
+.placement-panel{margin:0 0 16px;padding:18px 22px;scroll-margin-top:20px}.placement-panel h2{margin:0 0 8px;color:#17365b;font-size:19px}.placement-level{display:block;font-size:21px;color:#17365b;margin-bottom:5px}.placement-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.placement-form[hidden]{display:none}.placement-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#17365b;min-width:0}.placement-form textarea{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:7px;padding:9px;font:inherit;resize:vertical;background:white;color:#17365b}.placement-form>button,.placement-form>p{grid-column:1/-1}@media(max-width:720px){.placement-form{grid-template-columns:1fr}}
