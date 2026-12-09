@@ -103,3 +103,13 @@ body{background:#fafafa;color:var(--ink);font-size:14px}.shell{max-width:1680px}
 .lesson-guide-v2 .lesson-correct-line p{color:#196944}
 .lesson-guide-v2 .lesson-outcome{background:#edf3fa;border-color:#dae4f2}
 @media(max-width:780px){.lesson-guide-v2 .lesson-card,.lesson-guide-v2 .lesson-error-card,.lesson-guide-v2 .lesson-vocab-card{grid-column:1/-1}.lesson-guide-v2 .lesson-photo-hero{height:180px}.lesson-guide-v2 .lesson-card{padding:14px}.lesson-guide-v2 .lesson-formula{font-size:16px}}
+
+/* Preserve full photographs rather than cropping them into panoramic strips. */
+.lesson-guide-v2 .lesson-photo-hero{width:100%;height:auto;max-width:100%;margin:12px 0 18px;background:#f1f3f6;display:flex;justify-content:center;align-items:center}
+.lesson-guide-v2 .lesson-photo-hero img{width:auto;height:auto;max-width:100%;max-height:360px;object-fit:contain;object-position:center;aspect-ratio:auto}
+.lesson-guide-v2 .lesson-photo-practice{width:100%;height:auto;display:flex;justify-content:center;background:#f1f3f6}
+.lesson-guide-v2 .lesson-photo-practice img{width:auto;height:auto;max-width:100%;max-height:280px;object-fit:contain;aspect-ratio:auto}
+.dialogue-choice .lesson-photo-thumbnail{height:auto;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center}
+.dialogue-choice .lesson-photo-thumbnail img{width:100%;height:100%;object-fit:contain}
+@media(min-width:1000px){.lesson-guide-v2 .lesson-photo-hero{max-width:850px;margin:14px auto 20px}.lesson-guide-v2 .lesson-photo-practice{max-width:640px;margin:0 auto 16px}}
+@media(max-width:650px){.lesson-guide-v2 .lesson-photo-hero img{max-height:260px}.lesson-guide-v2 .lesson-photo-practice img{max-height:220px}}
