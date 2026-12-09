@@ -23,13 +23,8 @@ session_write_close();
 try{
     private_voice_db_guard();
     if(($body['action']??null)==='placement_status'){
-        $now=time();$rows=q_all('SELECT created_at,deadline FROM voice_private_call WHERE created_at>? ORDER BY created_at ASC',[$now-86400]);
-        $used=0;foreach($rows as $row)$used+=max(0,(int)$row['deadline']-(int)$row['created_at']);
-        $remaining=max(0,7200-$used);$durations=array_values(array_intersect([300],private_voice_allowed_seconds()));
-        $available=array_values(array_filter($durations,static fn(int $s):bool=>$s<=$remaining));
-        $next=null;$released=$remaining;
-        foreach($rows as $row){$released+=max(0,(int)$row['deadline']-(int)$row['created_at']);if($released>=300){$next=(int)$row['created_at']+86400;break;}}
-        json_out(['profile'=>private_placement_profile(),'questions'=>private_placement_questions(),'quota'=>['remaining_seconds'=>$remaining,'limit_seconds'=>7200,'allowed_seconds'=>$available,'class_seconds'=>array_values(array_filter(private_voice_allowed_seconds(),static fn(int $s):bool=>$s===900&&$s<=$remaining)),'next_slot_at'=>$remaining<300?$next:null]]);
+        $durations=private_voice_allowed_seconds();
+        json_out(['profile'=>private_placement_profile(),'questions'=>private_placement_questions(),'quota'=>['unlimited'=>true,'remaining_seconds'=>null,'limit_seconds'=>null,'allowed_seconds'=>array_values(array_intersect([300],$durations)),'class_seconds'=>array_values(array_intersect([900],$durations)),'next_slot_at'=>null]]);
     }
     if(($body['action']??null)==='placement_submit'){
         $call=$body['id']??null;
@@ -151,7 +146,7 @@ try{
     if(!is_numeric($speed)||!in_array((float)$speed,[0.65,0.8,1.0],true))json_out(['error'=>'Velocidad inválida.'],400);
     json_out(private_voice_start($offer,$seconds,$level,$dialogue,(float)$speed,$placement),201);
  }catch(Throwable $e){
-    $known=['Placement evidence insufficient'=>'Necesitamos más respuestas en inglés para estimar tu nivel.','Placement quota reached'=>'Límite de tres evaluaciones de nivel en 24 horas alcanzado.','Placement provider unavailable'=>'La evaluación de nivel no está disponible.','Study transcript unavailable'=>'Todavía no hay intervenciones completas de Emma.','Study analysis pending'=>'El análisis ya está en curso.','Study quota reached'=>'Límite de 12 análisis de repaso en 24 horas alcanzado.','Study provider unavailable'=>'El servicio de análisis no está disponible.','Evaluation quota reached'=>'Límite de evaluaciones pedagógicas alcanzado.','Evaluation already attempted'=>'La evaluación anterior no está disponible.','Unresolved call'=>'Hay una conversación anterior pendiente de cierre. No inicies otra.','Daily quota exhausted'=>'La cuota privada de 120 minutos en 24 horas está agotada para esta duración.','Watchdog offline'=>'El supervisor no está disponible. No se inició la llamada.','Private provider disabled'=>'El motor privado no está disponible.'];
+    $known=['Placement evidence insufficient'=>'Necesitamos más respuestas en inglés para estimar tu nivel.','Placement quota reached'=>'Límite de tres evaluaciones de nivel en 24 horas alcanzado.','Placement provider unavailable'=>'La evaluación de nivel no está disponible.','Study transcript unavailable'=>'Todavía no hay intervenciones completas de Emma.','Study analysis pending'=>'El análisis ya está en curso.','Study quota reached'=>'Límite de 12 análisis de repaso en 24 horas alcanzado.','Study provider unavailable'=>'El servicio de análisis no está disponible.','Evaluation quota reached'=>'Límite de evaluaciones pedagógicas alcanzado.','Evaluation already attempted'=>'La evaluación anterior no está disponible.','Unresolved call'=>'Hay una conversación anterior pendiente de cierre. No inicies otra.','Watchdog offline'=>'El supervisor no está disponible. No se inició la llamada.','Private provider disabled'=>'El motor privado no está disponible.'];
     $message=$e instanceof RuntimeException?($known[$e->getMessage()]??null):null;
     error_log('Private voice API: '.($message?$e->getMessage():get_class($e)));
     json_out(['error'=>$message??'No se pudo completar la operación. No reintentes automáticamente.'],409);
