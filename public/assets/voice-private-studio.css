@@ -183,3 +183,6 @@ body{background:#fafafa;color:var(--ink);font-size:14px}.shell{max-width:1680px}
 .reading-word{border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.reading-word.reading-current{background:#c6ddff!important;color:#17365b!important;box-shadow:0 0 0 1px #91b6e8;outline:none}.sentence-audio-text.reading-current{background:transparent;box-shadow:none;padding-inline:0;font-weight:inherit}
 
 .academy-call-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:12px 0 0}.academy-call-actions button{width:100%;margin:0;box-sizing:border-box}.academy-call-actions button[hidden]{display:none!important}
+
+/* Active audio response: whole spoken intervention, no estimated word clock. */
+.bilingual-turn.reading-block-active{background:#e6effb;border-radius:8px;box-shadow:inset 3px 0 #2868ad,0 0 0 4px #e6effb}.reading-block-active .teaching-block{background-color:transparent}.sentence-audio-text.reading-replay-active{background:#dceafe;border-radius:5px;box-shadow:0 0 0 2px #dceafe;color:#17365b}.reading-block-active mark{box-decoration-break:clone}
