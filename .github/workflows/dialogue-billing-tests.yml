@@ -59,3 +59,5 @@ jobs:
           php -l src/openai_admin_costs.php
           php -l src/views/admin_openai.php
           php -l src/views/admin_nav.php
+          php -l src/dialogue_live_observation.php
+          php tests/dialogue_live_observation_test.php

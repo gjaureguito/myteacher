@@ -3,6 +3,7 @@ declare(strict_types=1);
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 require dirname(__DIR__).'/src/bootstrap.php';
 require_once ROOT.'/src/dialogue_oral_assessment.php';
+require_once ROOT.'/src/dialogue_live_observation.php';
 if(env('DIALOGUE_WORKERS_ENABLED','0')!=='1')exit(1);
 dialogue_billing_schema();
 $action=$argv[1]??'';
@@ -10,6 +11,12 @@ if($action==='list'){
     if(!DIALOGUE_STUDENT_VOICE_READY||env('DIALOGUE_VOICE_ENABLED','0')!=='1'){echo '[]';exit;}
     echo json_encode(q_all("SELECT p.provider_id,r.deadline FROM dialogue_provider_sessions p JOIN dialogue_voice_reservations r ON r.id=p.reservation_id WHERE r.state='reserved' AND p.closed_at IS NULL ORDER BY r.created_at LIMIT 3"),JSON_THROW_ON_ERROR);
     exit;
+}
+if($action==='observe'){
+    if(!DIALOGUE_STUDENT_VOICE_READY||env('DIALOGUE_VOICE_ENABLED','0')!=='1')exit(1);
+    $provider=$argv[2]??'';
+    if(!preg_match('/^[A-Za-z0-9_-]{1,200}$/D',$provider))exit(2);
+    dialogue_observe_connected($provider);exit;
 }
 if($action==='event'){
     if(!DIALOGUE_STUDENT_VOICE_READY||env('DIALOGUE_VOICE_ENABLED','0')!=='1')exit(1);

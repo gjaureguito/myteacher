@@ -3,6 +3,7 @@ declare(strict_types=1);
 require dirname(__DIR__,2).'/src/bootstrap.php';
 require_once ROOT.'/src/dialogue_supervisor.php';
 require_once ROOT.'/src/dialogue_learning.php';
+require_once ROOT.'/src/dialogue_live_observation.php';
 header('Cache-Control: private, no-store');
 if(!is_post())json_out(['error'=>'Método no permitido.'],405);
 $u=current_user();if(!$u)json_out(['error'=>'Ingresá a tu cuenta.'],401);
@@ -19,8 +20,8 @@ session_write_close();
 try{
     dialogue_billing_schema();
     if($action==='status'){
-        $s=q_one("SELECT id,state,deadline FROM dialogue_voice_reservations WHERE user_id=? AND state='reserved' ORDER BY created_at DESC LIMIT 1",[$uid]);
-        json_out(['enabled'=>DIALOGUE_STUDENT_VOICE_READY&&DIALOGUE_METER_READY&&env('DIALOGUE_VOICE_ENABLED','0')==='1'&&dialogue_supervisor_healthy(),'balance_seconds'=>dialogue_balance($uid),'session'=>$s?:null,'plan'=>dialogue_learning_plan($uid)]);
+        $s=q_one("SELECT id,state,deadline FROM dialogue_voice_reservations WHERE user_id=? AND state IN ('reserved','unverified') ORDER BY created_at DESC LIMIT 1",[$uid]);
+        json_out(['enabled'=>DIALOGUE_STUDENT_VOICE_READY&&DIALOGUE_METER_READY&&env('DIALOGUE_VOICE_ENABLED','0')==='1'&&dialogue_supervisor_healthy(),'balance_seconds'=>dialogue_balance($uid),'session'=>$s?:null,'observed_seconds'=>$s?dialogue_observed_seconds($s['id']):0,'plan'=>dialogue_learning_plan($uid)]);
     }
     if(!DIALOGUE_STUDENT_VOICE_READY||!DIALOGUE_METER_READY||env('DIALOGUE_VOICE_ENABLED','0')!=='1')json_out(['error'=>'El aula individual todavía no está habilitada.'],503);
     if($action==='stop'){

@@ -25,6 +25,7 @@ def collect(call_id, deadline, key):
             "wss://api.openai.com/v1/realtime?call_id=" + call_id,
             header=["Authorization: Bearer " + key], timeout=3,
             redirect_limit=0)
+        last_observed = 0
         while time.time() < deadline + 20:
             try:
                 raw = ws.recv()
@@ -37,6 +38,9 @@ def collect(call_id, deadline, key):
             event = json.loads(raw)
             if isinstance(event, dict) and event.get("type") in TYPES:
                 bridge("event", call_id, event=json.dumps(event))
+                if time.monotonic() - last_observed >= 2:
+                    bridge("observe", call_id)
+                    last_observed = time.monotonic()
     except Exception:
         print("Sideband interrupted; reservation remains protected.", flush=True)
     finally:

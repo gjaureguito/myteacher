@@ -50,6 +50,10 @@ function dialogue_billing_schema(): void {
         reservation_id VARCHAR(48) PRIMARY KEY, last_attempt BIGINT NOT NULL,
         outcome VARCHAR(32) NOT NULL
     )$engine");
+    db()->exec("CREATE TABLE IF NOT EXISTS dialogue_live_observation (
+        reservation_id VARCHAR(48) PRIMARY KEY, first_seen BIGINT NOT NULL,
+        last_seen BIGINT NOT NULL, active_seconds INT NOT NULL DEFAULT 0
+    )$engine");
     $insert=db_is_sqlite()?'INSERT OR IGNORE':'INSERT IGNORE';
     q("$insert INTO dialogue_voice_supervisor(id,heartbeat) VALUES(1,0)");
     $done = true;
