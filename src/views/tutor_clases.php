@@ -4,15 +4,16 @@
 <header class="pc-head">
   <div>
     <p class="eyebrow">MYTEACHER · PROFESOR CON IA</p>
-    <h1>Clases de conversación</h1>
-    <p class="pc-lead">Tu profesor te guía en diálogos progresivos: él conduce la clase, la cierra y te da una devolución con lo que aprendiste. Cada clase queda guardada en tu historial.</p>
+    <h1>Aprendé conversando</h1>
+    <p class="pc-lead">Tu profesor guía cada diálogo, evalúa tus respuestas y registra una devolución. Usá esa devolución para reforzar lo que necesitás y volvé a conversar.</p>
   </div>
   <div class="pc-tabs" role="tablist">
-    <button type="button" class="pc-tab is-active" data-tab="ruta" role="tab" aria-selected="true">📚 Mi ruta</button>
-    <button type="button" class="pc-tab" data-tab="historial" role="tab" aria-selected="false">🗂️ Mi historial</button>
+    <button type="button" class="pc-tab is-active" data-tab="ruta" role="tab" aria-selected="true">Mis conversaciones</button>
+    <button type="button" class="pc-tab" data-tab="historial" role="tab" aria-selected="false">Mi historial</button>
   </div>
 </header>
 
+<p class="pc-learning-link"><a href="/dashboard.php#adaptive-plan">Ver mi ruta de refuerzo y evolución →</a></p>
 <!-- Ruta de clases -->
 <div id="pc-ruta" class="pc-panel">
   <div class="pc-levelbar">
@@ -56,5 +57,6 @@
   <p id="pd-status" class="pd-status" role="status" aria-live="polite"></p>
 </div>
 <p class="fine">Tus respuestas se procesan con OpenAI para generar las del profesor. Las clases (diálogo y devolución) se guardan en tu cuenta para que puedas repasarlas. No incluyas datos personales. La IA puede equivocarse y no reemplaza a un docente.</p>
+<style>.pc-learning-link{margin:0 0 18px}.pc-learning-link a{font-weight:650;text-underline-offset:4px}</style>
 </section>
 <script src="/assets/profesor-clase.js?v=1" defer></script>
