@@ -116,3 +116,42 @@ body{background:#fafafa;color:var(--ink);font-size:14px}.shell{max-width:1680px}
 
 /* Compact dialogue navigation, intentionally text-only. */
 .academy-workspace .route-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));align-items:start;gap:12px}.academy-workspace .route-unit{padding:13px;align-self:start;min-width:0}.academy-workspace .dialogue-choice{padding:10px 12px;gap:3px;min-height:0;border:1px solid #e0e5ec;border-radius:8px;background:#fff;box-shadow:none}.academy-workspace .dialogue-choice strong{font-size:13px;line-height:1.35}.academy-workspace .dialogue-choice span{font-size:12px;line-height:1.4}.academy-workspace .dialogue-choice small{font-size:10px;color:#64748b}.academy-workspace .dialogue-choice.dialogue-selected{background:#eaf1fa;border-color:#89a6c8}.academy-workspace .dialogue-choice .lesson-photo{display:none!important}@media(max-width:680px){.academy-workspace .route-list{grid-template-columns:minmax(0,1fr)}}
+
+/* Compact editorial study sheet: ordered reading, shared surface, restrained imagery. */
+.lesson-guide-v2{width:100%;max-width:1080px;margin-inline:auto;min-width:0;box-sizing:border-box}
+.lesson-guide-v2 .lesson-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);align-items:center;gap:20px;padding:18px 22px;margin:0 0 14px;min-height:0}
+.lesson-guide-v2 .lesson-hero-main{min-width:0}
+.lesson-guide-v2 .lesson-hero h3{font-size:clamp(20px,2vw,27px);margin:5px 0;line-height:1.2}
+.lesson-guide-v2 .lesson-hero .lesson-objective{font-size:13px;margin:5px 0}
+.lesson-guide-v2 .lesson-dialogue-label{font-size:11px;margin-top:5px}
+.lesson-guide-v2 .lesson-hero-stats{margin-top:9px;padding:8px 0 0;gap:3px 10px}
+.lesson-guide-v2 .lesson-hero-stats small{font-size:10px}
+.lesson-guide-v2 .lesson-hero-stats strong{font-size:15px}
+.lesson-guide-v2 .lesson-hero .lesson-photo{border:0!important;align-self:center}
+.lesson-guide-v2 .lesson-study-flow{display:grid;grid-template-columns:minmax(0,1fr);gap:0;background:#fff;border:1px solid #dfe5ed;border-radius:12px;overflow:hidden}
+.lesson-guide-v2 .lesson-study-flow>.lesson-card{grid-column:1/-1;min-width:0;margin:0;padding:14px 20px;border:0;border-bottom:1px solid #e4e9ef;border-radius:0;box-shadow:none;background:white}
+.lesson-guide-v2 .lesson-study-flow>.lesson-card:last-child{border-bottom:0}
+.lesson-guide-v2 .lesson-study-flow .lesson-card-heading{gap:8px;padding:0;border:0;margin:0 0 9px}
+.lesson-guide-v2 .lesson-study-flow .lesson-card-heading h4{font-size:15px;margin:0}
+.lesson-guide-v2 .lesson-study-flow .lesson-card-index{height:24px;width:24px;font-size:11px}
+.lesson-guide-v2 .lesson-study-flow .lesson-theory-en{font-size:15px;line-height:1.55;margin:0 0 5px;max-width:90ch}
+.lesson-guide-v2 .lesson-study-flow .lesson-theory-es{font-size:12px;line-height:1.5;margin:0;max-width:100ch}
+.lesson-guide-v2 .lesson-study-flow .lesson-formula{margin:0;font-size:17px;padding:10px 14px;line-height:1.4}
+.lesson-guide-v2 .lesson-study-flow .lesson-examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.lesson-guide-v2 .lesson-study-flow .lesson-example{padding:9px 12px;border-radius:7px;min-width:0}
+.lesson-guide-v2 .lesson-study-flow .lesson-example-en{font-size:14px;line-height:1.45}
+.lesson-guide-v2 .lesson-study-flow .lesson-example-es{font-size:12px;line-height:1.35;margin-top:3px}
+.lesson-guide-v2 .lesson-study-flow .lesson-error-line,.lesson-guide-v2 .lesson-study-flow .lesson-correct-line{padding:6px 0;margin:0}
+.lesson-guide-v2 .lesson-study-flow .lesson-vocabulary{gap:6px}
+.lesson-guide-v2 .lesson-study-flow .lesson-vocabulary>div{padding:6px 10px;flex:1 1 130px;min-width:0}
+.lesson-guide-v2 .lesson-study-flow>.lesson-practice-card{background:#f4f7fb}
+.lesson-guide-v2 .lesson-practice-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,230px);align-items:center;gap:14px}
+.lesson-guide-v2 .lesson-practice-body:not(:has(.lesson-photo)){grid-template-columns:minmax(0,1fr)}
+.lesson-guide-v2 .lesson-practice-text{min-width:0}
+.lesson-guide-v2 .lesson-practice-text h5{margin:0 0 5px;font-size:17px}
+.lesson-guide-v2 .lesson-practice-text p{margin:3px 0;font-size:13px;line-height:1.5}
+.lesson-guide-v2 .lesson-oral-task{font-weight:550;color:#17365b}
+.lesson-guide-v2 .lesson-stages{margin-top:8px}
+.lesson-guide-v2 .lesson-recap{margin-top:16px}
+.lesson-guide-v2 .lesson-outcome{padding:14px 18px;margin-top:12px}
+@media(max-width:760px){.lesson-guide-v2 .lesson-hero{grid-template-columns:minmax(0,1fr);padding:15px;gap:12px}.lesson-guide-v2 .lesson-study-flow>.lesson-card{padding:12px 14px}.lesson-guide-v2 .lesson-study-flow .lesson-examples{grid-template-columns:minmax(0,1fr)}.lesson-guide-v2 .lesson-practice-body{grid-template-columns:minmax(0,1fr)}}
