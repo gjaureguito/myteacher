@@ -39,6 +39,10 @@ jobs:
         run: |
           php -l src/dialogue_provider_sessions.php
           php -l src/dialogue_realtime.php
+          php -l public/api/student-voice.php
+          php -l public/student-voice.php
+          php -l src/views/student_voice.php
+          node --check public/assets/student-voice.js
           php -l src/dialogue_supervisor.php
           php -l scripts/dialogue-voice-supervisor.php
           php tests/dialogue_supervisor_test.php
