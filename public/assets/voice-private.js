@@ -201,7 +201,7 @@ function renderRoute(plan){
  paragraph(target,'p','Nivel '+plan.level+' · '+plan.visited+' de '+plan.total+' unidades estudiadas','route-progress');
  const meter=document.createElement('progress');meter.max=plan.total;meter.value=plan.visited;meter.setAttribute('aria-label','Unidades estudiadas');target.append(meter);
  const auto=document.createElement('button');auto.type='button';auto.className='route-auto';auto.textContent='Seguir recomendación de Emma';auto.disabled=busy||!!id||ended||selectedDialogue===null;auto.onclick=()=>{selectedDialogue=null;expandedUnit=null;void previewGuide();};target.append(auto);
- paragraph(target,'p','32 diálogos por nivel. Elegí una unidad para explorar sus situaciones de conversación.','muted');
+ paragraph(target,'p','32 diálogos por nivel. Emma selecciona las situaciones según tu progreso.','muted');
  const list=document.createElement('ol');list.className='route-list dialogue-route';
  for(const unit of plan.route){
   const item=document.createElement('li');item.className='route-unit'+(unit.current?' route-current':'');
@@ -214,7 +214,7 @@ function renderRoute(plan){
   toggle.onclick=()=>{expandedUnit=choices.hidden?unit.id:null;choices.hidden=!choices.hidden;toggle.setAttribute('aria-expanded',String(!choices.hidden));};
   for(const d of unit.dialogues||[]){
    const button=document.createElement('button');button.type='button';button.className='dialogue-choice'+(d.selected?' dialogue-selected':'');button.setAttribute('aria-pressed',String(!!d.selected));
-   button.disabled=busy||!!id||ended;
+   button.disabled=adaptiveMode||busy||!!id||ended;
    paragraph(button,'strong',d.title);paragraph(button,'span',d.description);paragraph(button,'small',d.selected?'Seleccionado':d.studied?'Practicado · disponible para repasar':'Nuevo');
    button.onclick=()=>{selectedDialogue=d.id;expandedUnit=unit.id;void previewGuide();};choices.append(button);
   }
@@ -336,17 +336,52 @@ function renderGuide(target,plan,summary){
  }
  if(!plan&&!summary?.theory?.length)paragraph(target,'p','No hay guía teórica para esta conversación anterior.');
 }
+let placementProfile=null,adaptiveMode=false,placementBusy=false;
+const placementHost=document.getElementById('private-placement');
+function showPlacement(questions,profile){
+ if(!placementHost)return;
+ placementHost.replaceChildren();
+ paragraph(placementHost,'h2','Evaluación de nivel');
+ if(profile){
+  paragraph(placementHost,'strong','Nivel inicial estimado: '+profile.level,'placement-level');
+  paragraph(placementHost,'p',profile.feedback);
+  for(const p of profile.priorities||[])paragraph(placementHost,'p','• '+p,'muted');
+ }
+ paragraph(placementHost,'p','Respondé en inglés, sin traductor. Podés dejar en blanco las preguntas que no comprendas. El resultado orienta la ruta; no certifica pronunciación ni comprensión auditiva.','muted');
+ const form=document.createElement('form');form.className='placement-form';form.hidden=!!profile;
+ const fields=[];
+ for(const [i,q] of questions.entries()){
+  const label=document.createElement('label');label.textContent=(i+1)+'. '+q.prompt;
+  const field=document.createElement('textarea');field.rows=2;field.maxLength=600;field.lang='en';field.placeholder='Your answer…';label.append(field);form.append(label);fields.push(field);
+ }
+ const submit=document.createElement('button');submit.type='submit';submit.className='primary';submit.textContent='Evaluar mi nivel';form.append(submit);
+ const message=paragraph(form,'p','','muted');message.setAttribute('role','status');
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();if(placementBusy||busy||id)return;
+  placementBusy=true;submit.disabled=true;start.disabled=true;message.textContent='Emma está evaluando tus respuestas…';
+  try{const data=await request({action:'placement_submit',answers:fields.map(f=>f.value)});placementProfile=data.profile;adaptiveMode=true;selectedDialogue=null;expandedUnit=null;showPlacement(questions,placementProfile);await previewGuide();}
+  catch(e){message.textContent=e.message;}
+  finally{placementBusy=false;submit.disabled=false;if(!busy&&!id&&!ended)start.disabled=start.dataset.enabled!=='1'||!placementProfile;}
+ });
+ if(profile){const retake=document.createElement('button');retake.type='button';retake.textContent='Reevaluar nivel';retake.onclick=()=>{if(!busy&&!id&&!ended)form.hidden=!form.hidden;};placementHost.append(retake);}
+ placementHost.append(form);
+}
+async function loadPlacement(){
+ start.disabled=true;
+ try{const data=await request({action:'placement_status'});placementProfile=data.profile;adaptiveMode=true;showPlacement(data.questions,placementProfile);await previewGuide();}
+ catch(e){status.textContent='No se pudo cargar la evaluación: '+e.message;}
+}
 async function previewGuide(){
  if(busy||id||ended)return;
  const version=++previewVersion;previewPending=true;start.disabled=true;
  try{
-  const data=await request({action:'curriculum',level:levelSelect?.value||'B1',seconds:Number(durationSelect?.value||300),dialogue:selectedDialogue});
-  if(version===previewVersion&&!busy&&!id&&!ended)updateClassPlan(data.plan);
- }catch(e){if(version===previewVersion&&!busy&&!id&&!ended)status.textContent='No se pudo cargar la ruta: '+e.message;}finally{if(version===previewVersion){previewPending=false;if(!busy&&!id&&!ended)start.disabled=start.dataset.enabled!=='1';}}
+  const data=await request(adaptiveMode?{action:'adaptive',seconds:Number(durationSelect?.value||300)}:{action:'curriculum',level:levelSelect?.value||'B1',seconds:Number(durationSelect?.value||300),dialogue:selectedDialogue});
+  if(version===previewVersion&&!busy&&!id&&!ended){if(data.plan){if(levelSelect)levelSelect.value=data.plan.level;updateClassPlan(data.plan);status.textContent='Emma ha seleccionado tu próxima clase.';}else{status.textContent='Completá la evaluación inicial para iniciar tu ruta.';document.getElementById('private-route')?.replaceChildren(document.createTextNode('Tu ruta se generará después de la evaluación.'));}}
+ }catch(e){if(version===previewVersion&&!busy&&!id&&!ended)status.textContent='No se pudo cargar la ruta: '+e.message;}finally{if(version===previewVersion){previewPending=false;if(!busy&&!id&&!ended)start.disabled=start.dataset.enabled!=='1'||(adaptiveMode&&!placementProfile);}}
 }
 levelSelect?.addEventListener('change',()=>{selectedDialogue=null;expandedUnit=null;void previewGuide();});
 durationSelect?.addEventListener('change',()=>void previewGuide());
-void previewGuide();
+void loadPlacement();
 const turns=new Map();
 
 let activePlan=null;
@@ -527,7 +562,7 @@ async function evaluateLesson(call){
   const data=await request({action:'evaluate',id:call,turns:complete});
   learningResult.replaceChildren();renderLesson(learningResult,data.summary);learningResult.scrollIntoView({block:'nearest',behavior:'smooth'});annotateLive(data.summary);
   learningStatus.textContent='Lección guardada. Evaluación orientativa basada en la transcripción.';
-  try{const upcoming=await request({action:'curriculum',level:activePlan?.level||levelSelect?.value||'B1',seconds:activePlan?.seconds||Number(durationSelect?.value||300)});renderRoute(upcoming.plan);}catch(e){diagnostic('Ruta de aprendizaje: '+e.message);}
+  try{const upcoming=await request({action:'adaptive',seconds:activePlan?.seconds||Number(durationSelect?.value||300)});if(upcoming.plan)renderRoute(upcoming.plan);}catch(e){diagnostic('Ruta de aprendizaje: '+e.message);}
   await loadLearning();
  }catch(e){learningResult.hidden=false;learningResult.textContent='Evaluación no disponible. No se asignó un resultado de aprendizaje.';learningStatus.textContent='No se pudo guardar la evaluación: '+e.message;}
 }
@@ -644,7 +679,7 @@ start.addEventListener('click',async()=>{
   const offer=await pc.createOffer();await pc.setLocalDescription(offer);
   status.textContent='Conectando con Emma…';
   const seconds=Number(document.getElementById('private-duration')?.value||60);diagnostic('Duración solicitada: '+seconds+' s');
-  const result=await request({action:'start',sdp:offer.sdp,seconds,level:levelSelect?.value||'B1',dialogue:selectedDialogue,speed:teacherSpeed()});
+  const result=await request({action:'start',sdp:offer.sdp,seconds,level:levelSelect?.value||'B1',dialogue:adaptiveMode?null:selectedDialogue,speed:teacherSpeed(),adaptive:adaptiveMode});
   id=result.id;activePlan=result.plan;updateClassPlan(activePlan);
   if(ended){await finish();return;}
   await pc.setRemoteDescription({type:'answer',sdp:result.sdp});
