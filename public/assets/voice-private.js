@@ -24,28 +24,43 @@ function scheduleResume(){
 }
 resumeButton.onclick=()=>resumeExplanation(false);
 
-let readingResponse=null,readingTurn=null;
+let readingResponse=null,readingTurn=null,readingTimer=null,readingStarted=0,readingIndex=-1;
 function clearReading(){
- if(readingTurn)readingTurn.words.classList.remove('reading-block-active');
- readingTurn=null;readingResponse=null;
+ clearInterval(readingTimer);readingTimer=null;
+ if(readingTurn)readingTurn.words.querySelectorAll('.reading-block-active').forEach(n=>n.classList.remove('reading-block-active'));
+ readingTurn=null;readingResponse=null;readingStarted=0;readingIndex=-1;
 }
 function revealReading(node){
  const viewport=node.closest('#private-transcript');
  if(viewport&&viewport.scrollHeight>viewport.clientHeight){
   const r=node.getBoundingClientRect(),v=viewport.getBoundingClientRect();
-  if(r.top<v.top+10||r.top>v.bottom-30)viewport.scrollTop+=r.top-v.top-35;
+  if(r.top<v.top+10||r.bottom>v.bottom-12)viewport.scrollTop+=r.top-v.top-35;
  }
+}
+function paintReading(){
+ if(!liveSpeaking||!readingTurn||!readingStarted)return;
+ const blocks=[...readingTurn.words.querySelectorAll('.teaching-block')];if(!blocks.length)return;
+ const rate=120*teacherSpeed();
+ let budget=Math.max(0,(performance.now()-readingStarted)/60000*rate),index=0;
+ for(let k=0;k<blocks.length;k++){
+  index=k;const words=blocks[k].querySelectorAll('.sentence-audio-text');
+  const length=[...words].reduce((sum,n)=>sum+n.textContent.trim().split(/\s+/).filter(Boolean).length+1,0);
+  if(budget<Math.max(1,length))break;budget-=Math.max(1,length);
+ }
+ index=Math.min(blocks.length-1,Math.max(readingIndex,index));
+ const changed=index!==readingIndex;readingIndex=index;
+ blocks.forEach((block,k)=>block.classList.toggle('reading-block-active',k===index));
+ if(changed)revealReading(blocks[index]);
 }
 function activateReading(turn){
  if(!turn)return;
- if(readingTurn&&readingTurn!==turn)readingTurn.words.classList.remove('reading-block-active');
- const changed=readingTurn!==turn;
- readingTurn=turn;turn.words.classList.add('reading-block-active');
- if(changed)revealReading(turn.words);
+ if(readingTurn&&readingTurn!==turn){readingTurn.words.querySelectorAll('.reading-block-active').forEach(n=>n.classList.remove('reading-block-active'));readingIndex=-1;}
+ readingTurn=turn;paintReading();
 }
 function startReading(response){
- clearReading();readingResponse=response||null;
+ clearReading();readingResponse=response||null;readingStarted=performance.now();
  if(response){const turn=[...turns.values()].reverse().find(t=>t.role==='emma'&&t.responseId===response);if(turn)activateReading(turn);}
+ readingTimer=setInterval(paintReading,200);
 }
 function trackReading(turn,event){
  if(turn.role!=='emma')return;
@@ -608,7 +623,7 @@ function renderTeachingText(node,raw,role,corrections=[],highlights=[],playable=
   else if(/^(?:remember|a common mistake|the correct form|be careful|important:)/i.test(sentence))next='remember';
   else if(/^(?:now[, ]+let(?:'|’)s practi[cs]e|let(?:'|’)s practi[cs]e|your turn|practice:|practise:|please (?:describe|say|tell|repeat)|can you (?:say|tell|describe|repeat))/i.test(sentence))next='practice';
   if(next){flush();kind=next;}
-  else if(pending.length>=2){flush();if(kind!=='example'&&kind!=='practice')kind='explanation';}
+  else if(pending.length>=2||pending.join(' ').split(/\s+/).length+sentence.split(/\s+/).length>30){flush();if(kind!=='example'&&kind!=='practice')kind='explanation';}
   pending.push(sentence);
  }
  flush();
