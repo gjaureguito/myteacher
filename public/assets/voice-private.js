@@ -132,7 +132,7 @@ function renderRoute(plan){
   for(const d of unit.dialogues||[]){
    const button=document.createElement('button');button.type='button';button.className='dialogue-choice'+(d.selected?' dialogue-selected':'');button.setAttribute('aria-pressed',String(!!d.selected));
    button.disabled=busy||!!id||ended;
-   button.append(lessonImage(d.title,unit.id,'thumbnail'));paragraph(button,'strong',d.title);paragraph(button,'span',d.description);paragraph(button,'small',d.selected?'Seleccionado':d.studied?'Practicado · disponible para repasar':'Nuevo');
+   paragraph(button,'strong',d.title);paragraph(button,'span',d.description);paragraph(button,'small',d.selected?'Seleccionado':d.studied?'Practicado · disponible para repasar':'Nuevo');
    button.onclick=()=>{selectedDialogue=d.id;expandedUnit=unit.id;void previewGuide();};choices.append(button);
   }
   description.append(choices);item.append(description);list.append(item);
