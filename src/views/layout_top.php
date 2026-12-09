@@ -84,10 +84,7 @@ $navCur = fn(string $p) => $path === $p ? ' aria-current="page"' : '';
     <a class="mtn-brand" href="<?= $u ? '/dashboard.php' : '/' ?>"><img class="mtn-brand-teacher" src="/assets/images/myteacher-icon-v2.png" width="48" height="48" alt="" decoding="async"><span><?= e(app_name()) ?></span></a>
 <?php if (!$u): ?>
     <nav class="mtn-nav" id="mtn-nav" aria-label="Principal">
-      <a href="/program.php"<?= $navCur('/program.php') ?>>El programa</a>
-      <a href="/library.php"<?= $navCur('/library.php') ?>>Biblioteca</a>
-      <a href="/situations.php"<?= $navCur('/situations.php') ?>>Situaciones</a>
-      <a href="/#precio">Precio</a>
+      <a href="/#como-funciona">Cómo funciona</a>
       <span class="mtn-nav-sep" aria-hidden="true"></span>
       <a class="mtn-login" href="/login.php"<?= $navCur('/login.php') ?>>Ingresar</a>
     </nav>
@@ -123,109 +120,9 @@ $navCur = fn(string $p) => $path === $p ? ' aria-current="page"' : '';
     <span><b><?= e($u['name']) ?></b><small><?= e($u['email']) ?></small></span>
   </a>
   <nav class="mt-sidebar-links" aria-label="Secciones de MyTeacher">
-    <label class="mt-nav-search">
-      <span class="mt-nav-search-title">Buscar un tema de refuerzo</span>
-      <input id="mt-side-search" type="search" placeholder="Ej. presente simple" autocomplete="off" aria-label="Buscar lecciones por título o tema">
-      <small id="mt-side-search-status" role="status" aria-live="polite"></small>
-    </label>
-    <a class="mt-professor-nav" href="/profesor.php"<?= $navCur('/profesor.php') ?>>
-      <svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>
-      <span><strong>Conversar con mi profesor</strong><small><?= tutor_dialog_access(current_user())?'Diálogo activo →':(tutor_enabled()?'Conocé tu profesor →':'Piloto · conversación pausada') ?></small></span>
-    </a>
-    <p class="mt-sidebar-heading">MI APRENDIZAJE</p>
-    <a href="/dashboard.php"<?= $navCur('/dashboard.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Mi espacio</span></a>
-    <a href="/dashboard.php#adaptive-plan"><span>Mi ruta de refuerzo</span></a>
-    <a href="/dashboard.php#my-progress"><span>Mi evolución</span></a>
-    <p class="mt-sidebar-heading">RECURSOS DE APOYO</p>
-<?php
-    // Desglose de los libros dentro del menú: Libros de estudio > nivel > capítulos.
-    require_once ROOT . '/src/study_book.php';
-    $menuBookCode = $path === '/book.php' ? (is_string($_GET['code'] ?? null) ? strtolower($_GET['code']) : 'a1') : '';
-    $menuBookChapter = $path === '/book.php' && is_string($_GET['chapter'] ?? null) ? $_GET['chapter'] : '';
-    $menuBooks = [];
-    $menuProgress = unit_progress((int) $u['id']);
-    foreach (q_all('SELECT id, slug, title, level_code, position FROM units WHERE is_published = 1 ORDER BY position, id') as $menuUnit) {
-        $menuBooks[$menuUnit['level_code']][] = $menuUnit;
-    }
-?>
-    <details class="mt-side-group" data-side-group="books"<?= $path === '/book.php' ? ' open' : '' ?>>
-      <summary<?= $path === '/book.php' ? ' class="is-current"' : '' ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Libros de refuerzo</span><svg class="mt-side-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
-      <div class="mt-side-tree">
-<?php foreach (['a1', 'a2', 'b1', 'b2', 'c1', 'c2'] as $menuCode): $menuLevel = study_level($menuCode); $menuIsLevel = $menuBookCode === $menuCode; ?>
-        <details class="mt-side-level" name="mt-book-levels"<?= $menuIsLevel ? ' open' : '' ?>>
-          <summary<?= $menuIsLevel ? ' class="is-current"' : '' ?>><b><?= e(strtoupper($menuCode)) ?></b><span title="<?= e($menuLevel['title'] ?? '') ?>"><?= e($menuLevel['title'] ?? '') ?></span><svg class="mt-side-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
-          <ol>
-            <li><a href="/book.php?code=<?= e($menuCode) ?>"<?= $menuIsLevel && $menuBookChapter === '' ? ' aria-current="page"' : '' ?>><span>Guía de estudio y proyecto</span></a></li>
-<?php foreach ($menuBooks[$menuCode] ?? [] as $menuUnit): $menuOpen = can_access_unit($u, $menuUnit); $menuState = $menuProgress[(int) $menuUnit['id']] ?? ['total' => 0, 'solved' => 0]; $menuDone = $menuState['total'] > 0 && $menuState['solved'] >= $menuState['total']; ?>
-            <li><a href="/book.php?code=<?= e($menuCode) ?>&amp;chapter=<?= e($menuUnit['slug']) ?>"<?= $menuIsLevel && $menuBookChapter === $menuUnit['slug'] ? ' aria-current="page"' : '' ?><?= $menuOpen ? '' : ' class="is-locked" title="Con suscripción"' ?>><em><?= (int) $menuUnit['position'] ?></em><span><?= e($menuUnit['title']) ?></span><?php if ($menuDone): ?><span class="mt-side-complete" role="img" aria-label="Práctica del capítulo completada" title="Práctica del capítulo completada">✓</span><?php endif; ?><?php if (!$menuOpen): ?><svg class="mt-side-lock" viewBox="0 0 24 24" aria-label="Con suscripción"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><?php endif; ?></a></li>
-<?php endforeach; ?>
-          </ol>
-        </details>
-<?php endforeach; ?>
-      </div>
-    </details>
-    <details class="mt-side-group mt-side-group-extra" data-side-group="gramatica"<?= in_array($path, ['/grammar.php', '/grammar-cards.php'], true) ? ' open' : '' ?>>
-      <summary<?= in_array($path, ['/grammar.php', '/grammar-cards.php'], true) ? ' class="is-current"' : '' ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 19 6-14 6 14M6 15h8M17 8h5M19.5 8v11"/></svg><span>Consultar gramática</span><svg class="mt-side-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
-      <div class="mt-side-tree mt-side-quicklinks">
-        <a href="/grammar-cards.php"<?= $path === '/grammar-cards.php' ? ' aria-current="page"' : '' ?>>Fichas de reglas para repasar</a>
-      <?php foreach (['a1','a2','b1','b2','c1','c2'] as $gc): $gu = $menuBooks[$gc][0] ?? null; ?>
-      <?php if ($gu): ?><a href="/grammar.php?id=<?= (int) $gu['id'] ?>"><?= e(strtoupper($gc)) ?> · Primera unidad</a><?php endif; ?>
-<?php endforeach; ?>
-      </div>
-    </details>
-    <details class="mt-side-group mt-side-group-extra" data-side-group="practicas"<?= $path === '/review.php' ? ' open' : '' ?>>
-      <summary><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span>Ejercicios de refuerzo</span><svg class="mt-side-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
-      <div class="mt-side-tree mt-side-quicklinks">
-      <a href="/review.php?m=errores">Corregir errores</a>
-      <a href="/review.php?m=refuerzo">Reforzar aprendizajes</a>
-      <a href="/dashboard.php">Prácticas por nivel</a>
-      </div>
-    </details>
-    <a href="/video-learning.php?lesson=1"<?= $navCur('/video-learning.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg><span>Ejercitación con videos</span></a>
-    <p class="mt-sidebar-heading">RECURSOS</p>
-    <a href="/english-dialogues.php"<?= $navCur('/english-dialogues.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v12H9l-6 5zM7 8h10M7 12h7"/></svg><span>Diálogos con audio</span></a>
-
-    <a href="/library.php"<?= $navCur('/library.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C3.5 4.5 5.5 4 7.5 4S11 4.5 12 5.5V20c-1-1-2.5-1.5-4.5-1.5S3.5 19 2 20zM22 5.5C20.5 4.5 18.5 4 16.5 4S13 4.5 12 5.5V20c1-1 2.5-1.5 4.5-1.5s4 .5 5.5 1.5z"/></svg><span>Biblioteca</span></a>
-    <details class="mt-side-group mt-side-group-extra" data-side-group="dialogos-reales"<?= $path === '/life-dialogues.php' ? ' open' : '' ?>>
-      <summary<?= $path === '/life-dialogues.php' ? ' class="is-current"' : '' ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 9 9 0 0 1-4-.9L3 21l1.8-5A8.4 8.4 0 1 1 21 11.5z"/></svg><span>Diálogos reales</span><svg class="mt-side-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
-      <div class="mt-side-tree">
-<?php
-    // Usar el catálogo real de diálogos sin duplicar situaciones ni inventar enlaces.
-    $dialogueMenu = [];
-    try {
-        foreach (q_all('SELECT slug, level_code, title FROM life_dialogues ORDER BY level_code, slug') as $dialogueRow) {
-            $dialogueMenu[strtoupper((string) $dialogueRow['level_code'])][] = $dialogueRow;
-        }
-    } catch (Throwable $menuError) {
-        // La tabla puede no existir hasta la primera visita al simulador.
-    }
-    $activeDialogueLevel = strtoupper((string) ($_GET['level'] ?? ''));
-    $activeDialogueSlug = (string) ($_GET['scene'] ?? '');
-    if ($activeDialogueSlug && !$activeDialogueLevel) {
-        foreach ($dialogueMenu as $code => $items) {
-            foreach ($items as $item) if ($item['slug'] === $activeDialogueSlug) $activeDialogueLevel = $code;
-        }
-    }
-?>
-<?php foreach (['A1','A2','B1','B2','C1','C2'] as $dialogueLevel): ?>
-        <details class="mt-side-level" name="mt-dialogue-levels"<?= $path === '/life-dialogues.php' && $activeDialogueLevel === $dialogueLevel ? ' open' : '' ?>>
-          <summary><b><?= e($dialogueLevel) ?></b><span>Nivel <?= e($dialogueLevel) ?></span><svg class="mt-side-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
-          <ol>
-            <li><a href="/life-dialogues.php?level=<?= e($dialogueLevel) ?>">Todas las situaciones</a></li>
-<?php foreach ($dialogueMenu[$dialogueLevel] ?? [] as $dialogueItem): ?>
-            <li><a href="/life-dialogues.php?level=<?= e($dialogueLevel) ?>&amp;scene=<?= rawurlencode((string) $dialogueItem['slug']) ?>"<?= $path === '/life-dialogues.php' && $activeDialogueSlug === $dialogueItem['slug'] ? ' aria-current="page"' : '' ?>><span><?= e($dialogueItem['title']) ?></span></a></li>
-<?php endforeach; ?>
-          </ol>
-        </details>
-<?php endforeach; ?>
-      </div>
-    </details>
-    <a href="/tutor.php"<?= $navCur('/tutor.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 0M8 5v3c0 5-2 8-5 10M5 12c1 2 4 4 7 5M13 20l5-12 5 12M15 16h6"/></svg><span>Diccionario</span></a>
-    <a href="/glossary.php"<?= $navCur('/glossary.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg><span>Mi glosario</span></a>
-    <p class="mt-sidebar-heading">MI PROGRESO</p>
-    <a href="/learning-path.php"<?= $navCur('/learning-path.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Unidades y certificados</span></a>
-    <a href="/stats.php"<?= $navCur('/stats.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20V8"/></svg><span>Estadísticas</span></a>
-    <a href="/placement.php"<?= $navCur('/placement.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>Test de nivel</span></a>
+    <p class="mt-sidebar-heading">CLASES PARTICULARES</p>
+    <a class="mt-professor-nav" href="/profesor.php"<?= $navCur('/profesor.php') ?>><span><strong>Mi profesor IA</strong><small><?= tutor_dialog_access($u) ? 'Iniciar o continuar clases' : 'Consultar disponibilidad' ?></small></span></a>
+    <a href="/profesor.php#historial"><span>Historial y devoluciones</span></a>
     <p class="mt-sidebar-heading">CUENTA</p>
     <a href="/account.php"<?= $navCur('/account.php') ?>><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Mi cuenta</span></a>
     <?php if (is_admin($u)): ?><a href="/admin/"><svg class="mt-side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h7"/></svg><span>Administración</span></a><?php endif; ?>
@@ -233,9 +130,8 @@ $navCur = fn(string $p) => $path === $p ? ' aria-current="page"' : '';
   </nav>
 <?php if (!$fullAccess): ?>
   <div class="mtn-upsell">
-    <b>Estás en la demo gratuita</b>
-    <span>Desbloqueá todas las unidades, situaciones y talleres.</span>
-    <a href="/account.php">Ver plan completo →</a>
+    <b>Mi cuenta</b>
+    <a href="/account.php">Consultar estado del servicio →</a>
   </div>
 <?php endif; ?>
 </aside>
