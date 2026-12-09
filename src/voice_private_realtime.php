@@ -3,7 +3,19 @@ declare(strict_types=1);
 require_once __DIR__.'/voice_academy.php';
 require_once __DIR__.'/voice_private_learning.php';
 require_once __DIR__.'/voice_private_curriculum.php';
+// Production pilot is intentionally disabled until cross-account and provider tests pass.
+const EMMA_ACCOUNT_PILOT_READY = false;
+function private_voice_account_pilot(): bool {
+    return EMMA_ACCOUNT_PILOT_READY && env('VOICE_STAGING','0') !== '1'
+        && env('EMMA_ACCOUNT_PILOT','0') === '1';
+}
+function private_voice_account_authorized(): bool {
+    if (!private_voice_account_pilot() || !is_https()) return false;
+    $user = current_user();
+    return $user && tutor_free_access($user);
+}
 function private_voice_authenticated(): bool {
+    if (env('VOICE_STAGING','0') !== '1') return private_voice_account_authorized();
     if(env('VOICE_STAGING')!=='1'||env('VOICE_TEST_PRIVATE_ACCESS')!=='1'||!is_https())return false;
     $secret=getenv('VOICE_TEST_PASSWORD');$hash=(string)env('VOICE_TEST_PASSWORD_HASH','');
     $plain=is_string($secret)&&strlen($secret)>=20&&strlen($secret)<=128;
@@ -24,6 +36,11 @@ function private_voice_assert_owner(string $id): void {
     if (!q_one('SELECT id FROM voice_private_call WHERE id=? AND user_id=?', [$id, private_voice_account_id()])) throw new RuntimeException('Call not found');
 }
 function private_voice_db_guard(): void {
+    if (private_voice_account_pilot()) {
+        $expected = env('EMMA_ACCOUNT_DB_NAME','');
+        if ($expected === '' || str_starts_with($expected,'myteacher_voice_stage_') || db_is_sqlite() || q_val('SELECT DATABASE()') !== $expected) throw new RuntimeException('Unexpected pilot database');
+        return;
+    }
     $expected=env('VOICE_STAGING_DB_NAME','');
     if(env('VOICE_STAGING')!=='1'||!preg_match('/^myteacher_voice_stage_[a-z0-9_]+$/D',$expected)||db_is_sqlite()||q_val('SELECT DATABASE()')!==$expected)throw new RuntimeException('Not isolated staging');
 }
