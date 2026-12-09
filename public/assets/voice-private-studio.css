@@ -181,3 +181,5 @@ body{background:#fafafa;color:var(--ink);font-size:14px}.shell{max-width:1680px}
 
 /* Karaoke-style word tracking, without shifting surrounding text */
 .reading-word{border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.reading-word.reading-current{background:#c6ddff!important;color:#17365b!important;box-shadow:0 0 0 1px #91b6e8;outline:none}.sentence-audio-text.reading-current{background:transparent;box-shadow:none;padding-inline:0;font-weight:inherit}
+
+.academy-call-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:12px 0 0}.academy-call-actions button{width:100%;margin:0;box-sizing:border-box}.academy-call-actions button[hidden]{display:none!important}
