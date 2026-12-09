@@ -162,7 +162,12 @@ function lessonPhoto(topic,unitId){
 }
 function lessonImage(topic,unitId,kind){
  const figure=document.createElement('figure');figure.className='lesson-photo lesson-photo-'+kind;
- const img=document.createElement('img');img.src='/assets/images/'+lessonPhoto(topic,unitId);img.alt='Imagen ilustrativa del contexto de aprendizaje';img.loading='lazy';img.decoding='async';img.width=960;img.height=540;img.addEventListener('error',()=>figure.remove(),{once:true});
+ const img=document.createElement('img');img.src='/assets/images/'+lessonPhoto(topic,unitId);img.alt='Imagen ilustrativa del contexto de aprendizaje';img.loading='lazy';img.decoding='async';// Keep the original photograph's aspect ratio, including on wide monitors.
+ const limit=kind==='hero'?800:kind==='practice'?620:240;
+ const height=kind==='hero'?400:kind==='practice'?300:140;
+ figure.style.cssText='display:block!important;position:static!important;width:100%!important;max-width:'+limit+'px!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;margin:12px auto!important;overflow:visible!important;background:transparent!important;';
+ img.style.cssText='display:block!important;position:static!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:'+height+'px!important;min-height:0!important;min-width:0!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;margin:0 auto!important;border-radius:8px;';
+ img.addEventListener('error',()=>figure.remove(),{once:true});
  figure.append(img);
  return figure;
 }
