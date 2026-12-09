@@ -5,6 +5,24 @@ if(!room)return;
 const start=document.getElementById('private-start'),stop=document.getElementById('private-stop'),status=document.getElementById('private-status'),audio=document.getElementById('private-audio'),clock=document.getElementById('private-clock');
 let pc=null,stream=null,id=null,timer=null,busy=false,ended=false,qualityTimer=null;
 let replay=null,liveSpeaking=false,livePreparing=false;
+let voiceChannel=null,resumeTimer=null,resumeAttempts=0,resumePending=false,studentSpeaking=false,responseActive=false;
+const resumeButton=document.createElement('button');resumeButton.type='button';resumeButton.className='primary';resumeButton.textContent='Continuar explicación';resumeButton.disabled=true;resumeButton.style.marginTop='8px';audio.after(resumeButton);
+function cancelResume(){clearTimeout(resumeTimer);resumeTimer=null;resumePending=false;}
+function updateResume(){resumeButton.disabled=!id||ended||studentSpeaking||responseActive||liveSpeaking||livePreparing||voiceChannel?.readyState!=='open';}
+function resumeExplanation(automatic=false){
+ if(!id||ended||studentSpeaking||responseActive||liveSpeaking||livePreparing||voiceChannel?.readyState!=='open')return;
+ if(automatic&&resumeAttempts>=2)return;
+ cancelResume();if(automatic)resumeAttempts++;else resumeAttempts=0;
+ livePreparing=true;responseActive=true;updateResume();
+ try{voiceChannel.send(JSON.stringify({type:'response.create',response:{instructions:'Resume the current explanation or interview from the last unfinished thought without repeating the introduction. Use short complete sentences. Finish the interrupted sentence naturally, then continue the same topic. Do not restart the lesson or change its objective. If a question was already completed, ask the learner to respond instead of giving the answer.'}}));status.textContent='Emma está retomando la conversación…';diagnostic(automatic?'Recuperación automática de respuesta':'Continuación solicitada por el estudiante');}
+ catch(e){livePreparing=false;responseActive=false;updateResume();status.textContent='No se pudo retomar la explicación.';}
+}
+function scheduleResume(){
+ clearTimeout(resumeTimer);if(!resumePending||ended||!id||studentSpeaking||responseActive||liveSpeaking||livePreparing||resumeAttempts>=2)return;
+ resumeTimer=setTimeout(()=>{if(resumePending)resumeExplanation(true);},1200);
+}
+resumeButton.onclick=()=>resumeExplanation(false);
+
 let readingTimer=null,readingStart=0,readingResponse=null,readingTurn=null;
 function clearReading(){
  clearInterval(readingTimer);readingTimer=null;readingStart=0;readingResponse=null;
@@ -631,7 +649,7 @@ function showTranscript(event){
  if(!teacher||!liveSpeaking)transcript.scrollTop=transcript.scrollHeight;
 }
 function cleanup(){
- cancelReplay();clearReading();liveSpeaking=false;livePreparing=false;
+ cancelResume();voiceChannel=null;responseActive=false;studentSpeaking=false;resumeAttempts=0;cancelReplay();clearReading();liveSpeaking=false;livePreparing=false;updateResume();
  clearInterval(timer);timer=null;clearInterval(qualityTimer);qualityTimer=null;
  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
  if(pc)pc.close();pc=null;audio.srcObject=null;
@@ -671,13 +689,32 @@ async function startConversation(placement=false){
  const connection=pc;
  previousAudio=null;qualityTimer=setInterval(()=>void measureAudio(connection),5000);
  audio.playbackRate=1;audio.defaultPlaybackRate=1;audio.volume=0.8;
- pc.addEventListener('connectionstatechange',()=>diagnostic('WebRTC: '+connection.connectionState));
+ pc.addEventListener('connectionstatechange',()=>{diagnostic('WebRTC: '+connection.connectionState);if(!ended&&['disconnected','failed'].includes(connection.connectionState)){status.textContent='Conexión de audio interrumpida. Si no se recupera, finalizá la sesión.';}updateResume();});
  pc.addEventListener('iceconnectionstatechange',()=>diagnostic('ICE: '+connection.iceConnectionState));
   pc.ontrack=e=>{diagnostic('Audio remoto recibido');e.track.addEventListener('mute',()=>diagnostic('Audio remoto temporalmente silenciado'));e.track.addEventListener('unmute',()=>diagnostic('Audio remoto recuperado'));e.track.addEventListener('ended',()=>diagnostic('Pista remota finalizada'));audio.srcObject=e.streams[0]||new MediaStream([e.track]);audio.play().catch(()=>{});};
-  const dc=pc.createDataChannel('oai-events');
- dc.addEventListener('close',()=>diagnostic('Canal de eventos cerrado'));
- dc.addEventListener('error',()=>diagnostic('Error en canal de eventos'));
-  dc.onmessage=e=>{if(ended)return;try{const event=JSON.parse(e.data);if(event.type==='response.created'||event.type==='input_audio_buffer.speech_stopped'){livePreparing=true;cancelReplay();}if(event.type==='output_audio_buffer.started'){liveSpeaking=true;livePreparing=false;cancelReplay();startReading(event.response_id);}if(event.type==='output_audio_buffer.stopped'||event.type==='output_audio_buffer.cleared'){liveSpeaking=false;livePreparing=false;clearReading();}if(event.type==='response.done'&&event.response?.status!=='completed'){livePreparing=false;}showTranscript(event);if(event.type==='error')diagnostic('OpenAI: error de eventos');if(event.type==='output_audio_buffer.cleared')diagnostic('OpenAI: búfer de audio interrumpido');if(event.type==='response.done')diagnostic('Respuesta: '+String(event.response?.status||'desconocida')+' / '+String(event.response?.status_details?.reason||'sin motivo').slice(0,80));if(event.type==='response.done'){const r=event.response;const reason=r?.status_details?.reason;if(r?.status==='incomplete'||r?.status==='cancelled'||r?.status==='failed'){status.textContent='Respuesta interrumpida: '+(typeof reason==='string'?reason:r.status);}}else if(event.type==='input_audio_buffer.speech_started'){status.textContent='Emma está escuchando…';}else if(event.type==='input_audio_buffer.speech_stopped'){status.textContent='Emma está preparando su respuesta…';}else if(event.type==='output_audio_buffer.started'){status.textContent='Emma está hablando…';}else if(event.type==='output_audio_buffer.stopped'){status.textContent='Tu turno de hablar.';}}catch{}};
+  const dc=pc.createDataChannel('oai-events');voiceChannel=dc;
+ dc.addEventListener('close',()=>{diagnostic('Canal de eventos cerrado');cancelResume();updateResume();if(!ended)status.textContent='Se perdió el canal de conversación. Finalizá la sesión para guardar el progreso.';});
+ dc.addEventListener('error',()=>{diagnostic('Error en canal de eventos');cancelResume();updateResume();});
+ dc.onmessage=e=>{if(ended)return;try{
+  const event=JSON.parse(e.data),type=event.type;
+  if(type==='response.created'){responseActive=true;livePreparing=true;cancelReplay();}
+  if(type==='input_audio_buffer.speech_started'){studentSpeaking=true;cancelResume();resumeAttempts=0;status.textContent='Emma está escuchando…';}
+  if(type==='input_audio_buffer.speech_stopped'){studentSpeaking=false;cancelResume();livePreparing=true;cancelReplay();status.textContent='Emma está preparando su respuesta…';}
+  if(type==='output_audio_buffer.started'){liveSpeaking=true;livePreparing=false;cancelReplay();startReading(event.response_id);status.textContent='Emma está hablando…';}
+  if(type==='output_audio_buffer.stopped'||type==='output_audio_buffer.cleared'){liveSpeaking=false;livePreparing=false;clearReading();if(type==='output_audio_buffer.cleared')diagnostic('OpenAI: búfer de audio interrumpido');status.textContent=resumePending?'Recuperando explicación…':'Tu turno de hablar.';scheduleResume();}
+  showTranscript(event);
+  if(type==='response.done'){
+   const r=event.response;const reason=String(r?.status_details?.reason||'sin motivo').slice(0,100);
+   responseActive=false;livePreparing=false;
+   diagnostic('Respuesta: '+String(r?.status||'desconocida')+' / '+reason);
+   if(r?.status==='incomplete'||r?.status==='cancelled'||r?.status==='failed'){
+    status.textContent='Respuesta interrumpida: '+reason+'. Podés continuar la explicación.';
+    if(r.status==='incomplete'&&reason==='max_output_tokens'&&!studentSpeaking&&resumeAttempts<2){resumePending=true;scheduleResume();}
+   }else if(r?.status==='completed'){resumeAttempts=0;cancelResume();}
+  }
+  if(type==='error'){diagnostic('OpenAI: '+String(event.error?.code||event.error?.type||'error').slice(0,100));responseActive=false;livePreparing=false;cancelResume();status.textContent='Error de respuesta. Podés intentar continuar la explicación.';}
+  updateResume();
+ }catch(e){diagnostic('Error al procesar evento de voz');}};
   dc.onopen=()=>{diagnostic('Canal de eventos conectado');if(!ended)dc.send(JSON.stringify({type:'response.create',response:{instructions:placement?'Start the oral placement interview now. Greet briefly, ask one easy question and wait. Do not teach or give examples.':'Begin the assigned lesson with its theoretical teaching phase. Explain the objective, meaning, rule, and worked examples before any practice question. Teach in clear short chunks, follow the planned duration, and explicitly announce the transition to oral practice. Do not ask the student to choose a topic.'}}));};
   const offer=await pc.createOffer();await pc.setLocalDescription(offer);
   status.textContent='Conectando con Emma…';
