@@ -132,12 +132,39 @@ function renderRoute(plan){
   for(const d of unit.dialogues||[]){
    const button=document.createElement('button');button.type='button';button.className='dialogue-choice'+(d.selected?' dialogue-selected':'');button.setAttribute('aria-pressed',String(!!d.selected));
    button.disabled=busy||!!id||ended;
-   paragraph(button,'strong',d.title);paragraph(button,'span',d.description);paragraph(button,'small',d.selected?'Seleccionado':d.studied?'Practicado · disponible para repasar':'Nuevo');
+   button.append(lessonImage(d.title,unit.id,'thumbnail'));paragraph(button,'strong',d.title);paragraph(button,'span',d.description);paragraph(button,'small',d.selected?'Seleccionado':d.studied?'Practicado · disponible para repasar':'Nuevo');
    button.onclick=()=>{selectedDialogue=d.id;expandedUnit=unit.id;void previewGuide();};choices.append(button);
   }
   description.append(choices);item.append(description);list.append(item);
  }
  target.append(list);
+}
+function lessonPhoto(topic,unitId){
+ const t=String(topic||'').toLowerCase();
+ const scenes=[
+ [/airport|flight|airline|boarding|aeropuerto|vuelo/,'scene-airport.jpg'],
+ [/café|cafe|coffee|bakery|bakery|coffee shop|cafetería/,'scene-cafe.jpg'],
+ [/restaurant|dinner|lunch|meal|menu|food|comida/,'scene-restaurant.jpg'],
+ [/hotel|reception|accommodation|check.in/,'scene-hotel.jpg'],
+ [/family|sibling|parent|pet|relative|familia/,'scene-family.jpg'],
+ [/shopping|shop|supermarket|clothing|purchase|compras|price/,'scene-shopping.jpg'],
+ [/station|train|direction|neighbourhood|transport|bus|pharmacy|estación/,'scene-station.jpg'],
+ [/weekend|holiday|birthday|hobby|sport|leisure|party|vacation/,'scene-weekend.jpg'],
+ [/plan|future|goal|schedule|timetable|appointment|project/,'scene-plans.jpg'],
+ [/work|office|job|business|meeting|interview|career|negotiat|presentation|report|professional|colleague/,'scene-workday.jpg'],
+ [/routine|habit|daily life|morning|present simple/,'units/a1-present-simple.jpg'],
+ [/read|book|study|academic|research|learn|school|classmate/,'reading-room-v1.webp'],
+ [/conversation|introduc|question|friend|someone|language|discuss|debate|opinion/,'conversation-v2-1280.webp']
+ ];
+ for(const [pattern,filename] of scenes){if(pattern.test(t))return filename;}
+ if(unitId==='A1-02')return 'units/a1-present-simple.jpg';
+ return 'learning-together-v1.webp';
+}
+function lessonImage(topic,unitId,kind){
+ const figure=document.createElement('figure');figure.className='lesson-photo lesson-photo-'+kind;
+ const img=document.createElement('img');img.src='/assets/images/'+lessonPhoto(topic,unitId);img.alt='Imagen ilustrativa del contexto de aprendizaje';img.loading='lazy';img.decoding='async';img.width=960;img.height=540;img.addEventListener('error',()=>figure.remove(),{once:true});
+ figure.append(img);
+ return figure;
 }
 function guideCard(grid,number,title,kind=''){
  const section=document.createElement('section');section.className='lesson-card '+kind;
@@ -176,7 +203,7 @@ function renderGuide(target,plan,summary){
   paragraph(stats,'small','UNIDADES ESTUDIADAS');paragraph(stats,'strong',(plan.visited??0)+' / '+plan.total);
   paragraph(stats,'small',plan.completed+' objetivos demostrados');
   const progress=document.createElement('progress');progress.max=plan.total||1;progress.value=plan.visited??0;progress.setAttribute('aria-label','Unidades estudiadas');stats.append(progress);
-  hero.append(main,stats);target.append(hero);
+  hero.append(main,stats);target.append(hero);target.append(lessonImage(plan.title+' '+plan.objective,plan.id,'hero'));
   if(target===guide){const selection=document.getElementById('private-dialogue-selected');if(selection)selection.textContent=plan.dialogue?.title||plan.title;renderRoute(plan);}
   const grid=document.createElement('div');grid.className='lesson-guide-grid';target.append(grid);
   const theory=guideCard(grid,'01','Concepto de hoy','lesson-theory');
@@ -196,7 +223,7 @@ function renderGuide(target,plan,summary){
   }
   const vocab=guideCard(grid,'05','Vocabulario clave','lesson-vocab-card');guideVocabulary(vocab,plan.vocabulary);
   const practice=guideCard(grid,'06','Tu práctica con Emma','lesson-practice-card');
-  paragraph(practice,'h5',plan.dialogue?.title||plan.title);
+  practice.append(lessonImage(plan.dialogue?.title||plan.title,plan.id,'practice'));paragraph(practice,'h5',plan.dialogue?.title||plan.title);
   paragraph(practice,'p',plan.dialogue?.description||plan.theory?.oral_task||plan.objective);
   const stages=document.createElement('div');stages.className='lesson-stages';
   for(const name of ['Teoría','Práctica oral','Evaluación'])paragraph(stages,'span',name);practice.append(stages);
