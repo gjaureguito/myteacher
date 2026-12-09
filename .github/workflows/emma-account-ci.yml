@@ -1,0 +1,22 @@
+name: Emma account integration CI
+on:
+  push:
+    branches: [feature/emma-account-integration]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate PHP and JavaScript
+        run: |
+          for f in src/voice_*.php public/voice-test.php public/profesor.php public/api/voice-private.php scripts/voice-private-watchdog.php tests/emma_account_smoke.php; do php -l "$f" || exit 1; done
+          node --check public/assets/voice-private.js
+          node --check public/assets/voice-class-preview.js
+      - name: Test account boundaries
+        run: php tests/emma_account_smoke.php

@@ -2,6 +2,8 @@
 require dirname(__DIR__).'/src/bootstrap.php';
 $user=require_login();
 header('Cache-Control: no-store');
+require_once ROOT.'/src/voice_private_realtime.php';
+if(private_voice_account_authorized()){redirect('/voice-test.php');exit;}
 if(tutor_dialog_access($user)){render('tutor_clases',compact('user'),'Tu profesor con IA');exit;}
 $enrolled=(bool)q_one('SELECT user_id FROM tutor_members WHERE user_id=?',[$user['id']]);
 $quota=tutor_quota((int)$user['id']);

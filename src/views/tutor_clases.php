@@ -16,6 +16,13 @@
 
 <!-- Ruta de clases -->
 <div id="pc-ruta" class="pc-panel">
+  <?php if (is_admin($user) && tutor_free_access($user)): ?>
+  <div class="panel" style="margin-bottom:16px">
+    <h2>Emma · Diálogo automático</h2>
+    <p>Acceso privado al aula de voz original para pruebas del administrador. El historial de esta aula todavía es independiente de MyTeacher.</p>
+    <a class="btn" href="https://myteacher-voice-voice-testing.up.railway.app/voice-test.php">Abrir Emma</a>
+  </div>
+  <?php endif; ?>
   <div class="pc-levelbar">
     <label>Nivel <select id="pc-level"></select></label>
     <button class="btn" type="button" id="pc-next" disabled>Iniciar clase particular</button>
