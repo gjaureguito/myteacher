@@ -65,24 +65,13 @@
  levelSel.addEventListener('change', () => { level = levelSel.value; renderLessons(); });
  function nextInLevel() { const lv = catalog.levels.find(l => l.code === level); return lv.lessons.find(l => l.key === catalog.next) || lv.lessons.find(l => !l.times || l.best == null || l.best < 70) || null; }
  function renderLessons() {
-  const list = $('pc-lessons'), lv = catalog.levels.find(l => l.code === level), next = nextInLevel();
-  list.replaceChildren();
-  lv.lessons.forEach((l, i) => {
-   const li = el('li', 'pc-lesson' + (l.times ? ' is-done' : '') + (next && next.key === l.key ? ' is-next' : ''));
-   const num = el('span', 'pc-num', l.times ? '✓' : String(i + 1));
-   const body = el('div', 'pc-lbody'); body.append(el('strong', '', l.title), el('span', 'pc-lgoal', l.goal));
-   const meta = el('div', 'pc-lmeta');
-   if (l.times && l.best != null) meta.append(el('span', 'pc-badge', 'Mejor puntaje: ' + l.best + '/100'));
-   if (next && next.key === l.key) meta.append(el('span', 'pc-badge pc-badge-next', 'Próxima clase'));
-   const b = el('button', 'btn ' + (l.times ? 'btn-ghost' : ''), l.times ? 'Repetir' : 'Empezar'); b.type = 'button'; b.onclick = () => startLesson(l.key);
-   meta.append(b); li.append(num, body, meta); list.append(li);
-  });
+  const lv = catalog.levels.find(l => l.code === level), next = nextInLevel();
   const btn = $('pc-next');
   btn.disabled = false;
-  if (next) { btn.hidden = false; btn.textContent = (next.times ? 'Reforzar con mi profesor: ' : 'Empezar mi próxima clase: ') + next.title; btn.onclick = () => startLesson(next.key); }
+  if (next) { btn.hidden = false; btn.textContent = 'Iniciar clase particular'; btn.onclick = () => startLesson(next.key); }
   else {
    const idx = catalog.levels.findIndex(x => x.code === level), up = catalog.levels[idx + 1];
-   btn.hidden = !up; if (up) { btn.textContent = '🎉 Completaste ' + level + '. Pasar a ' + up.code; btn.onclick = () => { level = up.code; levelSel.value = level; renderLessons(); }; }
+   btn.hidden = false; btn.textContent = 'Iniciar clase particular'; btn.onclick = () => startLesson(lv.lessons[0].key);
   }
  }
 
@@ -228,7 +217,7 @@
   if (!catalog) await loadCatalog();
   try {
    const { classes } = await api({ action: 'history' }); ul.replaceChildren();
-   if (!classes.length) { ul.append(el('li', 'pc-empty', 'Todavía no terminaste ninguna clase. ¡Empezá la primera desde “Mi ruta”!')); return; }
+   if (!classes.length) { ul.append(el('li', 'pc-empty', 'Todavía no terminaste ninguna clase. Iniciá una clase particular para comenzar.')); return; }
    classes.forEach(c => {
     const li = el('li', 'pc-hitem'), b = el('button'); b.type = 'button';
     const d = c.finished_at ? new Date(c.finished_at.replace(' ', 'T') + 'Z').toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' }) : '';
