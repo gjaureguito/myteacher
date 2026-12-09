@@ -17,9 +17,9 @@
 <p><a href="/consumer-request.php">Botón de arrepentimiento</a> · <a href="/consumer-request.php">Botón de baja de servicio</a></p></footer>
 <?php if (current_user()): $bp = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH); $cur = fn($p) => in_array($bp, (array) $p, true) ? ' aria-current="page"' : ''; ?>
 <nav class="mtn-tabbar" aria-label="Accesos rápidos">
-  <a href="/dashboard.php"<?= $cur(['/dashboard.php', '/level.php', '/unit.php']) ?>><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Niveles</span></a>
-  <a href="/book.php"<?= $cur(['/book.php', '/grammar.php']) ?>><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Estudiar</span></a>
-  <a href="/review.php"<?= $cur('/review.php') ?>><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg><span>Repaso</span></a>
+  <a href="<?= tutor_dialog_access(current_user()) ? '/profesor.php' : '/english-dialogues.php' ?>"<?= $cur(['/profesor.php', '/english-dialogues.php']) ?>><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Conversar</span></a>
+  <a href="/dashboard.php#adaptive-plan"<?= $cur('/dashboard.php') ?>><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Mi ruta</span></a>
+  <a href="/review.php"<?= $cur('/review.php') ?>><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg><span>Refuerzo</span></a>
   <a href="/stats.php"<?= $cur('/stats.php') ?>><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg><span>Progreso</span></a>
   <a href="/account.php"<?= $cur('/account.php') ?>><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Cuenta</span></a>
 </nav>

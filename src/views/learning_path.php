@@ -1,9 +1,10 @@
 <link rel="stylesheet" href="/assets/certificates.css?v=1">
 <section class="wrap page mt-achievements">
   <p class="eyebrow">TU INGLÉS, PASO A PASO</p>
-  <h1>Mi ruta y certificados</h1>
+  <h1>Mis unidades y constancias</h1>
   <p>Reconocé lo que ya aprendiste y elegí tu próximo paso. Cada unidad completada suma conceptos a tu recorrido.</p>
   <p class="muted">Los conceptos se marcan como aprendidos al resolver todos los ejercicios de su unidad. Al completar todas las unidades publicadas de un nivel, recibís una constancia de finalización de MyTeacher.</p>
+  <p class="mt-return-dialogue"><a href="/dashboard.php#adaptive-plan">Mi ruta personalizada</a><span aria-hidden="true"> · </span><a href="<?= tutor_dialog_access(current_user()) ? '/profesor.php' : '/english-dialogues.php' ?>">Volver a conversar →</a></p>
   <nav class="mt-path-links" aria-label="Niveles de mi ruta"><?php foreach ($pathLevels as $level): ?><a href="#path-<?= e($level['code']) ?>"><?= e(strtoupper($level['code'])) ?></a><?php endforeach; ?></nav>
   <?php foreach ($pathLevels as $level): $certificate = $certificates[$level['code']] ?? null; ?>
   <section class="mt-path-level" id="path-<?= e($level['code']) ?>">

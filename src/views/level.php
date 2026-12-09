@@ -1,5 +1,6 @@
 <section class="wrap page" style="--lv: <?= e($color) ?>">
-  <p class="crumbs"><a href="/dashboard.php">Mis niveles</a> / <?= e(strtoupper($level['code'])) ?></p>
+  <p class="crumbs"><a href="/dashboard.php">Mi aprendizaje</a> / <?= e(strtoupper($level['code'])) ?></p>
+  <p class="mt-return-dialogue"><a href="/dashboard.php#adaptive-plan">Mi ruta personalizada</a><span aria-hidden="true"> · </span><a href="<?= tutor_dialog_access(current_user()) ? '/profesor.php' : '/english-dialogues.php' ?>">Volver a conversar →</a></p>
   <header class="level-head">
     <img src="/assets/images/levels/<?= e($level['code']) ?>.svg" width="96" height="96" alt="Nivel <?= e(strtoupper($level['code'])) ?>">
     <div>
@@ -12,7 +13,7 @@
   <link rel="stylesheet" href="/assets/roadmap.css?v=1">
   <section class="mt-roadmap" aria-labelledby="unit-roadmap-heading">
     <p class="eyebrow">RUTA DE APRENDIZAJE · <?= e(strtoupper($level['code'])) ?></p>
-    <h2 id="unit-roadmap-heading">Tu recorrido por las unidades</h2>
+    <h2 id="unit-roadmap-heading">Contenidos de refuerzo del nivel</h2>
     <p class="mt-roadmap-subtitle">Cada parada lleva a su unidad de estudio. El estado se basa en ejercicios resueltos y se actualiza con tu práctica.</p>
     <ol class="mt-unit-roadmap">
     <?php $nextOpenFound=false; foreach ($units as $un):

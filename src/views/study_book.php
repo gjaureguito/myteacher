@@ -61,7 +61,8 @@
 }
 </style>
 <section class="wrap page book-page">
-  <nav class="crumbs" aria-label="Ruta"><a href="/dashboard.php">Mis niveles</a> / <a href="/level.php?code=<?= e($code) ?>"><?= e(strtoupper($code)) ?></a> / <a href="/book.php?code=<?= e($code) ?>">Libro de estudio</a></nav>
+  <nav class="crumbs" aria-label="Ruta"><a href="/dashboard.php">Mi aprendizaje</a> / <a href="/level.php?code=<?= e($code) ?>"><?= e(strtoupper($code)) ?></a> / <a href="/book.php?code=<?= e($code) ?>">Libro de estudio</a></nav>
+  <p class="mt-return-dialogue"><a href="/dashboard.php#adaptive-plan">Mi ruta personalizada</a><span aria-hidden="true"> · </span><a href="<?= tutor_dialog_access(current_user()) ? '/profesor.php' : '/english-dialogues.php' ?>">Volver a conversar →</a></p>
   <header class="book-cover">
     <p class="eyebrow">MYTEACHER · LIBRO DE ESTUDIO <?= e(strtoupper($code)) ?></p>
     <h1><?= e($chapterUnit ? $chapterUnit['title'] : $book['title']) ?></h1>

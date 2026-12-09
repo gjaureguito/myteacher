@@ -15,7 +15,7 @@ $first = explode(' ', $u['name'])[0];
     <div>
       <p class="eyebrow">TU ESPACIO DE APRENDIZAJE</p>
       <h1><span data-greet>Hola</span>, <?= e($first) ?></h1>
-      <p class="muted">Seguí tu ruta, practicá y mirá cómo avanzás, todo desde acá.</p>
+      <p class="muted">Tu inglés crece conversación a conversación.</p>
     </div>
     <div class="dash-hero-side">
       <span class="pill <?= $full ? 'pill-ok' : 'pill-demo' ?>"><?= e(sub_label($u)) ?></span>
@@ -23,6 +23,184 @@ $first = explode(' ', $u['name'])[0];
     </div>
   </header>
   <?php trial_notice($u); ?>
+  <nav class="mt-dialog-nav" aria-label="Espacio de aprendizaje"><a href="#dialog-start">Conversar</a><a href="#adaptive-plan">Mi ruta</a><a href="#my-progress">Mi evolución</a><a href="#resources">Biblioteca</a></nav>
+  <section id="dialog-start" class="mt-dialog-hero">
+    <div><p class="eyebrow">TU CLASE EMPIEZA CON UNA CONVERSACIÓN</p><h2>Speak. Learn. Grow.</h2><p>Dialogá con tu profesor IA, recibí una devolución y descubrí qué necesitás practicar. Tu próxima conversación es el punto de partida de tu aprendizaje.</p>
+    <?php if (tutor_dialog_access($u)): ?><a class="mt-dialog-button" href="/profesor.php">Empezar mi conversación <span aria-hidden="true">→</span></a><?php else: ?><p>El profesor IA todavía no está habilitado para esta cuenta.</p><a class="mt-dialog-button" href="/english-dialogues.php">Practicar con diálogos y audio →</a><?php endif; ?>
+    <a class="mt-dialog-secondary" href="/placement.php">Encontrá tu nivel</a></div>
+    <div class="mt-dialog-example" aria-label="Ejemplo de conversación"><small>MYTEACHER · EJEMPLO</small><p lang="en">What did you do yesterday?</p><p lang="en">I went to the supermarket.</p><p lang="en">Great! Tell me more about it.</p></div>
+  </section>
+  <div class="mt-dialog-cycle" aria-label="Método de aprendizaje"><div><b>01</b><strong>Conversá</strong><span>Usá el inglés en contexto.</span></div><div><b>02</b><strong>Descubrí</strong><span>Recibí tu evaluación.</span></div><div><b>03</b><strong>Reforzá</strong><span>Estudiá lo que necesitás.</span></div><div><b>04</b><strong>Volvé a conversar</strong><span>Aplicá lo aprendido.</span></div></div>
+  <div id="adaptive-plan">
+  <?php
+  // Reuse up to 20 recent completed conversations; no extra AI calls.
+  $adaptiveFeedback = null;
+  $adaptiveClass = null;
+  $adaptiveHistory = [];
+  if (tutor_dialog_access($u)) {
+      require_once ROOT . '/src/tutor_classes.php';
+      tutor_classes_schema();
+      $adaptiveHistory = q_all("SELECT lesson_key, level, score, feedback, finished_at FROM tutor_classes WHERE user_id=? AND status='completed' AND feedback IS NOT NULL ORDER BY finished_at DESC, id DESC LIMIT 20", [(int)$u['id']]);
+      foreach ($adaptiveHistory as $row) {
+          $decoded = json_decode($row['feedback'], true);
+          if (is_array($decoded)) { $adaptiveClass = $row; $adaptiveFeedback = $decoded; break; }
+      }
+  }
+  ?>
+  <?php
+  $adaptiveUnits = [];
+  $topicMemory = [];
+  $memoryClasses = 0;
+  if (is_array($adaptiveFeedback)) {
+      $norm = static fn(string $s): string => strtr(mb_strtolower($s,'UTF-8'), ['á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u']);
+      $topics = [
+          ['present simple','presente simple','third person','tercera persona'],
+          ['past simple','pasado simple','irregular verbs','verbos irregulares'],
+          ['present continuous','presente continuo','presente progresivo'],
+          ['past continuous','pasado continuo'],
+          ['present perfect','presente perfecto'],
+          ['past perfect','pasado perfecto'],
+          ['verb to be','verbo to be'],
+          ['comparative','comparativo','comparatives','comparativos','superlative','superlativo'],
+          ['preposition','prepositions','preposicion','preposiciones'],
+          ['possessive','possessives','posesivo','posesivos'],
+          ['conditional','conditionals','condicional','condicionales'],
+          ['passive voice','voz pasiva'],
+          ['reported speech','estilo indirecto'],
+          ['modal verbs','verbos modales'],
+          ['countable','contable','uncountable','incontable'],
+          ['articles','articulos definidos','articulos indefinidos'],
+          ['pronouns','pronombres'],
+          ['future','futuro','going to'],
+      ];
+      $matches = static function(string $text, array $aliases): bool {
+          foreach ($aliases as $alias) if (preg_match('/(?<![a-z])'.preg_quote($alias,'/').'(?![a-z])/u',$text)) return true;
+          return false;
+      };
+      // Count each topic at most once per evaluated class, prioritizing recent evidence.
+      $labels = ['Presente simple','Pasado simple y verbos irregulares','Presente continuo','Pasado continuo','Presente perfecto','Pasado perfecto','Verbo to be','Comparativos y superlativos','Preposiciones','Posesivos','Condicionales','Voz pasiva','Estilo indirecto','Verbos modales','Sustantivos contables e incontables','Artículos','Pronombres','Futuro'];
+      foreach ($adaptiveHistory as $row) {
+          $fb = json_decode($row['feedback'], true);
+          if (!is_array($fb)) continue;
+          $memoryClasses++;
+          $parts = [];
+          // Next-step suggestions are recommendations, not evidence of mistakes.
+          foreach ((array)($fb['mejorar'] ?? []) as $part) if (is_string($part)) $parts[] = $part;
+          foreach ((array)($fb['correcciones'] ?? []) as $fix) if (is_array($fix) && is_string($fix['explicacion'] ?? null)) $parts[] = $fix['explicacion'];
+          $feedbackText = $norm(implode(' ', $parts));
+          foreach ($topics as $i => $aliases) {
+              if (!$matches($feedbackText,$aliases)) continue;
+              if (!isset($topicMemory[$i])) $topicMemory[$i] = ['label'=>$labels[$i],'count'=>0,'weight'=>0,'last'=>$row['finished_at']];
+              $topicMemory[$i]['count']++;
+              $topicMemory[$i]['weight'] += max(1, 6 - intdiv($memoryClasses-1,4));
+          }
+      }
+      uasort($topicMemory, static fn($a,$b) => $b['weight'] <=> $a['weight'] ?: $b['count'] <=> $a['count']);
+      $activeTopics = array_intersect_key($topics,$topicMemory);
+      if ($activeTopics) {
+          foreach (q_all('SELECT * FROM units WHERE is_published=1 AND level_code=? ORDER BY position,id', [strtolower($adaptiveClass['level'])]) as $candidate) {
+              if (!can_access_unit($u,$candidate)) continue;
+              $unitText = $norm(str_replace(['-','_'],' ',$candidate['slug'].' '.$candidate['title'].' '.$candidate['summary']));
+              $score = 0;
+              $lastFeedback = null;
+              foreach ($activeTopics as $i => $aliases) {
+                  if (!$matches($unitText,$aliases)) continue;
+                  $score += $topicMemory[$i]['weight'];
+                  $date = $topicMemory[$i]['last'];
+                  if ($date && (!$lastFeedback || $date > $lastFeedback)) $lastFeedback = $date;
+              }
+              if (!$score || !$lastFeedback) continue;
+              // Only recorded correct, unrevealed attempts after the latest relevant feedback count.
+              // At least three distinct exercises on a UTC day qualify as a review session.
+              $days = q_all("SELECT substr(a.created_at,1,10) AS practice_day, COUNT(DISTINCT a.exercise_id) AS correct_count
+                  FROM attempts a JOIN exercises ex ON ex.id=a.exercise_id
+                  WHERE a.user_id=? AND ex.unit_id=? AND a.created_at>? AND a.is_correct=1 AND a.revealed=0
+                  GROUP BY substr(a.created_at,1,10) HAVING COUNT(DISTINCT a.exercise_id)>=3
+                  ORDER BY practice_day", [(int)$u['id'],(int)$candidate['id'],$lastFeedback]);
+              $intervals = [0,1,3,7,14,30];
+              $due = new DateTimeImmutable(substr($lastFeedback,0,10), new DateTimeZone('UTC'));
+              $stage = 0;
+              foreach ($days as $day) {
+                  if ($stage >= count($intervals)) break;
+                  $practice = new DateTimeImmutable($day['practice_day'], new DateTimeZone('UTC'));
+                  if ($practice < $due) continue;
+                  $stage++;
+                  if ($stage < count($intervals)) $due = $practice->modify('+'.($intervals[$stage]-$intervals[$stage-1]).' days');
+              }
+              // Verification uses first attempts on previously unseen grammar exercises.
+              // A minimum of five such exercises is required; never infer oral mastery.
+              $verification = q_one("SELECT COUNT(*) AS n, COALESCE(SUM(CASE WHEN a.is_correct=1 AND a.revealed=0 THEN 1 ELSE 0 END),0) AS ok
+                  FROM attempts a JOIN exercises ex ON ex.id=a.exercise_id
+                  WHERE a.user_id=? AND ex.unit_id=? AND ex.skill='grammar' AND a.created_at>?
+                  AND NOT EXISTS (SELECT 1 FROM attempts earlier WHERE earlier.user_id=a.user_id AND earlier.exercise_id=a.exercise_id AND earlier.id<a.id)",
+                  [(int)$u['id'],(int)$candidate['id'],$lastFeedback]);
+              $n = (int)$verification['n'];
+              $ok = (int)$verification['ok'];
+              $accuracy = $n ? (int)round(100*$ok/$n) : null;
+              $verified = $stage >= count($intervals) && $n >= 5 && $ok * 100 >= $n * 80;
+              $state = $verified ? 'Refuerzo escrito verificado' : ($stage >= 3 ? 'En consolidación' : (($stage > 0 || $n > 0) ? 'En aprendizaje' : 'Dificultad detectada'));
+              $adaptiveUnits[] = ['unit'=>$candidate,'score'=>$score,'stage'=>$stage,'due'=>$stage<count($intervals)?$due->format('Y-m-d'):null,'state'=>$state,'verification_n'=>$n,'verification_accuracy'=>$accuracy,'verified'=>$verified];
+          }
+          $todayReview = gmdate('Y-m-d');
+          usort($adaptiveUnits, static function($a,$b) use ($todayReview) {
+              $dueRank = static fn($x) => $x['due'] === null ? 2 : ($x['due'] <= $todayReview ? 0 : 1);
+              return $dueRank($a) <=> $dueRank($b) ?: $b['score'] <=> $a['score'] ?: (int)$a['unit']['position'] <=> (int)$b['unit']['position'];
+          });
+          $adaptiveUnits = array_slice($adaptiveUnits,0,3);
+      }
+  }
+  ?>
+  <?php if (is_array($adaptiveFeedback)): ?>
+  <section class="mt-daily" aria-labelledby="adaptive-heading">
+    <header><div><p class="eyebrow">TU PROFESOR IA · APRENDIZAJE PERSONALIZADO</p><h2 id="adaptive-heading">Tu próximo desafío</h2><p>Recomendaciones basadas en tus conversaciones evaluadas más recientes.</p></div><span class="mt-daily-time"><?= e($adaptiveClass['level']) ?></span></header>
+    <?php if (!empty($adaptiveFeedback['proximo_paso'])): ?><p><strong><?= e((string)$adaptiveFeedback['proximo_paso']) ?></strong></p><?php endif; ?>
+    <?php if (!empty($adaptiveFeedback['mejorar']) && is_array($adaptiveFeedback['mejorar'])): ?>
+      <h3>Qué necesitás reforzar</h3><ul><?php foreach (array_slice($adaptiveFeedback['mejorar'],0,3) as $tip): if (!is_string($tip)) continue; ?><li><?= e($tip) ?></li><?php endforeach; ?></ul>
+    <?php endif; ?>
+    <?php if ($topicMemory): ?>
+      <h3>Tu memoria de aprendizaje</h3>
+      <p>Basada en <?= (int)$memoryClasses ?> conversaciones evaluadas (hasta 20).</p>
+      <ul>
+        <?php foreach (array_slice($topicMemory,0,5,true) as $topic): ?>
+          <li><strong><?= e($topic['label']) ?></strong> · apareció como tema de mejora en <?= (int)$topic['count'] ?> <?= $topic['count'] === 1 ? 'clase' : 'clases' ?></li>
+        <?php endforeach; ?>
+      </ul>
+      <p class="fine">Se priorizan menciones recientes y repetidas. No se mide dominio ni pronunciación con estas menciones.</p>
+    <?php endif; ?>
+    <?php if ($adaptiveUnits): ?>
+      <h3>Tu calendario de refuerzo</h3>
+      <p>Los repasos pendientes aparecen primero. Cada sesión requiere al menos tres ejercicios distintos correctos sin revelar la solución.</p>
+      <div class="mt-daily-grid">
+        <?php foreach ($adaptiveUnits as $recommendation): $adaptiveUnit = $recommendation['unit']; ?>
+          <a href="/book.php?code=<?= e($adaptiveUnit['level_code']) ?>&amp;chapter=<?= e($adaptiveUnit['slug']) ?>"><span>Teoría relacionada</span><strong><?= e($adaptiveUnit['title']) ?></strong><small>Leer y repasar</small></a>
+          <a href="/unit.php?id=<?= (int)$adaptiveUnit['id'] ?>#t-practice"><span>Práctica relacionada</span><strong><?= e($adaptiveUnit['title']) ?></strong><small><?php if ($recommendation['due'] === null): ?>Ciclo de seis repasos completado<?php elseif ($recommendation['due'] <= gmdate('Y-m-d')): ?>Repaso pendiente · <?= (int)$recommendation['stage'] + 1 ?>/6<?php else: ?>Próximo repaso: <?= e(date('d/m/Y', strtotime($recommendation['due'].' UTC'))) ?> · <?= (int)$recommendation['stage'] + 1 ?>/6<?php endif; ?></small></a>
+        <?php endforeach; ?>
+      </div>
+      <h3>Comprobación de tu aprendizaje</h3>
+      <ul>
+        <?php foreach ($adaptiveUnits as $recommendation): ?>
+          <li><strong><?= e($recommendation['unit']['title']) ?></strong> · <?= e($recommendation['state']) ?>.
+          <?php if ($recommendation['verification_n'] > 0): ?>
+            <?= (int)$recommendation['verification_accuracy'] ?>% de aciertos en <?= (int)$recommendation['verification_n'] ?> primeros intentos de gramática.
+          <?php else: ?>Sin ejercicios nuevos evaluados todavía.<?php endif; ?>
+          <?php if (!$recommendation['verified'] && $recommendation['due'] === null): ?> Ciclo completado; falta evidencia suficiente para verificar el refuerzo escrito.<?php endif; ?>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+      <p class="fine">La verificación exige completar los seis repasos y acertar al menos el 80% de un mínimo de cinco ejercicios de gramática nunca intentados antes, sin revelar respuestas. Si no hay suficientes ejercicios nuevos, queda sin verificar. No certifica dominio del tema ni fluidez oral.</p>
+      <p class="fine">Calendario sugerido de 0, 1, 3, 7, 14 y 30 días, ajustado a las sesiones realizadas. Una nueva mención del tema como dificultad reinicia el ciclo. Completarlo no certifica dominio oral; las fechas se calculan en UTC. Las unidades con menos de tres ejercicios no pueden acreditar un repaso por este criterio.</p>
+    <?php endif; ?>
+    <div class="mt-daily-grid">
+      <a href="/book.php?code=<?= e(strtolower($adaptiveClass['level'])) ?>"><span>01 · Comprender</span><strong>Repasá la teoría</strong><small>Libro de tu nivel</small></a>
+      <a href="/review.php"><span>02 · Reforzar</span><strong>Practicá tus errores</strong><small>Ejercicios pendientes</small></a>
+      <a href="/profesor.php"><span>03 · Conversar</span><strong>Volvé a practicar</strong><small>Clases y devoluciones del profesor</small></a>
+    </div>
+    <p class="fine">La recomendación cambia al finalizar otra conversación evaluada. Los ejercicios pendientes corresponden a tus prácticas registradas, no a una corrección automática de la conversación.</p>
+  </section>
+  <?php endif; ?>
+  <?php if (!is_array($adaptiveFeedback)): ?><section class="mt-daily"><h2>Tu ruta empieza acá</h2><p>Después de tu primera conversación evaluada, si tenés acceso al profesor IA, encontrarás aquí tus recomendaciones de refuerzo.</p><a href="<?= tutor_dialog_access($u) ? '/profesor.php' : '/english-dialogues.php' ?>" class="btn">Ir a los diálogos</a></section><?php endif; ?>
+  </div>
+  <details id="my-progress" class="mt-dialog-details" open><summary>Mi evolución y actividad</summary>
   <ul class="dash-kpis" aria-label="Resumen de tu progreso">
     <li style="--kpi:#1764b0"><span class="dash-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M6 15l4-4 3 3 5-6"/></svg></span><div><strong><?= $globalPct ?>%</strong><span>Avance total A1–C2</span><i class="dash-kpi-bar"><b style="width:<?= $globalPct ?>%"></b></i></div></li>
     <li style="--kpi:#1f8a5b"><span class="dash-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg></span><div><strong><?= (int) $solvedTotal ?></strong><span>Ejercicios completados</span></div></li>
@@ -30,51 +208,8 @@ $first = explode(' ', $u['name'])[0];
     <li style="--kpi:#d4622a"><span class="dash-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg></span><div><strong data-count="<?= (int) $streak ?>"><?= (int) $streak ?></strong><span><?= (int) $streak === 1 ? 'día de racha' : 'días de racha' ?> · <b data-xp>0</b> XP</span></div></li>
   </ul>
   <details class="mt-route-caveat-details dash-kpi-help"><summary>¿Cómo se calculan estas métricas?</summary><p class="mt-route-caveat">El avance mide ejercicios resueltos; la precisión mide respuestas correctas sobre intentos, sin contar soluciones reveladas. Estas métricas orientan tu estudio, pero no certifican por sí solas el dominio del nivel.</p></details>
-<?php $startUnit=$last ?: q_one('SELECT id,title,level_code FROM units WHERE is_published=1 ORDER BY level_code,position LIMIT 1'); ?>
-  <div class="dash-main">
-    <article class="mt-start-main">
-      <div class="mt-start-content">
-        <p class="eyebrow" style="color:#d8e7f5!important"><?= $last ? 'SEGUÍ DONDE QUEDASTE' : 'TU PRIMERA CONVERSACIÓN' ?></p>
-        <span class="mt-start-level"><?= $startUnit ? e(strtoupper($startUnit['level_code'])) : 'A1' ?> · TU PRÓXIMO PASO</span>
-        <h2><?= $startUnit ? e($startUnit['title']) : 'Encontrá tu punto de partida.' ?></h2>
-        <p>Una clase corta para aprender, escuchar y practicar.</p>
-        <a class="btn" href="<?= $startUnit ? '/unit.php?id='.(int)$startUnit['id'].'#t-practice' : '/placement.php' ?>"><?= $last ? 'Continuar mi práctica' : 'Empezar mi práctica' ?> <span aria-hidden="true">↗</span></a>
-      </div>
-      <div class="mt-start-visual">
-        <img src="/assets/images/portada-estudiante-casa.webp" width="640" height="427" alt="Estudiante practicando inglés desde su casa" loading="eager" decoding="async">
-        <span>LET’S PRACTICE</span>
-      </div>
-    </article>
-    <div class="dash-side">
-      <a class="dash-tile dash-tile-professor" href="/profesor.php">
-        <span class="dash-tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></span>
-        <span><b>Profesor de conversación con IA</b><small><?= tutor_dialog_access(current_user())?'Diálogo activo':(tutor_enabled()?'Piloto disponible':'Conversación pausada') ?></small></span>
-        <span class="dash-tile-go" aria-hidden="true">→</span>
-      </a>
-      <a class="dash-tile" href="/situations.php">
-        <img src="/assets/images/scene-cafe.jpg" width="56" height="56" alt="" loading="eager" decoding="async">
-        <span><b>Practicá con situaciones cotidianas</b><small>Inglés para la vida real</small></span>
-        <span class="dash-tile-go" aria-hidden="true">→</span>
-      </a>
-      <a class="dash-tile" href="/review.php">
-        <span class="dash-tile-ico dash-tile-ico-warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></span>
-        <span><b>Reforzar lo que costó</b><small><?= $pendingReview ? (int) $pendingReview . ' ejercicios para repasar' : 'Sin pendientes por ahora' ?></small></span>
-        <span class="dash-tile-go" aria-hidden="true">→</span>
-      </a>
-    </div>
-  </div>
-  <section class="mt-daily" aria-labelledby="daily-title">
-    <header><div><p class="eyebrow">ENTRENAMIENTO DIARIO</p><h2 id="daily-title">Tu sesión de hoy</h2><p>30 minutos sugeridos para aprender con variedad.</p></div><span class="mt-daily-time">30 min</span></header>
-    <?php if ($routeTarget): ?>
-    <div class="mt-daily-grid">
-      <a href="/book.php?code=<?= e($routeTarget['level_code']) ?>&amp;chapter=<?= e($routeTarget['slug']) ?>"><span>01 · 5 min</span><strong>Comprender</strong><small>Teoría y ejemplos</small></a>
-      <a href="/english-dialogues.php"><span>02 · 5 min</span><strong>Leer y escuchar</strong><small>Explorá los diálogos</small></a>
-      <a href="/unit.php?id=<?= (int)$routeTarget['id'] ?>#t-practice"><span>03 · 10 min</span><strong>Practicar</strong><small>Ejercicios de tu unidad</small></a>
-      <a href="/profesor.php"><span>04 · 5 min</span><strong>Conversar</strong><small>Práctica oral con IA</small></a>
-      <a href="/review.php"><span>05 · 5 min</span><strong>Reforzar</strong><small>Repasá tus errores</small></a>
-    </div>
-    <?php else: ?><a class="btn" href="/placement.php">Encontrá tu nivel</a><?php endif; ?>
-  </section>
+</details>
+  <div id="resources"><p class="eyebrow">RECURSOS DE APOYO</p><h2>Tu biblioteca de refuerzo</h2><p>Consultá teoría, ejercicios y niveles cuando necesites profundizar lo aprendido en los diálogos.</p>
   <style>
   .mt-daily{margin:24px 0;padding:clamp(20px,3vw,34px);border-radius:26px;background:linear-gradient(135deg,#eef4ff,#f5efff 55%,#ecfaf5);border:1px solid #dce5f4;color:#172b50}
   .mt-daily header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}.mt-daily h2{font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:-.04em;margin:.25rem 0}.mt-daily header p{margin:.3rem 0}.mt-daily-time{background:#fff;border-radius:99px;padding:10px 16px;font-weight:700;white-space:nowrap}
@@ -156,6 +291,7 @@ $first = explode(' ', $u['name'])[0];
       </li>
     <?php endforeach; ?>
   </ol>
+</div>
 </section>
 
 <style>
@@ -313,4 +449,8 @@ html[data-theme=dark] .learning-dashboard .level-card a{background:linear-gradie
 html[data-theme=dark] .learning-dashboard .level-card h3{color:#edf5fb}
 @media(max-width:900px){.learning-dashboard .mt-professor-feature-image{display:none}}
 @media(max-width:680px){.learning-dashboard .mt-start-side-art{width:72px!important;height:96px!important}.learning-dashboard .mt-route-progress{padding:11px}.learning-dashboard .mt-roadmap-levels li a:after{right:7px;left:7px}}
+</style>
+
+<style>
+.mt-dialog-nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.mt-dialog-nav a{padding:10px 15px;border:1px solid #cbd9e7;border-radius:10px;text-decoration:none;color:inherit;font-weight:650}.mt-dialog-hero{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:center;background:#102b43;color:#fff;border-radius:24px;padding:clamp(24px,5vw,52px);margin:18px 0}.mt-dialog-hero h2{font-size:clamp(2rem,5vw,3.8rem);letter-spacing:-.05em;line-height:1.05;color:#fff;margin:12px 0}.mt-dialog-hero p{color:#e3edf5;max-width:55ch;line-height:1.6}.mt-dialog-hero .eyebrow{color:#a9d9d0!important}.mt-dialog-button{display:inline-block;padding:13px 20px;border-radius:12px;background:#fff;color:#102b43!important;font-weight:750;text-decoration:none;margin:12px 8px 0 0}.mt-dialog-secondary{display:inline-block;color:#fff!important;margin:12px 0}.mt-dialog-example{padding:24px;background:#183c57;border-radius:18px;display:grid;gap:12px}.mt-dialog-example small{color:#b2d9e8;font-size:.72rem;letter-spacing:.08em}.mt-dialog-example p{margin:0;padding:12px 15px;border-radius:14px;background:#31546c;color:#fff}.mt-dialog-example p:nth-of-type(2){background:#d9f0e9;color:#183b36;justify-self:end}.mt-dialog-cycle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0}.mt-dialog-cycle>div{display:grid;gap:8px;padding:18px;border:1px solid #cbd9e7;border-radius:14px}.mt-dialog-cycle b{font-size:.8rem;color:inherit;opacity:.7}.mt-dialog-cycle span{font-size:.88rem;opacity:.8}.mt-dialog-details{padding:20px;border:1px solid #cbd9e7;border-radius:16px;margin:24px 0}.mt-dialog-details summary{cursor:pointer;font-weight:750}.mt-dialog-details .dash-kpis{margin:18px 0}#resources{margin-top:32px}#adaptive-plan,#my-progress,#resources,#dialog-start{scroll-margin-top:100px}@media(max-width:720px){.mt-dialog-hero{grid-template-columns:1fr;gap:20px}.mt-dialog-cycle{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
