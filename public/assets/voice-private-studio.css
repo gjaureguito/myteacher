@@ -166,3 +166,9 @@ body{background:#fafafa;color:var(--ink);font-size:14px}.shell{max-width:1680px}
 .sentence-audio-status{display:block;grid-column:1/-1;font-size:12px;color:#526c89}
 .sentence-audio-status:empty{display:none}
 @media(max-width:650px){.sentence-audio-line .sentence-audio-text{font-size:14px}.sentence-audio-button{width:30px;height:30px;flex-basis:30px}}
+
+/* Live reading guide: blue is reserved for the currently spoken sentence. */
+.sentence-audio-text{border-radius:5px;transition:background-color .12s ease,color .12s ease}
+.sentence-audio-text.reading-current{background:#dceafe;color:#17365b;box-shadow:inset 3px 0 #2868ad;padding-inline:7px;font-weight:550}
+.sentence-audio-text.reading-current mark{box-decoration-break:clone}
+@media(prefers-reduced-motion:reduce){.sentence-audio-text{transition:none}}
