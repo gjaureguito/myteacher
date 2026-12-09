@@ -21,7 +21,7 @@ foreach ($liveScenes as $item) {
 
 $user = current_user();
 $startUrl = $user ? '/dashboard.php' : '/register.php';
-$startLabel = $user ? 'Ir a mis niveles' : 'Empezar mi prueba gratis';
+$startLabel = $user ? 'Ir a mi aprendizaje' : 'Empezar mi prueba gratis';
 if (!$user) marketing_visit();
 ?>
 <div class="mh">
@@ -31,9 +31,9 @@ if (!$user) marketing_visit();
 <section class="mh-hero" aria-labelledby="mh-title">
   <div class="wrap mh-hero-grid">
     <div class="mh-hero-copy">
-      <p class="mh-eyebrow">Inglés para la vida real · A1 a C2</p>
-      <h1 id="mh-title">Más oportunidades.<br>Más confianza.<br><span class="mh-hl">Tu inglés, en acción.</span></h1>
-      <p class="mh-lead">Teoría clara en castellano, situaciones reales con audio y ejercicios que te explican por qué te equivocaste. Todo en un mismo lugar, a tu ritmo.</p>
+      <p class="mh-eyebrow">MyTeacher · Inglés a través del diálogo</p>
+      <h1 id="mh-title">Aprendé inglés.<br>Una conversación<br><span class="mh-hl">a la vez.</span></h1>
+      <p class="mh-lead">Escuchá, comprendé y respondé en situaciones reales. Reforzá lo que necesitás con explicaciones y ejercicios, y volvé al diálogo para aplicar lo aprendido. El profesor IA y la ruta basada en sus evaluaciones están disponibles para cuentas habilitadas.</p>
       <div class="mh-actions">
         <a class="mh-btn mh-btn-primary" href="<?= $startUrl ?>"><?= $startLabel ?> <span aria-hidden="true">→</span></a>
         <a class="mh-btn mh-btn-ghost" href="<?= $featured ? '#demo' : '/library.php' ?>">Ver una clase real</a>
@@ -129,13 +129,13 @@ if (!$user) marketing_visit();
   <div class="wrap">
     <div class="mh-head">
       <p class="mh-eyebrow">Cómo funciona</p>
-      <h2 id="mh-how">De «lo entiendo» a «lo puedo usar».</h2>
-      <p class="mh-lead">No necesitás saber inglés para dar el primer paso. Trabajás una habilidad a la vez, con explicaciones en castellano y práctica en inglés.</p>
+      <h2 id="mh-how">Conversá, descubrí, reforzá y volvé a conversar.</h2>
+      <p class="mh-lead">El diálogo es el punto de partida. La teoría y los ejercicios acompañan tu práctica, en lugar de reemplazarla.</p>
     </div>
     <ol class="mh-steps">
       <li><span class="mh-step-n">Paso 1</span><h3>Encontrá tu punto de partida</h3><p>Creá tu cuenta gratis en un minuto, sin tarjeta, y empezá desde A1 o hacé el test orientativo.</p></li>
       <li><span class="mh-step-n">Paso 2</span><h3>Practicá con una situación</h3><p>Leé el diálogo, escuchá el audio y consultá la traducción cuando la necesites.</p></li>
-      <li><span class="mh-step-n">Paso 3</span><h3>Comprobá y seguí avanzando</h3><p>Resolvé, revisá la explicación y retomá tu progreso donde lo dejaste.</p></li>
+      <li><span class="mh-step-n">Paso 3</span><h3>Reforzá y volvé al diálogo</h3><p>Revisá las dificultades, practicá los contenidos relacionados y aplicalos en una nueva conversación.</p></li>
     </ol>
     <div class="mh-features">
       <article><span class="mh-tag">Listening + speaking</span><h3>Escuchá. Repetí. Ganá confianza.</h3><p>Audio a dos velocidades, transcripción por frase y práctica de pronunciación en navegadores compatibles.</p></article>
@@ -239,7 +239,7 @@ if (!$user) marketing_visit();
       <details open><summary>¿Puedo empezar si no sé nada de inglés?</summary><p>Sí. A1 comienza con presentaciones, rutinas y situaciones simples. Las explicaciones están en castellano y podés activar la traducción en los diálogos multimedia.</p></details>
       <details><summary>¿Qué incluye la cuenta gratuita?</summary><p>Cada cuenta nueva recibe 7 días de acceso completo desde el registro. No necesitás tarjeta ni se inicia una suscripción. Al vencer, conservás tu progreso y el acceso a la demo (primera unidad de cada nivel); para seguir con todo el contenido debés elegir y pagar un plan por Mercado Pago.</p></details>
       <details><summary>¿Cómo se corrigen los ejercicios?</summary><p>Las preguntas cerradas se corrigen automáticamente y muestran explicaciones. La escritura guiada usa modelos y listas de revisión; no equivale a una corrección docente.</p></details>
-      <details><summary>¿Hay clases en vivo o profesores particulares?</summary><p>El programa actual es de estudio autónomo. Incluye práctica con audio, pronunciación en navegadores compatibles y actividades con corrección. No incluye clases en vivo ni tutoría docente.</p></details>
+      <details><summary>¿Hay clases en vivo o profesores particulares?</summary><p>El programa es de estudio autónomo mediante diálogos, audio y actividades. Las cuentas habilitadas para el profesor IA también reciben devoluciones de sus conversaciones y sugerencias de refuerzo. No incluye clases en vivo ni tutoría de un docente humano.</p></details>
       <details><summary>¿Puedo practicar desde el celular?</summary><p>Sí. La página se adapta a tu pantalla. El audio y el reconocimiento de voz dependen de las funciones y permisos del navegador. En Chrome para Windows, la ayuda del micrófono ofrece abrir la misma página en Edge.</p></details>
       <details><summary>¿Cómo cancelo la suscripción?</summary><p>Desde Mi cuenta. Conservás el acceso hasta terminar el período ya pagado.</p></details>
     </div>
