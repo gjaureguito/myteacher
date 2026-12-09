@@ -181,7 +181,7 @@ function tutor_class_progress(int $uid): array {
 function tutor_next_lesson(array $progress, string $level): ?string {
     $levels = array_keys(TUTOR_LEVELS);
     foreach (array_slice($levels, (int) array_search($level, $levels, true)) as $lv) {
-        foreach (TUTOR_LESSONS[$lv] as $l) if (!isset($progress[$l[0]])) return $l[0];
+        foreach (TUTOR_LESSONS[$lv] as $l) if (!isset($progress[$l[0]]) || $progress[$l[0]]['best'] === null || $progress[$l[0]]['best'] < 70) return $l[0];
     }
     return null;
 }
