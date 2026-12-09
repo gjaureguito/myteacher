@@ -8,6 +8,8 @@ on:
       - 'src/dialogue_voice_ledger.php'
       - 'src/dialogue_provider_sessions.php'
       - 'src/dialogue_realtime.php'
+      - 'src/dialogue_supervisor.php'
+      - 'scripts/dialogue-voice-supervisor.php'
       - 'tests/dialogue*test.php'
       - 'tests/dialogue_billing_test.php'
       - 'public/api/dialogue-meter.php'
@@ -37,4 +39,6 @@ jobs:
         run: |
           php -l src/dialogue_provider_sessions.php
           php -l src/dialogue_realtime.php
-          php tests/dialogue_realtime_test.php
+          php -l src/dialogue_supervisor.php
+          php -l scripts/dialogue-voice-supervisor.php
+          php tests/dialogue_supervisor_test.php

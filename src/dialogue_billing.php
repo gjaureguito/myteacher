@@ -43,6 +43,15 @@ function dialogue_billing_schema(): void {
         reservation_id VARCHAR(48) PRIMARY KEY, provider_id VARCHAR(200) NOT NULL UNIQUE,
         stop_requested_at BIGINT NULL, closed_at BIGINT NULL, verified_seconds INT NULL
     )$engine");
+    db()->exec("CREATE TABLE IF NOT EXISTS dialogue_voice_supervisor (
+        id INT PRIMARY KEY, heartbeat BIGINT NOT NULL
+    )$engine");
+    db()->exec("CREATE TABLE IF NOT EXISTS dialogue_voice_stop_attempts (
+        reservation_id VARCHAR(48) PRIMARY KEY, last_attempt BIGINT NOT NULL,
+        outcome VARCHAR(32) NOT NULL
+    )$engine");
+    $insert=db_is_sqlite()?'INSERT OR IGNORE':'INSERT IGNORE';
+    q("$insert INTO dialogue_voice_supervisor(id,heartbeat) VALUES(1,0)");
     $done = true;
 }
 function dialogue_balance(int $uid): int {
