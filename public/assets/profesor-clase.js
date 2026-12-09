@@ -17,11 +17,39 @@
   return data;
  }
 
+ /* ---------- Diagnostic voice meter; no commercial deductions ---------- */
+ const meter = $('pc-meter');
+ let meterKey = '', meterClass = 0, meterSeq = 0, meterPhase = 'paused', meterTimer = null, meterQueue = Promise.resolve(), meterGeneration = 0;
+ function meterEvent(phase) {
+  if (!meter || !cls?.id || !window.crypto?.getRandomValues) return;
+  if (meterClass !== cls.id) {
+   clearInterval(meterTimer); meterTimer = null; meterPhase = 'paused';
+   meterClass = cls.id; meterSeq = 0; meterGeneration++;
+   meterKey = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
+  }
+  meterPhase = phase;
+  clearInterval(meterTimer); meterTimer = null;
+  const body = {class_id:meterClass,session_key:meterKey,sequence:++meterSeq,phase};
+  const generation = meterGeneration;
+  meterQueue = meterQueue.catch(()=>{}).then(async ()=>{
+   const r = await fetch('/api/dialogue-meter.php',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf()},body:JSON.stringify(body),keepalive:true});
+   const d = await r.json();
+   if (!r.ok) throw Error(d.error || 'Medición no disponible');
+   if (generation !== meterGeneration) return;
+   const fmt = n => Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+   $('pc-meter-elapsed').textContent=fmt(d.activity_seconds);
+   $('pc-meter-balance').textContent=fmt(d.balance_seconds);
+   $('pc-meter-status').textContent='Medición de prueba · sin descuentos';
+  }).catch(()=>{ if(generation===meterGeneration) $('pc-meter-status').textContent='Medición de prueba interrumpida'; });
+  if (phase==='speaking'||phase==='listening') meterTimer=setInterval(()=>meterEvent(meterPhase),4000);
+ }
+ function meterPause() { if(meter && meterClass && meterPhase!=='paused') meterEvent('paused'); }
+
  /* ---------- Paneles ---------- */
  function show(panel) {
   ['ruta', 'historial', 'class'].forEach(p => { $('pc-' + p).hidden = p !== panel; });
   document.querySelectorAll('.pc-tab').forEach(t => { const on = t.dataset.tab === panel; t.classList.toggle('is-active', on); t.setAttribute('aria-selected', String(on)); });
-  if (panel !== 'class') { session++; stopListening(); window.speechSynthesis?.cancel(); say(''); }
+  if (panel !== 'class') { meterPause(); session++; stopListening(); window.speechSynthesis?.cancel(); say(''); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
  }
  document.querySelectorAll('.pc-tab').forEach(t => t.addEventListener('click', () => { if (t.dataset.tab === 'historial') loadHistory(); else loadCatalog(); show(t.dataset.tab); }));
@@ -93,7 +121,7 @@
  async function startLesson(key) {
   if (busy) return;
   const info = lessonInfo(key); if (!info) return;
-  session++; cls = { id: null, info, done: 0, status: 'active' };
+  meterPause(); session++; cls = { id: null, info, done: 0, status: 'active' };
   chat.replaceChildren(); feedbackBox.hidden = true; feedbackBox.replaceChildren();
   setHeader(info, 0); setComposer(true); show('class'); session++;
   await turn({ action: 'start', lesson: key }, null);
@@ -228,25 +256,28 @@
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = ['A1', 'A2'].includes(cls?.info?.level) ? 0.88 : 0.97;
   const vs = speechSynthesis.getVoices(), v = vs.find(x => x.lang.replace('_', '-') === 'en-US') || vs.find(x => x.lang.startsWith('en')); if (v) u.voice = v;
-  u.onend = u.onerror = () => { if (thenListen && mine === session && cls?.status === 'active') listen(); };
+  u.onstart = () => { if (mine === session && cls?.status !== 'completed') meterEvent('speaking'); };
+  u.onpause = () => meterPause();
+  u.onresume = () => { if(mine===session && cls?.status!=='completed') meterEvent('speaking'); };
+  u.onend = u.onerror = () => { if(meterPhase==='speaking') meterPause(); if (thenListen && mine === session && cls?.status === 'active') listen(); };
   speechSynthesis.speak(u);
  }
- function setMic(on) { listening = on; mic.setAttribute('aria-pressed', String(on)); }
+ function setMic(on) { listening = on; mic.setAttribute('aria-pressed', String(on)); if(!on && meterPhase==='listening') meterPause(); }
  function listen() {
   if (busy || listening || cls?.status !== 'active') return;
   const onResult = alts => { setMic(false); const t = (alts[0] || '').trim(); if (t) answer(t); else say('No te escuché. Tocá 🎙️ y probá de nuevo.'); };
   const onFail = msg => { setMic(false); say((msg || 'No se pudo usar el micrófono.') + ' Podés escribir tu respuesta.'); };
   setMic(true); say('Te escucho… respondé en inglés.');
-  if (window.ipRecognize) { window.ipRecognize('', { lang: 'en-US', onProcessing: () => say('Entendiendo lo que dijiste…'), onResult, onFail, onEnd: () => setMic(false) }); return; }
+  if (window.ipRecognize) { window.ipRecognize('', { lang: 'en-US', onStart: () => meterEvent('listening'), onProcessing: () => { meterPause(); say('Entendiendo lo que dijiste…'); }, onResult, onFail, onEnd: () => setMic(false) }); return; }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { onFail('Tu navegador no permite dictado.'); return; }
-  const rec = new SR(); rec.lang = 'en-US'; rec.onresult = e => onResult([e.results[0][0].transcript]);
+  const rec = new SR(); rec.lang = 'en-US'; rec.onspeechstart = () => meterEvent('listening'); rec.onspeechend = () => meterPause(); rec.onresult = e => onResult([e.results[0][0].transcript]);
   rec.onerror = e => { if (e.error !== 'aborted') onFail('No se pudo usar el micrófono (' + e.error + ').'); }; rec.onend = () => setMic(false);
   window.pdRec = rec; rec.start();
  }
  function stopListening() { if (!listening) return; window.ipVoice?.stop(); try { window.pdRec?.abort(); } catch {} setMic(false); }
 
- function answer(t) { if (!cls?.id || cls.status !== 'active') return; turn({ action: 'reply', class_id: cls.id, message: t }, t); }
+ function answer(t) { meterPause(); if (!cls?.id || cls.status !== 'active') return; turn({ action: 'reply', class_id: cls.id, message: t }, t); }
  form.addEventListener('submit', e => { e.preventDefault(); const t = input.value.trim(); if (!t || busy) return; input.value = ''; grow(); answer(t); });
  input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
  const grow = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; };
@@ -254,7 +285,8 @@
  mic.addEventListener('click', () => { if (listening) { stopListening(); say('Micrófono detenido.'); return; } window.speechSynthesis?.cancel(); listen(); });
  showTr.addEventListener('change', () => chat.querySelectorAll('.pd-tr').forEach(t => { t.hidden = !showTr.checked; }));
  window.speechSynthesis?.getVoices();
- window.addEventListener('pagehide', () => { stopListening(); window.speechSynthesis?.cancel(); });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden) meterPause();});
+ window.addEventListener('pagehide', () => { meterPause(); stopListening(); window.speechSynthesis?.cancel(); });
  function openHistoryLink() { if (location.hash === '#historial') { show('historial'); loadHistory(); } }
  window.addEventListener('hashchange', openHistoryLink);
  loadCatalog();

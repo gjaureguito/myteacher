@@ -11,7 +11,7 @@ $startUrl = $user ? '/profesor.php' : '/register.php';
 <h1>Tu profesor de inglés.<br><span class="mh-hl">Una clase a la vez.</span></h1>
 <p class="mh-lead">Aprendé conversando con un profesor virtual que guía tu clase, explica tus errores y te ayuda a avanzar. Desde principiante hasta avanzado.</p>
 <div class="mh-actions"><a class="mh-btn mh-btn-primary" href="<?= e($startUrl) ?>"><?= $user ? 'Ir a mis clases' : 'Crear mi cuenta' ?> →</a></div>
-<p class="mh-note">Clases guiadas con IA para cuentas habilitadas. No son clases con docentes humanos.</p>
+<p><strong>$15.000 ARS por 60 minutos de diálogo</strong> · Sin suscripción mensual. Recargas próximamente disponibles.</p><p class="mh-note">Clases guiadas con IA para cuentas habilitadas. No son clases con docentes humanos.</p>
 </div>
 <div class="mt-private-demo"><p class="mh-eyebrow">EJEMPLO DE UNA CLASE</p><div class="mt-private-msg" lang="en">Hi! What did you do yesterday?</div><div class="mt-private-msg student" lang="en">I go to the supermarket.</div><div class="mt-private-msg" lang="en">Great! You went to the supermarket. What did you buy?</div><small>Tu profesor te ayuda a corregir y seguir hablando.</small></div>
 </div>

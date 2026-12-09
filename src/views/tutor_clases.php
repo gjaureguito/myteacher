@@ -40,6 +40,12 @@
     </div>
   </div>
   <div class="pc-progress"><span id="pc-progress-text"></span><progress id="pc-progress" max="1" value="0"></progress></div>
+  <?php if (env('DIALOGUE_METER_TEST','0')==='1' && tutor_free_access($user)): ?>
+  <div id="pc-meter" class="panel" aria-label="Medición de voz de prueba">
+    <p>Actividad de voz estimada: <strong id="pc-meter-elapsed">0:00</strong> · Saldo comprado: <strong id="pc-meter-balance">—</strong></p>
+    <small id="pc-meter-status">Medición de prueba · sin descuentos</small>
+  </div>
+  <?php endif; ?>
   <div class="pd-options">
     <label><input type="checkbox" id="pd-voice" checked> 🔊 Leer en voz alta</label>
     <label><input type="checkbox" id="pd-auto"> 🎙️ Responder con voz automáticamente</label>
@@ -59,4 +65,4 @@
 <p class="fine">Tus respuestas se procesan con OpenAI para generar las del profesor. Las clases (diálogo y devolución) se guardan en tu cuenta para que puedas repasarlas. No incluyas datos personales. La IA puede equivocarse y no reemplaza a un docente.</p>
 <style>.pc-learning-link{margin:0 0 18px}.pc-learning-link a{font-weight:650;text-underline-offset:4px}</style>
 </section>
-<script src="/assets/profesor-clase.js?v=2" defer></script>
+<script src="/assets/profesor-clase.js?v=3" defer></script>
