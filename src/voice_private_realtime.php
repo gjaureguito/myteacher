@@ -11,15 +11,30 @@ function private_voice_authenticated(): bool {
     $stamp=hash('sha256',$plain?'password:'.$secret:'hash:'.$hash);
     return isset($_SESSION['voice_private_stamp'],$_SESSION['voice_private_until'])&&hash_equals($stamp,(string)$_SESSION['voice_private_stamp'])&&(int)$_SESSION['voice_private_until']>time();
 }
+// Account ownership primitives for the production migration. The staging gate
+// remains mandatory until all routes, storage and billing have been verified.
+function private_voice_account_id(): int {
+    if (env('VOICE_STAGING') === '1') return 0;
+    $user = current_user();
+    if (!$user || (int)$user['id'] <= 0) throw new RuntimeException('Account required');
+    return (int)$user['id'];
+}
+function private_voice_assert_owner(string $id): void {
+    if (!preg_match('/^[a-f0-9]{48}$/D', $id)) throw new InvalidArgumentException('Invalid call ID');
+    if (!q_one('SELECT id FROM voice_private_call WHERE id=? AND user_id=?', [$id, private_voice_account_id()])) throw new RuntimeException('Call not found');
+}
 function private_voice_db_guard(): void {
     $expected=env('VOICE_STAGING_DB_NAME','');
     if(env('VOICE_STAGING')!=='1'||!preg_match('/^myteacher_voice_stage_[a-z0-9_]+$/D',$expected)||db_is_sqlite()||q_val('SELECT DATABASE()')!==$expected)throw new RuntimeException('Not isolated staging');
 }
 function private_voice_schema(): void {
     private_voice_db_guard();
-    db()->exec("CREATE TABLE IF NOT EXISTS voice_private_call (id CHAR(48) PRIMARY KEY, created_at BIGINT NOT NULL, deadline BIGINT NOT NULL, provider_id VARCHAR(200) NULL, state VARCHAR(24) NOT NULL) ENGINE=InnoDB");
+    db()->exec("CREATE TABLE IF NOT EXISTS voice_private_call (id CHAR(48) PRIMARY KEY, user_id BIGINT NOT NULL DEFAULT 0, INDEX voice_owner (user_id,created_at), created_at BIGINT NOT NULL, deadline BIGINT NOT NULL, provider_id VARCHAR(200) NULL, state VARCHAR(24) NOT NULL) ENGINE=InnoDB");
     db()->exec("CREATE TABLE IF NOT EXISTS voice_private_watchdog (id INT PRIMARY KEY, heartbeat BIGINT NOT NULL) ENGINE=InnoDB");
     q('INSERT IGNORE INTO voice_private_watchdog VALUES(1,0)');
+    if (!q_one("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='voice_private_call' AND COLUMN_NAME='user_id'")) {
+        db()->exec('ALTER TABLE voice_private_call ADD COLUMN user_id BIGINT NOT NULL DEFAULT 0, ADD INDEX voice_owner (user_id,created_at)');
+    }
 }
 function private_voice_request(?string $offer=null,?string $call=null,?array $plan=null): array {
     $key=env('VOICE_TEST_OPENAI_API_KEY');
@@ -54,7 +69,7 @@ function private_voice_start(string $offer,int $seconds=60,string $level='B1',?s
         if($hb<time()-8)throw new RuntimeException('Watchdog offline');
         if(q_val("SELECT COUNT(*) FROM voice_private_call WHERE state NOT IN ('hangup_accepted','manual_reviewed','expired_provider_limit')"))throw new RuntimeException('Unresolved call');
         $id=bin2hex(random_bytes(24));$now=time();$deadline=$now+$seconds;
-        q("INSERT INTO voice_private_call VALUES(?,?,?,NULL,'creating')",[$id,$now,$deadline]);private_curriculum_save($id,$plan);$pdo->commit();
+        q("INSERT INTO voice_private_call (id,user_id,created_at,deadline,provider_id,state) VALUES(?,?,?,?,NULL,'creating')",[$id,private_voice_account_id(),$now,$deadline]);private_curriculum_save($id,$plan);$pdo->commit();
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
     try{
         $r=private_voice_request($offer,null,$plan);
