@@ -98,7 +98,21 @@ function bilingual(parent,title,items){
  for(const item of items){paragraph(list,'dt',item.english);paragraph(list,'dd',item.spanish);}
  parent.append(list);
 }
+function updateAcademyProgress(plan){
+ const level=document.getElementById('academy-level'),meter=document.getElementById('academy-progress'),label=document.getElementById('academy-progress-label');
+ if(level)level.textContent=plan.level;
+ if(meter){meter.max=plan.total||1;meter.value=plan.visited??0;}
+ if(label)label.textContent=(plan.visited??0)+' de '+plan.total+' unidades estudiadas';
+}
+const academyLinks=[...document.querySelectorAll('[data-academy-nav]')];
+function markAcademySection(name){
+ for(const link of academyLinks){if(link.dataset.academyNav===name)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
+}
+for(const link of academyLinks)link.addEventListener('click',()=>markAcademySection(link.dataset.academyNav));
+window.addEventListener('hashchange',()=>markAcademySection(location.hash.slice(1)||'classroom'));
+markAcademySection(location.hash.slice(1)||'classroom');
 function renderRoute(plan){
+ if(plan)updateAcademyProgress(plan);
  const target=document.getElementById('private-route');if(!target||!plan?.route)return;
  target.replaceChildren();
  paragraph(target,'p','Nivel '+plan.level+' · '+plan.visited+' de '+plan.total+' unidades estudiadas','route-progress');
