@@ -2,8 +2,8 @@
   <div class="auth-card">
     <p class="eyebrow">TU PRÓXIMO CAPÍTULO</p>
     <h1>Creá tu cuenta</h1>
-    <p class="muted">7 días gratis de acceso completo desde tu registro, sin tarjeta. Después, continuás solo si elegís pagar por Mercado Pago. Una prueba por cuenta; tu progreso se conserva.</p>
-    <p class="fine">Precio del plan al continuar: <?= money_ars(plan_price()) ?> ARS. Consultá duración y opciones en <a href="/#precio">planes</a>.</p>
+    <p class="muted">Registrate para consultar la disponibilidad de las clases particulares de inglés con IA. Crear una cuenta no incluye minutos de conversación ni una prueba gratuita.</p>
+    <p class="fine">$15.000 ARS por 60 minutos de diálogo, sin suscripción mensual. Las recargas todavía no están disponibles.</p>
     <?php require __DIR__ . '/_social.php'; ?>
     <?php if ($errors): ?>
       <div class="flash flash-error" role="alert"><?= implode('<br>', array_map('e', $errors)) ?></div>

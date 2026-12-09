@@ -27,10 +27,10 @@ if (is_post()) {
     if (!$errors) {
         $id = create_user($old['email'], $old['name'], $pass);
         login_user($id);
-        flash('ok', '¡Listo! Tu cuenta está creada. ¡Comienza tu prueba gratuita de 7 días con acceso completo, sin tarjeta ni cobro automático!');
+        flash('ok', 'Tu cuenta está creada. Consultá la disponibilidad de las clases particulares con IA desde tu academia.');
         // Si el registro comenzó desde el checkout, volver a la revisión de contratación.
         if (!empty($_SESSION['after_login'])) after_login_redirect();
-        redirect('/placement.php?welcome=1');
+        redirect('/dashboard.php');
     }
 }
 

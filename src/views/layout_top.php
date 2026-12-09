@@ -104,10 +104,10 @@ $navCur = fn(string $p) => $path === $p ? ' aria-current="page"' : '';
 <?php if ($u): ?>
       <a class="mtn-user" href="/account.php" aria-label="Mi cuenta: <?= e($u['name']) ?>"<?= $navCur('/account.php') ?>>
         <span class="mtn-avatar" aria-hidden="true"><?= e($initials) ?></span>
-        <span class="mtn-user-text"><b><?= e($firstName) ?></b><small><?= $fullAccess ? (is_admin($u) ? 'Administrador' : 'Plan completo') : 'Demo gratuita' ?></small></span>
+        <span class="mtn-user-text"><b><?= e($firstName) ?></b><small><?= $fullAccess ? (is_admin($u) ? 'Administrador' : 'Cuenta activa') : 'Cuenta registrada' ?></small></span>
       </a>
 <?php else: ?>
-      <a class="mtn-cta" href="/register.php">Empezar<span class="mtn-cta-long">&nbsp;gratis</span></a>
+      <a class="mtn-cta" href="/register.php">Crear cuenta</a>
       <button type="button" class="mtn-icon-btn mtn-menu-btn" aria-label="Abrir menú" aria-controls="mtn-nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <?php endif; ?>
     </div>
