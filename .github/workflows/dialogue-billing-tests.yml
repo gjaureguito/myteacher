@@ -49,4 +49,6 @@ jobs:
           php -l src/views/account.php
           php -l src/tutor.php
           php -l src/dialogue_oral_assessment.php
+          php -l scripts/dialogue-sideband-bridge.php
+          python3 -m py_compile scripts/dialogue-sideband.py
           php tests/dialogue_oral_assessment_test.php

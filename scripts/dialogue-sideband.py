@@ -1,0 +1,73 @@
+"""Server-only Realtime sideband collector. Never settles from socket closure."""
+import json
+import os
+import re
+import subprocess
+import threading
+import time
+import websocket
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BRIDGE = os.path.join(ROOT, "scripts", "dialogue-sideband-bridge.php")
+TYPES = {"conversation.item.input_audio_transcription.completed",
+         "response.output_audio_transcript.done"}
+def bridge(action, *args, event=None, timeout=10):
+    return subprocess.run(["php", BRIDGE, action, *args], input=event,
+        text=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        check=True, timeout=timeout).stdout
+
+def collect(call_id, deadline, key):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,200}", call_id):
+        return
+    ws = None
+    try:
+        ws = websocket.create_connection(
+            "wss://api.openai.com/v1/realtime?call_id=" + call_id,
+            header=["Authorization: Bearer " + key], timeout=3,
+            redirect_limit=0)
+        while time.time() < deadline + 20:
+            try:
+                raw = ws.recv()
+            except websocket.WebSocketTimeoutException:
+                continue
+            if not raw:
+                break
+            if not isinstance(raw, str) or len(raw) > 65536:
+                continue
+            event = json.loads(raw)
+            if isinstance(event, dict) and event.get("type") in TYPES:
+                bridge("event", call_id, event=json.dumps(event))
+    except Exception:
+        print("Sideband interrupted; reservation remains protected.", flush=True)
+    finally:
+        if ws is not None:
+            try:
+                ws.close()
+            except Exception:
+                pass
+
+def main():
+    key = os.environ.get("OPENAI_API_KEY")
+    if not key or os.environ.get("DIALOGUE_VOICE_ENABLED") != "1":
+        raise SystemExit("Student voice disabled")
+    active = {}
+    while True:
+        try:
+            rows = json.loads(bridge("list"))
+            for row in rows:
+                cid = row["provider_id"]
+                if cid in active or len(active) >= 3:
+                    continue
+                thread = threading.Thread(target=collect,
+                    args=(cid, int(row["deadline"]), key), daemon=True)
+                active[cid] = thread
+                thread.start()
+            # Never reconnect to a previously observed call in this process.
+            # Missing evidence requires reconciliation rather than fabricated usage.
+            active = {cid:t for cid,t in active.items() if t.is_alive() or any(r["provider_id"] == cid for r in rows)}
+        except Exception:
+            print("Sideband scan unavailable.", flush=True)
+        time.sleep(2)
+
+if __name__ == "__main__":
+    main()
