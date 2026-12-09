@@ -27,6 +27,11 @@ function dialogue_billing_schema(): void {
         request_key VARCHAR(64) PRIMARY KEY, user_id BIGINT NOT NULL,
         seconds INT NOT NULL, created_at DATETIME NOT NULL
     )$engine");
+    db()->exec("CREATE TABLE IF NOT EXISTS dialogue_meter_sessions (
+        user_id BIGINT PRIMARY KEY, session_key VARCHAR(64) NOT NULL,
+        class_id BIGINT NOT NULL, phase VARCHAR(16) NOT NULL,
+        last_seen BIGINT NOT NULL, sequence_no BIGINT NOT NULL DEFAULT 0
+    )$engine");
     $done = true;
 }
 function dialogue_balance(int $uid): int {
@@ -70,6 +75,7 @@ function dialogue_sync_verified_payment(array $p): ?array {
     $pdo = db();
     $pdo->beginTransaction();
     try {
+        q('UPDATE users SET id=id WHERE id=?',[$uid]);
         // Lock the order before inserting or changing credit. Duplicate webhooks cannot add a second pack.
         q('UPDATE dialogue_orders SET seconds=seconds WHERE reference=?',[$ref]);
         $existing = q_one('SELECT * FROM dialogue_payment_credits WHERE order_reference=?',[$ref]);
@@ -86,6 +92,66 @@ function dialogue_sync_verified_payment(array $p): ?array {
         $credit = q_one('SELECT status FROM dialogue_payment_credits WHERE order_reference=?',[$ref]);
         $pdo->commit();
         return ['user_id'=>$uid,'status'=>$status,'kind'=>'dialogue','credited'=>($credit['status'] ?? '')==='approved'];
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $e;
+    }
+}
+
+/** Metering prototype: one active class per account, server elapsed time, bounded heartbeat.
+ * Not a trusted proof of speech: paid access remains disabled until provider-side
+ * audio measurement, abuse controls and integration tests are complete.
+ */
+const DIALOGUE_HEARTBEAT_MAX_SECONDS = 8;
+function dialogue_meter_tick(int $uid, int $classId, string $key, int $seq, string $phase): array {
+    if (!preg_match('/^[a-f0-9]{32,64}$/D',$key) || $seq < 1
+        || !in_array($phase,['listening','speaking','paused','closed'],true)) {
+        throw new InvalidArgumentException('Sesión de diálogo inválida.');
+    }
+    dialogue_billing_schema();
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        // Serialize metering and credits for this account. Never trust a client duration.
+        q('UPDATE users SET id=id WHERE id=?',[$uid]);
+        $now = time();
+        $m = q_one('SELECT * FROM dialogue_meter_sessions WHERE user_id=?',[$uid]);
+        $balance = dialogue_balance($uid);
+        $owned = q_one("SELECT id,status FROM tutor_classes WHERE id=? AND user_id=?",[$classId,$uid]);
+        if (!$owned || !in_array($owned['status'],['active','ended'],true)) {
+            throw new RuntimeException('La clase no está activa.');
+        }
+        if (!$m || $m['session_key'] !== $key) {
+            if ($m && in_array($m['phase'],['listening','speaking'],true)
+                && $now-(int)$m['last_seen'] <= DIALOGUE_HEARTBEAT_MAX_SECONDS) {
+                throw new RuntimeException('Ya hay una conversación activa en otra pestaña.');
+            }
+            if ($m) q('DELETE FROM dialogue_meter_sessions WHERE user_id=?',[$uid]);
+            q('INSERT INTO dialogue_meter_sessions (user_id,session_key,class_id,phase,last_seen,sequence_no) VALUES (?,?,?,?,?,?)',
+                [$uid,$key,$classId,$balance>0?$phase:'paused',$now,$seq]);
+            $pdo->commit();
+            return ['balance_seconds'=>$balance,'charged_seconds'=>0,'exhausted'=>$balance<=0];
+        }
+        if ((int)$m['class_id'] !== $classId) throw new RuntimeException('La sesión pertenece a otra clase.');
+        if ($seq <= (int)$m['sequence_no']) {
+            $pdo->commit();
+            return ['balance_seconds'=>$balance,'charged_seconds'=>0,'exhausted'=>$balance<=0];
+        }
+        $gap = max(0,$now-(int)$m['last_seen']);
+        // A lost connection or suspended browser is not billable. Only consecutive
+        // bounded heartbeats from a previously active phase may consume time.
+        $charge = in_array($m['phase'],['listening','speaking'],true)
+            && $gap <= DIALOGUE_HEARTBEAT_MAX_SECONDS ? min($gap,$balance) : 0;
+        if ($charge > 0) {
+            $request = hash('sha256',$uid.':'.$key.':'.$seq);
+            q('INSERT INTO dialogue_usage (request_key,user_id,seconds,created_at) VALUES (?,?,?,?)',
+                [$request,$uid,$charge,now_utc()]);
+        }
+        $balance -= $charge;
+        q('UPDATE dialogue_meter_sessions SET phase=?,last_seen=?,sequence_no=? WHERE user_id=?',
+            [$balance>0?$phase:'paused',$now,$seq,$uid]);
+        $pdo->commit();
+        return ['balance_seconds'=>$balance,'charged_seconds'=>$charge,'exhausted'=>$balance<=0];
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         throw $e;
