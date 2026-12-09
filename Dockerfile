@@ -2,7 +2,7 @@ FROM node:22-bookworm-slim AS frontend
 WORKDIR /app
 RUN npm install --no-audit --no-fund --save-exact tailwindcss@4.3.5 @tailwindcss/cli@4.3.5
 COPY frontend ./frontend
-COPY public/dashboard.php public/voice-test.php ./public/
+COPY public/index.php public/dashboard.php public/voice-test.php ./public/
 RUN mkdir -p /app/dist && ./node_modules/.bin/tailwindcss -i ./frontend/myteacher.css -o ./dist/myteacher-ui.css --minify && test -s ./dist/myteacher-ui.css
 
 FROM composer:2 AS twilio-dependencies
