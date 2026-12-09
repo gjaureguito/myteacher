@@ -1,0 +1,33 @@
+name: Dialogue billing tests
+on:
+  push:
+    branches: [dialogue-hour-billing]
+  pull_request:
+    paths:
+      - 'src/dialogue_billing.php'
+      - 'tests/dialogue_billing_test.php'
+      - 'public/api/dialogue-meter.php'
+      - 'public/assets/profesor-clase.js'
+      - '.github/workflows/dialogue-billing-tests.yml'
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check runtime
+        run: |
+          php --version
+          php -m | grep -i pdo_sqlite
+      - name: Syntax checks
+        run: |
+          php -l src/dialogue_billing.php
+          php -l src/mercadopago.php
+          php -l public/api/dialogue-meter.php
+          php -l public/dialogue-payment-return.php
+          php -l src/views/tutor_clases.php
+          node --check public/assets/profesor-clase.js
+      - name: Isolated ledger tests
+        run: php tests/dialogue_billing_test.php
