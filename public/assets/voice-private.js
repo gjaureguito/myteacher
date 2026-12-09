@@ -599,6 +599,47 @@ function renderBilingualTurn(turn){
  if(!turn.complete&&turn.role!=='emma'){turn.words.textContent=turn.raw;return;}
  renderTeachingText(turn.words,turn.raw,turn.role,turn.corrections||[],turn.highlights||[]);
 }
+// Transcript generation can run ahead of the WebRTC audio buffer.
+// Reveal captions only during playback, using an approximate speaking pace.
+let captionTimer=null,captionResponse=null,captionStarted=0;
+const captionFinished=new Set();
+function captionMatches(turn,response){return !response||!turn.responseId||turn.responseId===response;}
+function renderTeacherCaption(turn,final=false){
+ const raw=turn.raw;
+ if(final){turn.words.closest('.transcript-turn').hidden=false;renderTeachingText(turn.words,raw,turn.role,turn.corrections||[],turn.highlights||[],turn.complete);turn.visibleText=raw;return;}
+ if(!liveSpeaking||!captionStarted||!captionMatches(turn,captionResponse))return;
+ const rate=teacherSpeed()<=0.65?75:teacherSpeed()<=0.8?95:125;
+ const count=Math.max(1,Math.floor((performance.now()-captionStarted)*rate/60000)+1);
+ const matches=[...raw.matchAll(/\S+/g)];
+ const last=matches[Math.min(count,matches.length)-1];
+ if(!last)return;
+ const end=last.index+last[0].length;
+ const visible=raw.slice(0,end);
+ if(visible===turn.visibleText)return;
+ turn.visibleText=visible;
+ turn.words.closest('.transcript-turn').hidden=false;
+ renderTeachingText(turn.words,visible,turn.role,[],[],false);
+ if(transcript)transcript.scrollTop=transcript.scrollHeight;
+}
+function paintCaptions(){for(const turn of turns.values())if(turn.role==='emma'&&!turn.captionFinished&&captionMatches(turn,captionResponse))renderTeacherCaption(turn);}
+function startCaptions(response){
+ clearInterval(captionTimer);captionResponse=response||null;captionStarted=performance.now();
+ paintCaptions();captionTimer=setInterval(paintCaptions,180);
+}
+function endCaptions(response,interrupted=false){
+ clearInterval(captionTimer);captionTimer=null;
+ const target=response||captionResponse;
+ if(target)captionFinished.add(target);
+ for(const turn of turns.values()){
+  if(turn.role!=='emma'||turn.captionFinished||!captionMatches(turn,target))continue;
+  turn.captionFinished=true;
+  if(!interrupted)renderTeacherCaption(turn,true);
+  else if(turn.visibleText){renderTeachingText(turn.words,turn.visibleText,turn.role,[],[],false);paragraph(turn.words,'small','Audio interrumpido.','muted');turn.captionInterrupted=true;}
+  else turn.captionInterrupted=true;
+ }
+ captionResponse=null;captionStarted=0;
+ if(transcript)transcript.scrollTop=transcript.scrollHeight;
+}
 function showTranscript(event){
  if(!transcript)return;
  const type=event.type;
@@ -611,20 +652,22 @@ function showTranscript(event){
   const row=document.createElement('article');row.className='transcript-turn '+(student?'student':'teacher');
   const label=document.createElement('strong');label.textContent=student?'Vos':'Emma';
   const words=document.createElement('div');words.className='bilingual-turn';
-  row.append(label,words);transcript.append(row);
+  row.append(label,words);if(teacher)row.hidden=true;transcript.append(row);
   turns.set(key,{key,seq:turns.size,words,raw:'',lines:[],translations:[],translationText:'',translationPending:false,role:student?'student':'emma',complete:false,failed:false});
  }
  const turn=turns.get(key);
- if(type.endsWith('.delta')){turn.raw+=typeof event.delta==='string'?event.delta:'';if(!turn.complete){if(teacher){renderTeachingText(turn.words,turn.raw,turn.role,[],[],false);}else turn.words.textContent=turn.raw;}}
+ if(teacher){turn.responseId=event.response_id||turn.responseId||null;if(turn.responseId&&captionFinished.has(turn.responseId))turn.captionFinished=true;}
+ if(type.endsWith('.delta')){turn.raw+=typeof event.delta==='string'?event.delta:'';if(!turn.complete){if(teacher){if(!turn.captionInterrupted)renderTeacherCaption(turn,!!turn.captionFinished);}else turn.words.textContent=turn.raw;}}
  else if(type.endsWith('.done')||type.endsWith('.completed')){
   if(typeof event.transcript==='string')turn.raw=event.transcript;
   turn.complete=!!turn.raw.trim();turn.failed=false;
-  if(turn.complete){void persistTurn(id,turn);renderBilingualTurn(turn);}
+  if(turn.complete){void persistTurn(id,turn);if(teacher){if(!turn.captionInterrupted)renderTeacherCaption(turn,!!turn.captionFinished);}else renderBilingualTurn(turn);}
  }
  else if(type.endsWith('.failed')){turn.complete=false;turn.failed=true;turn.words.textContent='No se pudo transcribir este turno.';}
  transcript.scrollTop=transcript.scrollHeight;
 }
 function cleanup(){
+ clearInterval(captionTimer);captionTimer=null;captionStarted=0;captionResponse=null;
  cancelResume();voiceChannel=null;responseActive=false;studentSpeaking=false;resumeAttempts=0;cancelReplay();liveSpeaking=false;livePreparing=false;updateResume();
  clearInterval(timer);timer=null;clearInterval(qualityTimer);qualityTimer=null;
  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
@@ -676,8 +719,8 @@ async function startConversation(placement=false){
   if(type==='response.created'){voiceInterrupted=false;responseActive=true;livePreparing=true;cancelReplay();}
   if(type==='input_audio_buffer.speech_started'){studentSpeaking=true;voiceInterrupted=false;cancelResume();resumeAttempts=0;status.textContent='Emma está escuchando…';}
   if(type==='input_audio_buffer.speech_stopped'){studentSpeaking=false;cancelResume();livePreparing=true;cancelReplay();status.textContent='Emma está preparando su respuesta…';}
-  if(type==='output_audio_buffer.started'){liveSpeaking=true;livePreparing=false;cancelReplay();status.textContent='Emma está hablando…';}
-  if(type==='output_audio_buffer.stopped'||type==='output_audio_buffer.cleared'){liveSpeaking=false;livePreparing=false;if(type==='output_audio_buffer.cleared'){voiceInterrupted=true;diagnostic('OpenAI: búfer de audio interrumpido');}status.textContent=resumePending?'Recuperando explicación…':'Tu turno de hablar.';scheduleResume();}
+  if(type==='output_audio_buffer.started'){liveSpeaking=true;livePreparing=false;cancelReplay();startCaptions(event.response_id);status.textContent='Emma está hablando…';}
+  if(type==='output_audio_buffer.stopped'||type==='output_audio_buffer.cleared'){liveSpeaking=false;livePreparing=false;endCaptions(event.response_id,type==='output_audio_buffer.cleared');if(type==='output_audio_buffer.cleared'){voiceInterrupted=true;diagnostic('OpenAI: búfer de audio interrumpido');}status.textContent=resumePending?'Recuperando explicación…':'Tu turno de hablar.';scheduleResume();}
   showTranscript(event);
   if(type==='response.done'){
    const r=event.response;const reason=String(r?.status_details?.reason||'sin motivo').slice(0,100);
