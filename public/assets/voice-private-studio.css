@@ -55,3 +55,27 @@ body{background:#fafafa;color:var(--ink);font-size:14px}.shell{max-width:1680px}
 @media(max-width:1180px){.academy-layout{grid-template-columns:165px minmax(0,1fr);gap:16px}.academy-app .shell{padding-left:16px;padding-right:16px}.academy-workspace .studio-grid{grid-template-columns:minmax(195px,215px) minmax(0,1fr)}.academy-menu a{font-size:12px;padding:9px 8px}}
 @media(max-width:900px){.academy-layout{display:block}.academy-sidebar{position:static;display:block;padding:10px 0}.academy-sidebar>.eyebrow,.academy-sidebar-progress,.academy-usage{display:none}.academy-menu{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px}.academy-workspace .intro{margin:12px 0}.academy-app .topbar{position:static}.academy-workspace .teacher-panel{position:static}.academy-workspace .studio-grid{grid-template-columns:minmax(195px,220px) minmax(0,1fr)}}
 @media(max-width:650px){.academy-app .shell{padding:0 10px 20px}.academy-app .topbar{min-height:55px;gap:8px}.academy-top-label{display:none}.academy-menu a{font-size:11px;padding:8px}.academy-menu a span{display:none}.academy-workspace .studio-grid{grid-template-columns:minmax(0,1fr)}.academy-workspace .teacher-panel{position:static}.academy-workspace .teacher-stage{min-height:75px;padding:10px 13px}.academy-workspace .teacher-controls{padding:12px}.academy-workspace .transcript{height:65vh;min-height:360px;padding:10px}.academy-workspace .route-panel,.academy-workspace .theory-panel,.academy-workspace .learning-panel{padding:12px}.academy-workspace .route-list{grid-template-columns:minmax(0,1fr)}.academy-workspace .transcript-turn.student{max-width:95%}.academy-workspace .intro .pill{font-size:10px}}
+
+/* Layout repair: every panel occupies its own grid cell; no overlapping sticky panels. */
+.academy-app .shell{width:100%;max-width:100%;min-width:0;padding:0 20px 28px}
+.academy-app .topbar{position:relative;top:auto;z-index:auto;flex-wrap:wrap}
+.academy-layout{width:100%;grid-template-columns:180px minmax(0,1fr);gap:20px;min-width:0}
+.academy-sidebar{position:sticky;top:16px;max-width:100%;overflow-wrap:anywhere}
+.academy-workspace{width:100%;min-width:0;max-width:100%}
+.academy-workspace .studio-grid{display:grid;grid-template-columns:minmax(0,235px) minmax(0,1fr);grid-auto-flow:row;gap:16px;align-items:start;width:100%;min-width:0}
+.academy-workspace .studio-grid>section{position:relative;top:auto;left:auto;right:auto;bottom:auto;min-width:0;max-width:100%;margin:0;z-index:auto}
+.academy-workspace .studio-grid>.teacher-panel{grid-column:1;grid-row:1;position:relative;top:auto;align-self:start}
+.academy-workspace .studio-grid>.chat-panel{grid-column:2;grid-row:1;align-self:start;min-height:0}
+.academy-workspace .studio-grid>.route-panel,.academy-workspace .studio-grid>.theory-panel,.academy-workspace .studio-grid>.learning-panel{grid-column:1/-1;grid-row:auto;clear:both;width:100%}
+.academy-workspace .studio-grid>.chat-panel:has(.reading-expand:checked){grid-column:1/-1;grid-row:2}
+.academy-workspace .panel-heading{display:flex;flex-wrap:wrap;position:static;min-width:0}
+.academy-workspace .transcript{min-width:0;max-width:100%;height:clamp(500px,65vh,780px);min-height:500px;overflow-y:auto;overflow-x:hidden;resize:vertical}
+.academy-workspace .chat-panel:has(.reading-expand:checked) .transcript{height:auto;min-height:500px;overflow:visible;resize:none}
+.academy-workspace .route-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));width:100%;min-width:0;gap:10px}
+.academy-workspace .route-unit,.academy-workspace .route-description,.academy-workspace .dialogue-choices,.academy-workspace .dialogue-choice{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.academy-workspace .lesson-guide-grid{min-width:0;width:100%}
+.academy-workspace .intro{scroll-margin-top:20px}
+.academy-workspace .route-panel,.academy-workspace .theory-panel,.academy-workspace .learning-panel{scroll-margin-top:20px}
+@media(max-width:1100px){.academy-layout{grid-template-columns:150px minmax(0,1fr);gap:14px}.academy-workspace .studio-grid{grid-template-columns:minmax(0,210px) minmax(0,1fr)}}
+@media(max-width:900px){.academy-layout{display:block}.academy-sidebar{position:static}.academy-workspace .studio-grid{grid-template-columns:minmax(0,210px) minmax(0,1fr)}}
+@media(max-width:680px){.academy-app .shell{padding:0 10px 20px}.academy-workspace .studio-grid{grid-template-columns:minmax(0,1fr)}.academy-workspace .studio-grid>.teacher-panel,.academy-workspace .studio-grid>.chat-panel,.academy-workspace .studio-grid>.chat-panel:has(.reading-expand:checked){grid-column:1/-1;grid-row:auto}.academy-workspace .transcript{height:65vh;min-height:360px;resize:none}.academy-workspace .route-list{grid-template-columns:minmax(0,1fr)}}
