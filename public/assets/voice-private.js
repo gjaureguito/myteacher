@@ -349,7 +349,7 @@ function showPlacement(questions,profile){
  const quota=placementQuota;
  const allowed=Array.isArray(quota?.allowed_seconds)?quota.allowed_seconds:[];
  const mins=Math.floor((quota?.remaining_seconds||0)/60);
- paragraph(placementHost,'p',quota?'Tiempo disponible: '+mins+' min de los 60 min reservables cada 24 horas.':'No se pudo consultar el tiempo disponible.','muted');
+ paragraph(placementHost,'p',quota?'Tiempo disponible: '+mins+' min de los '+Math.floor((quota.limit_seconds||7200)/60)+' min reservables cada 24 horas.':'No se pudo consultar el tiempo disponible.','muted');
  if(!allowed.includes(placementSeconds)&&quota?.next_slot_at)paragraph(placementHost,'p','Próxima disponibilidad estimada: '+new Date(quota.next_slot_at*1000).toLocaleString('es-AR')+'.','muted');
  paragraph(placementHost,'strong','Duración de la evaluación: 5 minutos.');
  const button=document.createElement('button');button.type='button';button.className='primary';button.style.margin='8px';button.textContent=profile?'Reevaluar nivel con Emma':'Iniciar evaluación oral';button.id='private-placement-start';
