@@ -133,10 +133,38 @@ $first = explode(' ', $u['name'])[0];
               if (!can_access_unit($u,$candidate)) continue;
               $unitText = $norm(str_replace(['-','_'],' ',$candidate['slug'].' '.$candidate['title'].' '.$candidate['summary']));
               $score = 0;
-              foreach ($activeTopics as $i => $aliases) if ($matches($unitText,$aliases)) $score += $topicMemory[$i]['weight'];
-              if ($score) $adaptiveUnits[] = ['unit'=>$candidate,'score'=>$score];
+              $lastFeedback = null;
+              foreach ($activeTopics as $i => $aliases) {
+                  if (!$matches($unitText,$aliases)) continue;
+                  $score += $topicMemory[$i]['weight'];
+                  $date = $topicMemory[$i]['last'];
+                  if ($date && (!$lastFeedback || $date > $lastFeedback)) $lastFeedback = $date;
+              }
+              if (!$score || !$lastFeedback) continue;
+              // Only recorded correct, unrevealed attempts after the latest relevant feedback count.
+              // At least three distinct exercises on a UTC day qualify as a review session.
+              $days = q_all("SELECT substr(a.created_at,1,10) AS practice_day, COUNT(DISTINCT a.exercise_id) AS correct_count
+                  FROM attempts a JOIN exercises ex ON ex.id=a.exercise_id
+                  WHERE a.user_id=? AND ex.unit_id=? AND a.created_at>? AND a.is_correct=1 AND a.revealed=0
+                  GROUP BY substr(a.created_at,1,10) HAVING COUNT(DISTINCT a.exercise_id)>=3
+                  ORDER BY practice_day", [(int)$u['id'],(int)$candidate['id'],$lastFeedback]);
+              $intervals = [0,1,3,7,14,30];
+              $due = new DateTimeImmutable(substr($lastFeedback,0,10), new DateTimeZone('UTC'));
+              $stage = 0;
+              foreach ($days as $day) {
+                  if ($stage >= count($intervals)) break;
+                  $practice = new DateTimeImmutable($day['practice_day'], new DateTimeZone('UTC'));
+                  if ($practice < $due) continue;
+                  $stage++;
+                  if ($stage < count($intervals)) $due = $practice->modify('+'.($intervals[$stage]-$intervals[$stage-1]).' days');
+              }
+              $adaptiveUnits[] = ['unit'=>$candidate,'score'=>$score,'stage'=>$stage,'due'=>$stage<count($intervals)?$due->format('Y-m-d'):null];
           }
-          usort($adaptiveUnits, static fn($a,$b) => $b['score'] <=> $a['score'] ?: (int)$a['unit']['position'] <=> (int)$b['unit']['position']);
+          $todayReview = gmdate('Y-m-d');
+          usort($adaptiveUnits, static function($a,$b) use ($todayReview) {
+              $dueRank = static fn($x) => $x['due'] === null ? 2 : ($x['due'] <= $todayReview ? 0 : 1);
+              return $dueRank($a) <=> $dueRank($b) ?: $b['score'] <=> $a['score'] ?: (int)$a['unit']['position'] <=> (int)$b['unit']['position'];
+          });
           $adaptiveUnits = array_slice($adaptiveUnits,0,3);
       }
   }
@@ -159,14 +187,15 @@ $first = explode(' ', $u['name'])[0];
       <p class="fine">Se priorizan menciones recientes y repetidas. No se mide dominio ni pronunciación con estas menciones.</p>
     <?php endif; ?>
     <?php if ($adaptiveUnits): ?>
-      <h3>Contenidos sugeridos para reforzar</h3>
+      <h3>Tu calendario de refuerzo</h3>
+      <p>Los repasos pendientes aparecen primero. Cada sesión requiere al menos tres ejercicios distintos correctos sin revelar la solución.</p>
       <div class="mt-daily-grid">
         <?php foreach ($adaptiveUnits as $recommendation): $adaptiveUnit = $recommendation['unit']; ?>
           <a href="/book.php?code=<?= e($adaptiveUnit['level_code']) ?>&amp;chapter=<?= e($adaptiveUnit['slug']) ?>"><span>Teoría relacionada</span><strong><?= e($adaptiveUnit['title']) ?></strong><small>Leer y repasar</small></a>
-          <a href="/unit.php?id=<?= (int)$adaptiveUnit['id'] ?>#t-practice"><span>Práctica relacionada</span><strong><?= e($adaptiveUnit['title']) ?></strong><small>Resolver ejercicios de esta unidad</small></a>
+          <a href="/unit.php?id=<?= (int)$adaptiveUnit['id'] ?>#t-practice"><span>Práctica relacionada</span><strong><?= e($adaptiveUnit['title']) ?></strong><small><?php if ($recommendation['due'] === null): ?>Ciclo de seis repasos completado<?php elseif ($recommendation['due'] <= gmdate('Y-m-d')): ?>Repaso pendiente · <?= (int)$recommendation['stage'] + 1 ?>/6<?php else: ?>Próximo repaso: <?= e(date('d/m/Y', strtotime($recommendation['due'].' UTC'))) ?> · <?= (int)$recommendation['stage'] + 1 ?>/6<?php endif; ?></small></a>
         <?php endforeach; ?>
       </div>
-      <p class="fine">Sugerencias por coincidencia de temas; no constituyen un diagnóstico de dominio.</p>
+      <p class="fine">Calendario sugerido de 0, 1, 3, 7, 14 y 30 días, ajustado a las sesiones realizadas. Una nueva mención del tema como dificultad reinicia el ciclo. Completarlo no certifica dominio oral; las fechas se calculan en UTC. Las unidades con menos de tres ejercicios no pueden acreditar un repaso por este criterio.</p>
     <?php endif; ?>
     <div class="mt-daily-grid">
       <a href="/book.php?code=<?= e(strtolower($adaptiveClass['level'])) ?>"><span>01 · Comprender</span><strong>Repasá la teoría</strong><small>Libro de tu nivel</small></a>
