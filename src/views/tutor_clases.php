@@ -4,16 +4,16 @@
 <header class="pc-head">
   <div>
     <p class="eyebrow">MYTEACHER · PROFESOR CON IA</p>
-    <h1>Aprendé conversando</h1>
-    <p class="pc-lead">Tu profesor guía cada diálogo, evalúa tus respuestas y registra una devolución. Usá esa devolución para reforzar lo que necesitás y volvé a conversar.</p>
+    <h1>Mis clases particulares</h1>
+    <p class="pc-lead">Tu profesor guía cada diálogo, evalúa tus respuestas y registra una devolución. Tu siguiente clase continúa el recorrido de aprendizaje.</p>
   </div>
   <div class="pc-tabs" role="tablist">
-    <button type="button" class="pc-tab is-active" data-tab="ruta" role="tab" aria-selected="true">Mis conversaciones</button>
-    <button type="button" class="pc-tab" data-tab="historial" role="tab" aria-selected="false">Mi historial</button>
+    <button type="button" class="pc-tab is-active" data-tab="ruta" role="tab" aria-selected="true">Mis clases</button>
+    <button type="button" class="pc-tab" data-tab="historial" role="tab" aria-selected="false">Historial y devoluciones</button>
   </div>
 </header>
 
-<p class="pc-learning-link"><a href="/dashboard.php#adaptive-plan">Ver mi ruta de refuerzo y evolución →</a></p>
+
 <!-- Ruta de clases -->
 <div id="pc-ruta" class="pc-panel">
   <div class="pc-levelbar">
