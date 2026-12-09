@@ -63,6 +63,32 @@ $first = explode(' ', $u['name'])[0];
       </a>
     </div>
   </div>
+  <?php
+  // Reuse the latest completed conversation feedback; no extra AI calls.
+  $adaptiveFeedback = null;
+  $adaptiveClass = null;
+  if (tutor_dialog_access($u)) {
+      require_once ROOT . '/src/tutor_classes.php';
+      tutor_classes_schema();
+      $adaptiveClass = q_one("SELECT lesson_key, level, score, feedback FROM tutor_classes WHERE user_id=? AND status='completed' AND feedback IS NOT NULL ORDER BY finished_at DESC, id DESC LIMIT 1", [(int)$u['id']]);
+      if ($adaptiveClass) $adaptiveFeedback = json_decode($adaptiveClass['feedback'], true);
+  }
+  ?>
+  <?php if (is_array($adaptiveFeedback)): ?>
+  <section class="mt-daily" aria-labelledby="adaptive-heading">
+    <header><div><p class="eyebrow">TU PROFESOR IA · APRENDIZAJE PERSONALIZADO</p><h2 id="adaptive-heading">Tu próximo desafío</h2><p>Recomendaciones basadas en tu última conversación evaluada.</p></div><span class="mt-daily-time"><?= e($adaptiveClass['level']) ?></span></header>
+    <?php if (!empty($adaptiveFeedback['proximo_paso'])): ?><p><strong><?= e((string)$adaptiveFeedback['proximo_paso']) ?></strong></p><?php endif; ?>
+    <?php if (!empty($adaptiveFeedback['mejorar']) && is_array($adaptiveFeedback['mejorar'])): ?>
+      <h3>Qué necesitás reforzar</h3><ul><?php foreach (array_slice($adaptiveFeedback['mejorar'],0,3) as $tip): if (!is_string($tip)) continue; ?><li><?= e($tip) ?></li><?php endforeach; ?></ul>
+    <?php endif; ?>
+    <div class="mt-daily-grid">
+      <a href="/book.php?code=<?= e(strtolower($adaptiveClass['level'])) ?>"><span>01 · Comprender</span><strong>Repasá la teoría</strong><small>Libro de tu nivel</small></a>
+      <a href="/review.php"><span>02 · Reforzar</span><strong>Practicá tus errores</strong><small>Ejercicios pendientes</small></a>
+      <a href="/profesor.php"><span>03 · Conversar</span><strong>Volvé a practicar</strong><small>Clases y devoluciones del profesor</small></a>
+    </div>
+    <p class="fine">La recomendación cambia al finalizar otra conversación evaluada. Los ejercicios pendientes corresponden a tus prácticas registradas, no a una corrección automática de la conversación.</p>
+  </section>
+  <?php endif; ?>
   <section class="mt-daily" aria-labelledby="daily-title">
     <header><div><p class="eyebrow">ENTRENAMIENTO DIARIO</p><h2 id="daily-title">Tu sesión de hoy</h2><p>30 minutos sugeridos para aprender con variedad.</p></div><span class="mt-daily-time">30 min</span></header>
     <?php if ($routeTarget): ?>
