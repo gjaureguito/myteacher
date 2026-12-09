@@ -5,7 +5,7 @@
   <div>
     <p class="eyebrow">MYTEACHER · PROFESOR CON IA</p>
     <h1>Mis clases particulares</h1>
-    <p class="pc-lead">Tu profesor guía cada diálogo, evalúa tus respuestas y registra una devolución. Tu siguiente clase continúa el recorrido de aprendizaje.</p>
+    <p class="pc-lead">Tu profesor guía cada diálogo, evalúa tus respuestas y registra una devolución. Tu profesor tiene en cuenta las devoluciones anteriores en las nuevas clases.</p>
   </div>
   <div class="pc-tabs" role="tablist">
     <button type="button" class="pc-tab is-active" data-tab="ruta" role="tab" aria-selected="true">Mis clases</button>
@@ -18,9 +18,9 @@
 <div id="pc-ruta" class="pc-panel">
   <div class="pc-levelbar">
     <label>Nivel <select id="pc-level"></select></label>
-    <button class="btn" type="button" id="pc-next">▶ Empezar la próxima clase</button>
+    <button class="btn" type="button" id="pc-next" disabled>▶ Empezar la próxima clase</button>
   </div>
-  <ol id="pc-lessons" class="pc-lessons"></ol>
+  <details class="pc-class-catalog"><summary>Ver todas las clases del nivel</summary><ol id="pc-lessons" class="pc-lessons"></ol></details>
 </div>
 
 <!-- Historial -->
@@ -54,9 +54,9 @@
   </form>
   <div class="pc-classactions"><button type="button" class="btn btn-ghost" id="pc-finish">Terminar la clase ahora</button></div>
   <div id="pc-feedback" class="pc-feedback" hidden></div>
-  <p id="pd-status" class="pd-status" role="status" aria-live="polite"></p>
-</div>
+  </div>
+<p id="pd-status" class="pd-status" role="status" aria-live="polite"></p>
 <p class="fine">Tus respuestas se procesan con OpenAI para generar las del profesor. Las clases (diálogo y devolución) se guardan en tu cuenta para que puedas repasarlas. No incluyas datos personales. La IA puede equivocarse y no reemplaza a un docente.</p>
 <style>.pc-learning-link{margin:0 0 18px}.pc-learning-link a{font-weight:650;text-underline-offset:4px}</style>
 </section>
-<script src="/assets/profesor-clase.js?v=1" defer></script>
+<script src="/assets/profesor-clase.js?v=2" defer></script>
