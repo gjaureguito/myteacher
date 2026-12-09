@@ -336,7 +336,7 @@ function renderGuide(target,plan,summary){
  }
  if(!plan&&!summary?.theory?.length)paragraph(target,'p','No hay guía teórica para esta conversación anterior.');
 }
-let placementProfile=null,adaptiveMode=true,placementBusy=false,placementMode=false;
+let placementProfile=null,adaptiveMode=true,placementBusy=false,placementMode=false,placementQuota=null,placementSeconds=300;
 const placementHost=document.getElementById('private-placement');
 function showPlacement(questions,profile){
  if(!placementHost)return;
@@ -347,23 +347,36 @@ function showPlacement(questions,profile){
   paragraph(placementHost,'p',profile.feedback);
   for(const p of profile.priorities||[])paragraph(placementHost,'p','• '+p,'muted');
  }
- paragraph(placementHost,'p','Conversá con Emma en inglés. Ella comenzará con preguntas sencillas y ajustará la dificultad a tus respuestas. Duración máxima: 15 minutos. No necesitás escribir.','muted');
+ paragraph(placementHost,'p','Conversá con Emma en inglés. Ella comenzará con preguntas sencillas y ajustará la dificultad a tus respuestas. Elegí una duración de 5 o 15 minutos. No necesitás escribir.','muted');
  paragraph(placementHost,'p','El nivel es orientativo, basado en la conversación transcrita. No certifica pronunciación ni comprensión auditiva por separado.','muted');
- const button=document.createElement('button');button.type='button';button.className='primary';button.textContent=profile?'Reevaluar nivel con Emma':'Iniciar evaluación oral';button.id='private-placement-start';
- button.disabled=!!id||busy||ended||start.dataset.enabled!=='1';
- button.onclick=()=>{if(busy||id||ended||previewPending)return;placementMode=true;button.disabled=true;startConversation(true);};
+ const quota=placementQuota;
+ const allowed=Array.isArray(quota?.allowed_seconds)?quota.allowed_seconds:[];
+ const mins=Math.floor((quota?.remaining_seconds||0)/60);
+ paragraph(placementHost,'p',quota?'Tiempo disponible: '+mins+' min de los 60 min reservables cada 24 horas.':'No se pudo consultar el tiempo disponible.','muted');
+ if(!allowed.length&&quota?.next_slot_at)paragraph(placementHost,'p','Próxima disponibilidad estimada: '+new Date(quota.next_slot_at*1000).toLocaleString('es-AR')+'.','muted');
+ const label=document.createElement('label');label.textContent='Duración de la entrevista';label.style.display='block';label.style.margin='8px 0 4px';
+ const select=document.createElement('select');select.id='private-placement-duration';label.htmlFor=select.id;
+ if(!allowed.includes(placementSeconds))placementSeconds=allowed[0]||300;
+ for(const seconds of [300,900]){const option=document.createElement('option');option.value=String(seconds);option.textContent=(seconds/60)+' minutos'+(allowed.includes(seconds)?'':' (no disponible)');option.disabled=!allowed.includes(seconds);select.append(option);}
+ select.value=String(placementSeconds);select.disabled=!allowed.length||!!id||busy||ended;
+ select.onchange=()=>{placementSeconds=Number(select.value);};
+ placementHost.append(label,select);
+ const button=document.createElement('button');button.type='button';button.className='primary';button.style.margin='8px';button.textContent=profile?'Reevaluar nivel con Emma':'Iniciar evaluación oral';button.id='private-placement-start';
+ button.disabled=!allowed.length||!!id||busy||ended||start.dataset.enabled!=='1';
+ button.onclick=()=>{if(busy||id||ended||previewPending||!allowed.includes(placementSeconds))return;placementMode=true;button.disabled=true;select.disabled=true;startConversation(true);};
  placementHost.append(button);
+ const refresh=document.createElement('button');refresh.type='button';refresh.textContent='Actualizar disponibilidad';refresh.disabled=!!id||busy||ended;refresh.onclick=()=>{if(!busy&&!id&&!ended)void loadPlacement();};placementHost.append(refresh);
 }
 async function loadPlacement(){
  start.disabled=true;
- try{const data=await request({action:'placement_status'});placementProfile=data.profile;showPlacement(data.questions,placementProfile);await previewGuide();}
+ try{const data=await request({action:'placement_status'});placementProfile=data.profile;placementQuota=data.quota||null;showPlacement(data.questions,placementProfile);await previewGuide();}
  catch(e){status.textContent='No se pudo cargar la evaluación: '+e.message;}
 }
 async function evaluatePlacement(call){
  if(!placementHost)return;
  placementHost.replaceChildren();paragraph(placementHost,'h2','Evaluación oral de nivel');const message=paragraph(placementHost,'p','Emma está analizando las respuestas de tu entrevista.','muted');message.setAttribute('role','status');
  try{
-  const data=await request({action:'placement_submit',id:call});placementProfile=data.profile;showPlacement([],placementProfile);
+  const data=await request({action:'placement_submit',id:call});placementProfile=data.profile;placementQuota=null;showPlacement([],placementProfile);
   const next=document.createElement('button');next.type='button';next.className='primary';next.textContent='Comenzar mi ruta de aprendizaje';next.onclick=()=>location.reload();placementHost.append(next);status.textContent='Evaluación completada. Tu ruta está lista.';
  }catch(e){
   message.textContent=e.message;const retry=document.createElement('button');retry.type='button';retry.textContent='Volver a la evaluación';retry.onclick=()=>location.reload();placementHost.append(retry);
@@ -677,7 +690,7 @@ async function startConversation(placement=false){
   dc.onopen=()=>{diagnostic('Canal de eventos conectado');if(!ended)dc.send(JSON.stringify({type:'response.create',response:{instructions:placement?'Start the oral placement interview now. Greet briefly, ask one easy question and wait. Do not teach or give examples.':'Begin the assigned lesson with its theoretical teaching phase. Explain the objective, meaning, rule, and worked examples before any practice question. Teach in clear short chunks, follow the planned duration, and explicitly announce the transition to oral practice. Do not ask the student to choose a topic.'}}));};
   const offer=await pc.createOffer();await pc.setLocalDescription(offer);
   status.textContent='Conectando con Emma…';
-  const seconds=placement?900:Number(document.getElementById('private-duration')?.value||60);diagnostic('Duración solicitada: '+seconds+' s');
+  const seconds=placement?placementSeconds:Number(document.getElementById('private-duration')?.value||60);diagnostic('Duración solicitada: '+seconds+' s');
   const result=await request({action:'start',sdp:offer.sdp,seconds,level:levelSelect?.value||'B1',dialogue:adaptiveMode?null:selectedDialogue,speed:teacherSpeed(),adaptive:!placement&&adaptiveMode,placement});
   id=result.id;activePlan=result.plan;if(placement){const selected=document.getElementById('private-dialogue-selected');if(selected)selected.textContent='Entrevista de nivel con Emma';}else updateClassPlan(activePlan);
   if(ended){await finish();return;}
@@ -687,7 +700,7 @@ async function startConversation(placement=false){
   const tick=()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000));clock.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if(!n){diagnostic('Tiempo autorizado agotado');void finish();}};
   timer=setInterval(tick,250);tick();
   status.textContent='Conexión solicitada. Hablá cuando escuches a Emma.';
- }catch(e){const message=e.message||'No se pudo conectar.';await finish();status.textContent=message;}
+ }catch(e){const message=e.message||'No se pudo conectar.';await finish();status.textContent=message;if(placement&&placementHost){paragraph(placementHost,'p',message,'muted');const retry=document.createElement('button');retry.type='button';retry.textContent='Actualizar disponibilidad y reintentar';retry.onclick=()=>location.reload();placementHost.append(retry);}}
  finally{busy=false;}
 }
 start.addEventListener('click',()=>void startConversation(false));
