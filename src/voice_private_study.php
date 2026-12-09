@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 function private_study_highlights(string $id): array {
+    private_voice_assert_owner($id);
     private_voice_db_guard();
     if(!preg_match('/^[a-f0-9]{48}$/D',$id))throw new InvalidArgumentException('Invalid notebook');
     private_learning_schema();
