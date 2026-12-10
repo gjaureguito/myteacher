@@ -2,6 +2,60 @@
 const start=document.getElementById('sv-start'),stop=document.getElementById('sv-stop'),status=document.getElementById('sv-status'),audio=document.getElementById('sv-audio'),duration=document.getElementById('sv-duration'),balance=document.getElementById('sv-balance');
 let pc=null,stream=null,id=null,pendingId=null,deadlineTimer=null,busy=false,micBusy=false,permission=null,needsRecovery=false,lastAutoProbe=0;
 const mic=document.getElementById('sv-mic'),note=document.getElementById('sv-mic-status'),help=document.getElementById('sv-mic-help');
+const transcript=document.getElementById('sv-transcript');
+let transcriptSession=null,transcriptEntries=[],transcriptNodes=new Map();
+function showTranscriptEmpty(){
+    if(!transcript)return;
+    if(transcriptEntries.length){transcript.querySelector('.sv-chat-empty')?.remove();return;}
+    let empty=transcript.querySelector('.sv-chat-empty');
+    if(!empty){empty=document.createElement('p');empty.className='sv-chat-empty';empty.textContent='Tu conversación aparecerá aquí cuando comience la clase.';transcript.appendChild(empty);}
+}
+function persistTranscript(){if(!transcriptSession)return;try{sessionStorage.setItem('mt-student-voice:'+transcriptSession,JSON.stringify(transcriptEntries.slice(-300)));}catch(e){}}
+function drawTranscriptEntry(entry){
+    if(!transcript)return;
+    let bubble=transcriptNodes.get(entry.key);
+    if(!bubble){
+        transcript.querySelector('.sv-chat-empty')?.remove();
+        const row=document.createElement('article');row.className='sv-chat-row sv-chat-'+entry.role;
+        const label=document.createElement('span');label.className='sv-chat-label';label.textContent=entry.role==='emma'?'Emma':'Vos';
+        bubble=document.createElement('p');bubble.className='sv-chat-bubble';
+        row.append(label,bubble);transcript.appendChild(row);transcriptNodes.set(entry.key,bubble);
+    }
+    bubble.textContent=entry.text;transcript.scrollTop=transcript.scrollHeight;
+}
+function resetTranscript(sessionId){transcriptSession=sessionId;transcriptEntries=[];transcriptNodes.clear();if(transcript)transcript.replaceChildren();showTranscriptEmpty();persistTranscript();}
+function restoreTranscript(sessionId){
+    transcriptSession=sessionId;transcriptEntries=[];transcriptNodes.clear();if(transcript)transcript.replaceChildren();
+    try{
+        const saved=JSON.parse(sessionStorage.getItem('mt-student-voice:'+sessionId)||'[]');
+        if(Array.isArray(saved))for(const entry of saved.slice(-300)){
+            if(entry&&['emma','student'].includes(entry.role)&&typeof entry.key==='string'&&typeof entry.text==='string'){
+                transcriptEntries.push({key:entry.key,role:entry.role,text:entry.text.slice(0,12000)});
+                drawTranscriptEntry(transcriptEntries[transcriptEntries.length-1]);
+            }
+        }
+    }catch(e){}
+    showTranscriptEmpty();
+}
+function updateTranscript(role,key,text,append=false){
+    if(!transcript||typeof text!=='string'||!text)return;
+    key=String(key||('event-'+Date.now()+'-'+Math.random().toString(36).slice(2)));
+    let entry=transcriptEntries.find(item=>item.key===key);
+    if(!entry){entry={key,role,text:''};transcriptEntries.push(entry);}
+    entry.text=(append?entry.text+text:text).slice(0,12000);
+    if(transcriptEntries.length>300)transcriptEntries=transcriptEntries.slice(-300);
+    drawTranscriptEntry(entry);persistTranscript();
+}
+function handleRealtimeEvent(raw){
+    let event;try{event=JSON.parse(raw);}catch(e){return;}
+    if(!event||typeof event.type!=='string')return;
+    const key=event.item_id||event.event_id||event.response_id;
+    if(event.type==='conversation.item.input_audio_transcription.delta')updateTranscript('student','student:'+key,event.delta,true);
+    else if(event.type==='conversation.item.input_audio_transcription.completed')updateTranscript('student','student:'+key,event.transcript||'',false);
+    else if(event.type==='response.output_audio_transcript.delta')updateTranscript('emma','emma:'+key,event.delta,true);
+    else if(event.type==='response.output_audio_transcript.done')updateTranscript('emma','emma:'+key,event.transcript||'',false);
+}
+
 const say=t=>{status.textContent=t;};
 function micState(text,blocked=false){note.textContent=text;help.hidden=!blocked;needsRecovery=blocked;}
 function micError(e){
@@ -50,7 +104,7 @@ window.addEventListener('pageshow',recoverOnReturn);
 
 async function request(data){const r=await fetch('/api/student-voice.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':root.dataset.csrf},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error||'Operación no disponible.');return j;}
 function cleanup(){clearTimeout(deadlineTimer);deadlineTimer=null;if(pc)pc.close();pc=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;audio.srcObject=null;}
-async function refresh(){const r=await request({action:'status'});balance.textContent=Math.floor(r.balance_seconds/60)+' min '+(r.balance_seconds%60)+' s';if(r.plan)duration.value=String(r.plan.seconds);const previousPending=pendingId;pendingId=r.session?.id||null;stop.disabled=busy||(!id&&!pendingId);if(r.session?.state==='unverified')say('Saldo devuelto. El cierre anterior requiere revisión antes de iniciar otra clase.');else if(r.session&&!pc&&!busy)say('Hay una conversación pendiente. Podés solicitar su finalización.');else if(!busy&&!pc){if(!r.enabled)say('El servicio de voz no está disponible en este momento.');else if(r.balance_seconds<Number(duration.value))say('No hay minutos suficientes para esta clase.');else if(previousPending)say('La sesión anterior fue liberada. Ya podés iniciar una conversación.');}start.disabled=busy||!!pc||!r.enabled||!!r.session||r.balance_seconds<Number(duration.value);return r;}
+async function refresh(){const r=await request({action:'status'});balance.textContent=Math.floor(r.balance_seconds/60)+' min '+(r.balance_seconds%60)+' s';if(r.plan)duration.value=String(r.plan.seconds);const previousPending=pendingId;pendingId=r.session?.id||null;stop.disabled=busy||(!id&&!pendingId);if(r.session?.id&&transcriptSession!==r.session.id)restoreTranscript(r.session.id);if(r.session?.state==='unverified')say('Saldo devuelto. El cierre anterior requiere revisión antes de iniciar otra clase.');else if(r.session&&!pc&&!busy)say('Hay una conversación pendiente. Podés solicitar su finalización.');else if(!busy&&!pc){if(!r.enabled)say('El servicio de voz no está disponible en este momento.');else if(r.balance_seconds<Number(duration.value))say('No hay minutos suficientes para esta clase.');else if(previousPending)say('La sesión anterior fue liberada. Ya podés iniciar una conversación.');}start.disabled=busy||!!pc||!r.enabled||!!r.session||r.balance_seconds<Number(duration.value);return r;}
 async function finish(){if(busy)return;busy=true;stop.disabled=true;cleanup();try{const target=id||pendingId;if(target)await request({action:'stop',id:target});say('Conversación finalizada en este dispositivo. Cierre solicitado al servidor.');id=null;}catch(e){say('No se confirmó el cierre. El supervisor conserva la reserva.');}finally{busy=false;mic.disabled=false;try{await refresh();}catch(e){start.disabled=true;}}}
 start.addEventListener('click',async()=>{if(busy||micBusy||pc)return;busy=true;start.disabled=true;mic.disabled=true;try{
 // Request from the original user gesture, before awaiting server calls.
@@ -58,10 +112,10 @@ stream=await getMic();micState('Micrófono conectado.');
 const state=await refresh();if(!state.enabled||state.session||state.balance_seconds<Number(duration.value))throw Error('No hay saldo suficiente o hay una sesión pendiente.');
 say('Conectando con Emma…');pc=new RTCPeerConnection();for(const t of stream.getTracks())pc.addTrack(t,stream);
 pc.ontrack=e=>{audio.srcObject=e.streams[0]||new MediaStream([e.track]);audio.play().catch(()=>{});};
-const channel=pc.createDataChannel('oai-events');channel.onopen=()=>{if(channel.readyState==='open')channel.send(JSON.stringify({type:'response.create'}));};
+const channel=pc.createDataChannel('oai-events');channel.onmessage=e=>handleRealtimeEvent(e.data);channel.onopen=()=>{if(channel.readyState==='open')channel.send(JSON.stringify({type:'response.create'}));};
 const offer=await pc.createOffer();await pc.setLocalDescription(offer);
 await new Promise(resolve=>{if(pc.iceGatheringState==='complete')return resolve();const peer=pc;const done=()=>{clearTimeout(timer);peer.removeEventListener('icegatheringstatechange',check);resolve();};const check=()=>{if(peer.iceGatheringState==='complete')done();};const timer=setTimeout(done,2500);peer.addEventListener('icegatheringstatechange',check);});
-const result=await request({action:'start',seconds:Number(duration.value),sdp:pc.localDescription.sdp});id=result.id;
+const result=await request({action:'start',seconds:Number(duration.value),sdp:pc.localDescription.sdp});id=result.id;resetTranscript(id);
 await pc.setRemoteDescription({type:'answer',sdp:result.sdp});
 deadlineTimer=setTimeout(finish,Math.max(0,result.deadline*1000-Date.now()));stop.disabled=false;say('Esperando conexión de audio con Emma…');pc.onconnectionstatechange=()=>{if(!pc)return;if(pc.connectionState==='connected')say('Conversación iniciada.');else if(pc.connectionState==='failed'){say('No se pudo establecer la conexión de audio.');finish();}};if(pc.connectionState==='connected')say('Conversación iniciada.');
 }catch(e){cleanup();if(id){try{await request({action:'stop',id});}catch(ignored){}id=null;}if(['NotAllowedError','PermissionDeniedError','SecurityError','NotReadableError','TrackStartError','AbortError','NotFoundError','NotSupportedError'].includes(e.name)){micState(micError(e),true);mic.textContent='Reintentar micrófono';say('No se inició la clase. Revisá el micrófono.');}else say(e.message||'No se pudo iniciar la conversación.');}finally{busy=false;mic.disabled=!!pc;try{await refresh();}catch(e){start.disabled=true;}}});
