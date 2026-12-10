@@ -22,3 +22,12 @@ q('UPDATE dialogue_voice_reservations SET created_at=?,deadline=? WHERE id=?',[t
 check(dialogue_supervisor_tick(static fn()=>['status'=>503])['expired_without_charge']===1,'provider maximum expiration clears orphan reservation');
 check(dialogue_balance(3)===$held+300,'expired orphan returns full hold');
 check(q_val('SELECT state FROM dialogue_voice_reservations WHERE id=?',[$old['id']])==='settled','expired orphan no longer blocks account');
+
+$missing=dialogue_voice_reserve(3,300);dialogue_provider_bind(3,$missing['id'],'call_missing');dialogue_provider_request_stop(3,$missing['id']);
+$held=dialogue_balance(3);
+check(dialogue_supervisor_tick(static fn()=>['status'=>404])['not_found']>=1,'missing call recorded separately');
+check(dialogue_balance(3)===$held,'early missing call remains protected');
+q('UPDATE dialogue_voice_reservations SET deadline=? WHERE id=?',[time()-121,$missing['id']]);
+q('UPDATE dialogue_voice_stop_attempts SET last_attempt=? WHERE reservation_id=?',[time()-16,$missing['id']]);
+check(dialogue_supervisor_tick(static fn()=>['status'=>404])['closed_without_charge']>=1,'expired unavailable call no longer blocks account');
+check(dialogue_balance(3)===$held+300,'expired unavailable call returns held minutes');

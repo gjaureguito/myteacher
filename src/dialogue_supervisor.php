@@ -10,7 +10,7 @@ function dialogue_supervisor_healthy():bool {
 function dialogue_supervisor_tick(callable $terminate):array {
     dialogue_billing_schema();
     q('UPDATE dialogue_voice_supervisor SET heartbeat=? WHERE id=1',[time()]);
-    $result=['accepted'=>0,'unconfirmed'=>0,'skipped'=>0,'released_unverified'=>0,'closed_without_charge'=>0,'expired_without_charge'=>0];
+    $result=['accepted'=>0,'unconfirmed'=>0,'skipped'=>0,'released_unverified'=>0,'closed_without_charge'=>0,'expired_without_charge'=>0,'not_found'=>0];
     // A Realtime session has a 60-minute maximum. Add two minutes for
     // creation transit and clock uncertainty. This is expiry, not verified usage.
     foreach(q_all("SELECT id,user_id FROM dialogue_voice_reservations WHERE state IN ('reserved','unverified') AND created_at<=?",[time()-3720]) as $expired){
@@ -35,13 +35,21 @@ function dialogue_supervisor_tick(callable $terminate):array {
         try {
             $response=$terminate($row['provider_id']);
             $status=(int)($response['status']??0);
-            $outcome=$status>=200&&$status<300?'accepted':'unconfirmed';
+            $outcome=$status>=200&&$status<300?'accepted':($status===404?'not_found':'unconfirmed');
         }catch(Throwable $e){$outcome='unconfirmed';}
         q('UPDATE dialogue_voice_stop_attempts SET outcome=? WHERE reservation_id=? AND last_attempt=?',[$outcome,$id,$now]);
         $result[$outcome]++;
         if($outcome==='unconfirmed')error_log('Dialogue provider hangup unresolved: HTTP '.($status??0));
         // The provider hangup endpoint ends an active call. A successful response
         // is sufficient to stop blocking the account, not to infer billable duration.
+        if($outcome==='not_found'){
+            // Only release missing calls after their allocated deadline and grace.
+            // A 404 is not verified consumption or proof of a successful hangup.
+            if((int)$row['deadline']<=time()-120 && dialogue_voice_close_without_charge((int)$row['user_id'],$id)){
+                $result['closed_without_charge']++;
+                error_log('Dialogue unavailable expired call released without debit: '.$id);
+            }
+        }
         if($outcome==='accepted'&&dialogue_voice_close_without_charge((int)$row['user_id'],$id))$result['closed_without_charge']++;
         q('UPDATE dialogue_voice_supervisor SET heartbeat=? WHERE id=1',[time()]);
     }
