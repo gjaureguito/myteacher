@@ -23,4 +23,16 @@
 <?php endif; ?>
 <p><a href="/admin/openai.php">Actualizar consulta</a> · <a href="https://platform.openai.com/usage" target="_blank" rel="noopener noreferrer">Ver historial oficial</a></p>
 </article></div>
+<article class="mt-access-card">
+<h2>Diagnóstico de modelos de voz</h2>
+<p>Consulta la credencial de producción sin mostrar su valor ni iniciar una conversación.</p>
+<p>Modelo solicitado: <code><?= e(env('DIALOGUE_REALTIME_MODEL','gpt-realtime-mini')) ?></code></p>
+<form method="post"><?= csrf_field() ?><button class="btn">Comprobar modelos disponibles</button></form>
+<?php if($voiceStatus==='ok'): ?>
+<p>Modelos de voz visibles para la clave:</p>
+<?php if(!$voiceModels): ?><p>No se encontraron modelos Realtime o de transcripción.</p><?php endif; ?>
+<ul><?php foreach($voiceModels as $model): ?><li><?= e($model) ?></li><?php endforeach; ?></ul>
+<p>La presencia en la lista no garantiza acceso al endpoint de llamadas.</p>
+<?php elseif($voiceStatus!=='not_checked'): ?><p>Consulta no disponible: <?= e($voiceStatus) ?></p><?php endif; ?>
+</article>
 </section>
