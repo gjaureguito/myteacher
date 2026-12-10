@@ -10,7 +10,7 @@ function dialogue_supervisor_healthy():bool {
 function dialogue_supervisor_tick(callable $terminate):array {
     dialogue_billing_schema();
     q('UPDATE dialogue_voice_supervisor SET heartbeat=? WHERE id=1',[time()]);
-    $result=['accepted'=>0,'unconfirmed'=>0,'skipped'=>0,'released_unverified'=>0];
+    $result=['accepted'=>0,'unconfirmed'=>0,'skipped'=>0,'released_unverified'=>0,'closed_without_charge'=>0];
     foreach(dialogue_provider_due() as $row){
         $id=$row['id'];$now=time();
         $pdo=db();$pdo->beginTransaction();
@@ -31,8 +31,14 @@ function dialogue_supervisor_tick(callable $terminate):array {
         }catch(Throwable $e){$outcome='unconfirmed';}
         q('UPDATE dialogue_voice_stop_attempts SET outcome=? WHERE reservation_id=? AND last_attempt=?',[$outcome,$id,$now]);
         $result[$outcome]++;
-        // Never release reserved credit merely because a termination request was accepted.
+        // The provider hangup endpoint ends an active call. A successful response
+        // is sufficient to stop blocking the account, not to infer billable duration.
+        if($outcome==='accepted'&&dialogue_voice_close_without_charge((int)$row['user_id'],$id))$result['closed_without_charge']++;
         q('UPDATE dialogue_voice_supervisor SET heartbeat=? WHERE id=1',[time()]);
+    }
+    // Recover successful hangups persisted before an interrupted settlement.
+    foreach(q_all("SELECT r.id,r.user_id FROM dialogue_voice_reservations r JOIN dialogue_voice_stop_attempts a ON a.reservation_id=r.id WHERE r.state IN ('reserved','unverified') AND a.outcome='accepted'") as $row){
+        if(dialogue_voice_close_without_charge((int)$row['user_id'],$row['id']))$result['closed_without_charge']++;
     }
     // Resume settlement after crashes only from previously persisted trusted evidence.
     foreach(q_all("SELECT p.provider_id,p.verified_seconds FROM dialogue_provider_sessions p JOIN dialogue_voice_reservations r ON r.id=p.reservation_id WHERE p.closed_at IS NOT NULL AND p.verified_seconds IS NOT NULL AND r.state='reserved'") as $row){

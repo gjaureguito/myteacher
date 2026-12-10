@@ -54,3 +54,17 @@ function dialogue_voice_release_unverified(int $uid,string $id):bool {
         $pdo->commit();return true;
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
 }
+
+/** A terminated call with no reliable duration is closed without a debit.
+ * Record transport outcome separately from provider-verified usage. */
+function dialogue_voice_close_without_charge(int $uid,string $id):bool {
+    dialogue_billing_schema();$pdo=db();$pdo->beginTransaction();
+    try{
+        q('UPDATE users SET id=id WHERE id=?',[$uid]);
+        $r=q_one("SELECT state FROM dialogue_voice_reservations WHERE id=? AND user_id=?",[$id,$uid]);
+        if(!$r||!in_array($r['state'],['reserved','unverified'],true)){$pdo->commit();return false;}
+        if(q_one('SELECT reservation_id FROM dialogue_provider_sessions WHERE reservation_id=? AND closed_at IS NOT NULL',[$id])){$pdo->commit();return false;}
+        q("UPDATE dialogue_voice_reservations SET state='settled',used_seconds=0 WHERE id=? AND user_id=?",[$id,$uid]);
+        $pdo->commit();return true;
+    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
+}

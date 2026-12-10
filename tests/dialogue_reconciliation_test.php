@@ -5,8 +5,14 @@ $x=dialogue_voice_reserve(3,300);
 dialogue_provider_bind(3,$x['id'],'call_unverified');
 $held=dialogue_balance(3);
 q('UPDATE dialogue_voice_reservations SET deadline=? WHERE id=?',[time()-121,$x['id']]);
-check(dialogue_supervisor_tick(static fn()=>['status'=>200])['released_unverified']>=1,'expired uncertain hold released');
+check(dialogue_supervisor_tick(static fn()=>['status'=>503])['released_unverified']>=1,'expired uncertain hold released');
 check(dialogue_balance(3)===$held+300,'unverified minutes returned without charge');
 check(q_val('SELECT state FROM dialogue_voice_reservations WHERE id=?',[$x['id']])==='unverified','uncertain call quarantined');
 try{dialogue_voice_reserve(3,300);throw new LogicException('quarantine bypassed');}catch(RuntimeException $e){check(true,'new call blocked until reconciliation');}
 check(dialogue_provider_verified_close('call_unverified',0)['used_seconds']===0,'confirmed closure clears quarantine without debit');
+
+$z=dialogue_voice_reserve(3,300);dialogue_provider_bind(3,$z['id'],'call_no_meter');dialogue_provider_request_stop(3,$z['id']);
+$held=dialogue_balance(3);
+check(dialogue_supervisor_tick(static fn()=>['status'=>200])['closed_without_charge']===1,'successful hangup clears session without invented duration');
+check(dialogue_balance(3)===$held+300,'all unverifiable minutes returned');
+check(q_val('SELECT state FROM dialogue_voice_reservations WHERE id=?',[$z['id']])==='settled','successful hangup no longer blocks another class');
