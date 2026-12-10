@@ -58,9 +58,13 @@
  /* ---------- Ruta de clases ---------- */
  const lessonInfo = key => { for (const lv of catalog?.levels || []) { const i = lv.lessons.findIndex(l => l.key === key); if (i >= 0) return { ...lv.lessons[i], level: lv.code, number: i + 1 }; } return null; };
  async function loadCatalog() {
-  try { catalog = await api({ action: 'catalog' }); } catch (e) { say(e.message); return; }
-  if (!levelSel.options.length) { catalog.levels.forEach(l => levelSel.append(new Option(l.label, l.code))); level = catalog.current_level; }
-  levelSel.value = level; renderLessons();
+  const btn = $('pc-next'); btn.disabled = true; btn.textContent = 'Cargando clase…';
+  try { catalog = await api({ action: 'catalog' });
+   if (!Array.isArray(catalog.levels) || !catalog.levels.length) throw Error('No hay clases disponibles.');
+   if (!levelSel.options.length) catalog.levels.forEach(l => levelSel.append(new Option(l.label, l.code)));
+   if (!catalog.levels.some(l => l.code === catalog.current_level)) level = catalog.levels[0].code; else level = catalog.current_level;
+   levelSel.value = level; renderLessons(); say('');
+  } catch (e) { say(e.message); btn.disabled = false; btn.textContent = 'Reintentar acceso al aula'; btn.onclick = loadCatalog; }
  }
  levelSel.addEventListener('change', () => { level = levelSel.value; renderLessons(); });
  function nextInLevel() { const lv = catalog.levels.find(l => l.code === level); return lv.lessons.find(l => l.key === catalog.next) || lv.lessons.find(l => !l.times || l.best == null || l.best < 70) || null; }
