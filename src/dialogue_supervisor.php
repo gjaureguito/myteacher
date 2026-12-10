@@ -19,6 +19,14 @@ function dialogue_supervisor_tick(callable $terminate):array {
             error_log('Dialogue reservation expired without debit: '.$expired['id']);
         }
     }
+    // One-time reconciliation of the explicit HTTP 403 model_not_found
+    // recorded on 2026-12-09 21:50:11 ART, before rejection handling shipped.
+    // No successful SDP or verified duration existed for this exact request.
+    $rejected=q_one("SELECT id,user_id FROM dialogue_voice_reservations WHERE id=? AND state IN ('reserved','unverified')",['288596538ad38cbd68306181b51ad197383b0485730c6cda']);
+    if($rejected&&dialogue_voice_close_without_charge((int)$rejected['user_id'],$rejected['id'])){
+        $result['closed_without_charge']++;
+        error_log('Dialogue legacy rejected request released without debit: '.$rejected['id']);
+    }
     foreach(dialogue_provider_due() as $row){
         $id=$row['id'];$now=time();
         $pdo=db();$pdo->beginTransaction();
