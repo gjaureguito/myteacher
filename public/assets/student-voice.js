@@ -1,11 +1,11 @@
 (()=>{'use strict';const root=document.getElementById('student-voice');if(!root)return;
 const start=document.getElementById('sv-start'),stop=document.getElementById('sv-stop'),status=document.getElementById('sv-status'),audio=document.getElementById('sv-audio'),duration=document.getElementById('sv-duration'),balance=document.getElementById('sv-balance');
-let pc=null,stream=null,id=null,deadlineTimer=null,busy=false,micBusy=false;
+let pc=null,stream=null,id=null,deadlineTimer=null,busy=false,micBusy=false,permission=null,needsRecovery=false,lastAutoProbe=0;
 const mic=document.getElementById('sv-mic'),note=document.getElementById('sv-mic-status'),help=document.getElementById('sv-mic-help');
 const say=t=>{status.textContent=t;};
-function micState(text,blocked=false){note.textContent=text;help.hidden=!blocked;}
+function micState(text,blocked=false){note.textContent=text;help.hidden=!blocked;needsRecovery=blocked;}
 function micError(e){
-    if(['NotAllowedError','PermissionDeniedError','SecurityError'].includes(e.name))return 'El micrófono está bloqueado. Permití el acceso en los ajustes del sitio y tocá Reintentar.';
+    if(['NotAllowedError','PermissionDeniedError','SecurityError'].includes(e.name))return 'El micrófono está bloqueado. Permití el acceso en los controles del sitio. Al regresar al aula, lo comprobaremos automáticamente.';
     if(['NotReadableError','TrackStartError','AbortError'].includes(e.name))return 'El micrófono está ocupado o no responde. Cerrá otras aplicaciones de audio y reintentá.';
     if(e.name==='NotFoundError')return 'No se encontró un micrófono disponible.';
     return 'No se pudo acceder al micrófono. Usá Chrome o Safari actualizado.';
@@ -14,23 +14,39 @@ function getMic(){
     if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw new DOMException('Micrófono no disponible','NotSupportedError');
     return navigator.mediaDevices.getUserMedia({audio:true});
 }
-async function probe(){
-    if(micBusy||busy||pc)return;
+async function probe(automatic=false){
+    if(micBusy||busy||pc||document.visibilityState==='hidden')return;
+    if(automatic){if(Date.now()-lastAutoProbe<1200)return;lastAutoProbe=Date.now();}
     micBusy=true;mic.disabled=true;let s=null;
     try{s=await getMic();micState('Micrófono listo.');mic.textContent='Comprobar micrófono';}
     catch(e){micState(micError(e),true);mic.textContent='Reintentar micrófono';}
     finally{s?.getTracks().forEach(t=>t.stop());micBusy=false;mic.disabled=false;}
 }
-mic.addEventListener('click',probe);
+mic.addEventListener('click',()=>probe(false));
 async function checkPermission(){
     try{
         const p=await navigator.permissions?.query({name:'microphone'});
         if(!p)return;
-        const update=()=>{if(micBusy||busy||pc)return;if(p.state==='denied'){micState('El permiso está bloqueado. Revisá los ajustes y reintentá.',true);mic.textContent='Reintentar micrófono';}else if(p.state==='granted'){micState('Micrófono autorizado.');mic.textContent='Comprobar micrófono';}else{micState('Al iniciar la clase, tocá Permitir si el navegador lo solicita.');}};
+        permission=p;
+        const update=()=>{if(micBusy||busy||pc)return;
+            if(p.state==='denied'){micState('El navegador bloqueó el micrófono. Permitilo en los controles junto a la dirección web. Al volver, lo comprobaremos automáticamente.',true);mic.textContent='Reintentar micrófono';}
+            else if(p.state==='granted'){if(needsRecovery)probe(true);else{micState('Micrófono autorizado.');mic.textContent='Comprobar micrófono';}}
+            else if(needsRecovery){probe(true);}
+            else{micState('Al iniciar la clase, tocá Permitir si el navegador lo solicita.');}
+        };
         update();p.addEventListener?.('change',update);
     }catch(e){}
 }
 checkPermission();
+function recoverOnReturn(){
+    if(!needsRecovery||busy||micBusy||pc||document.visibilityState==='hidden')return;
+    // Permission APIs vary on mobile. One local probe on return, never a polling loop.
+    if(permission?.state==='denied'){micState('El micrófono sigue bloqueado. Cambiá el permiso a Permitir en los controles del sitio.',true);return;}
+    probe(true);
+}
+document.addEventListener('visibilitychange',recoverOnReturn);
+window.addEventListener('focus',recoverOnReturn);
+window.addEventListener('pageshow',recoverOnReturn);
 if(root.dataset.enabled!=='1')return;
 async function request(data){const r=await fetch('/api/student-voice.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':root.dataset.csrf},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error||'Operación no disponible.');return j;}
 function cleanup(){clearTimeout(deadlineTimer);deadlineTimer=null;if(pc)pc.close();pc=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;audio.srcObject=null;}
