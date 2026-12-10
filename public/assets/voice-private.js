@@ -694,6 +694,7 @@ async function finish(){
  // accepts hangup. Closing RTCPeerConnection first can race with hangup.
  if(stream)stream.getTracks().forEach(t=>{t.enabled=false;});
  audio.muted=true;
+ if(stream)stream.getTracks().forEach(t=>t.stop());
  status.textContent='Finalizando clase y cerrando la conexión…';
  let stopped=false;
  try{
@@ -719,10 +720,10 @@ async function startConversation(placement=false){
  }
  const connection=pc;
  previousAudio=null;qualityTimer=setInterval(()=>void measureAudio(connection),5000);
- audio.playbackRate=1;audio.defaultPlaybackRate=1;audio.volume=0.8;
+ audio.muted=false;audio.playbackRate=1;audio.defaultPlaybackRate=1;audio.volume=0.8;
  pc.addEventListener('connectionstatechange',()=>{diagnostic('WebRTC: '+connection.connectionState);if(!ended&&['disconnected','failed'].includes(connection.connectionState)){status.textContent='Conexión de audio interrumpida. Si no se recupera, finalizá la sesión.';}updateResume();});
  pc.addEventListener('iceconnectionstatechange',()=>diagnostic('ICE: '+connection.iceConnectionState));
-  pc.ontrack=e=>{diagnostic('Audio remoto recibido');e.track.addEventListener('mute',()=>diagnostic('Audio remoto temporalmente silenciado'));e.track.addEventListener('unmute',()=>diagnostic('Audio remoto recuperado'));e.track.addEventListener('ended',()=>diagnostic('Pista remota finalizada'));audio.srcObject=e.streams[0]||new MediaStream([e.track]);audio.play().catch(()=>{});};
+  pc.ontrack=e=>{diagnostic('Audio remoto recibido');e.track.addEventListener('mute',()=>diagnostic('Audio remoto temporalmente silenciado'));e.track.addEventListener('unmute',()=>diagnostic('Audio remoto recuperado'));e.track.addEventListener('ended',()=>diagnostic('Pista remota finalizada'));audio.srcObject=e.streams[0]||new MediaStream([e.track]);audio.play().catch(()=>{if(ended)return;status.textContent='Tocá Reproducir en el control de audio para escuchar a Emma.';diagnostic('El navegador bloqueó la reproducción automática');});};
   const dc=pc.createDataChannel('oai-events');voiceChannel=dc;
  dc.addEventListener('close',()=>{diagnostic('Canal de eventos cerrado');cancelResume();updateResume();if(!ended)status.textContent='Se perdió el canal de conversación. Finalizá la sesión para guardar el progreso.';});
  dc.addEventListener('error',()=>{diagnostic('Error en canal de eventos');cancelResume();updateResume();});
