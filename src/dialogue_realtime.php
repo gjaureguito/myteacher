@@ -7,7 +7,7 @@ require_once __DIR__.'/dialogue_provider_sessions.php';
 function dialogue_realtime_config(string $level,bool $placement=false):array {
     if(!in_array($level,['A1','A2','B1','B2','C1','C2'],true))throw new InvalidArgumentException('Invalid level.');
     $instruction=$placement?'Conduct an oral English placement interview. Begin at A1 and increase difficulty only when the learner demonstrates readiness. Ask one question at a time. Do not supply answers or teach during the assessment. Aim for six meaningful exchanges. Do not claim an official certification.':'You are Emma, a patient English conversation teacher. Adapt to CEFR '.$level.'. Speak naturally and clearly, with short complete sentences, one question at a time, and pauses for the learner. Correct gently. Keep the lesson focused on learning English. Do not request personal information.';
-    return ['type'=>'realtime','model'=>env('DIALOGUE_REALTIME_MODEL','gpt-realtime-mini'),
+    return ['type'=>'realtime','model'=>env('DIALOGUE_REALTIME_MODEL','gpt-realtime-2.1-mini'),
       'instructions'=>$instruction,
       'output_modalities'=>['audio'],'max_output_tokens'=>2048,
       'audio'=>['input'=>['transcription'=>['model'=>env('DIALOGUE_TRANSCRIPTION_MODEL','gpt-4o-mini-transcribe'),'language'=>'en'],
