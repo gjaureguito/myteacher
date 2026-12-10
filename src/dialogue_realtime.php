@@ -37,6 +37,17 @@ function dialogue_realtime_http(string $operation,?string $offer=null,?array $co
         $answer=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
         if($answer===false){error_log('Dialogue provider '.$operation.' transport failure: '.curl_errno($ch));throw new RuntimeException('Provider outcome uncertain.');}
         if($operation==='create'){ $error=json_decode($answer,true); $code=is_array($error)?($error['error']['code']??''):''; error_log('Dialogue provider create HTTP '.$status.' SDP='.(str_starts_with(ltrim($answer),'v=0')?'yes':'no').' location='.(isset($headers['location'])?'yes':'no').' code='.(is_string($code)?preg_replace('/[^a-zA-Z0-9_-]/','',substr($code,0,80)):'')); }
+        if($operation==='create' && $status>=400){
+            $detail=json_decode($answer,true);
+            $param=$detail['error']['param']??'';
+            $message=$detail['error']['message']??'';
+            $models=[$config['model']??'', $config['audio']['input']['transcription']['model']??''];
+            $mentioned=[];
+            foreach($models as $model){
+                if(is_string($model)&&preg_match('/^[a-zA-Z0-9_.-]{1,100}$/D',$model)&&is_string($message)&&str_contains($message,$model))$mentioned[]=$model;
+            }
+            error_log('Dialogue model diagnostic param='.(is_string($param)?preg_replace('/[^a-zA-Z0-9_.-]/','',substr($param,0,100)):'').' mentioned='.implode(',',$mentioned));
+        }
         return ['status'=>$status,'answer'=>$answer,'location'=>$headers['location']??''];
     }finally{curl_close($ch);}
 }
