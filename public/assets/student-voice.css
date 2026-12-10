@@ -1,0 +1,12 @@
+.sv-chat-card{margin:22px 0}
+.sv-chat-card h2{margin:0 0 8px;font-size:clamp(22px,3vw,30px);letter-spacing:-.03em}
+.sv-chat-intro{color:var(--mt-muted,#52647b);margin:0 0 16px}
+.sv-chat-log{display:flex;flex-direction:column;gap:14px;min-height:220px;max-height:min(62vh,640px);overflow-y:auto;padding:clamp(14px,2.5vw,24px);border:1px solid var(--mt-border,#dfe6f0);border-radius:16px;background:var(--mt-soft,#f4f7fb);scroll-behavior:smooth;overscroll-behavior:contain}
+.sv-chat-empty{margin:auto;text-align:center;color:var(--mt-muted,#52647b);max-width:44ch}
+.sv-chat-row{display:flex;flex-direction:column;gap:5px;max-width:min(82%,680px);align-self:flex-start}
+.sv-chat-student{align-self:flex-end;align-items:flex-end}
+.sv-chat-label{font-size:11px;font-weight:750;letter-spacing:.04em;color:var(--mt-muted,#52647b)}
+.sv-chat-bubble{margin:0;padding:12px 16px;border:1px solid var(--mt-border,#dfe6f0);border-radius:15px 15px 15px 4px;background:var(--surface,#fff);color:var(--mt-ink,#17253d);font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.sv-chat-student .sv-chat-bubble{border-color:#254dba;border-radius:15px 15px 4px 15px;background:#254dba;color:#fff}
+.sv-chat-footnote{margin:10px 0 0;color:var(--mt-muted,#52647b);font-size:13px}
+@media(max-width:640px){.sv-chat-log{min-height:190px;max-height:55vh;padding:12px}.sv-chat-row{max-width:94%}.sv-chat-bubble{padding:11px 13px;font-size:14px}}
