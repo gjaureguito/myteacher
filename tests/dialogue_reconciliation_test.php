@@ -16,3 +16,9 @@ $held=dialogue_balance(3);
 check(dialogue_supervisor_tick(static fn()=>['status'=>200])['closed_without_charge']===1,'successful hangup clears session without invented duration');
 check(dialogue_balance(3)===$held+300,'all unverifiable minutes returned');
 check(q_val('SELECT state FROM dialogue_voice_reservations WHERE id=?',[$z['id']])==='settled','successful hangup no longer blocks another class');
+
+$old=dialogue_voice_reserve(3,300);$held=dialogue_balance(3);
+q('UPDATE dialogue_voice_reservations SET created_at=?,deadline=? WHERE id=?',[time()-3721,time()-3421,$old['id']]);
+check(dialogue_supervisor_tick(static fn()=>['status'=>503])['expired_without_charge']===1,'provider maximum expiration clears orphan reservation');
+check(dialogue_balance(3)===$held+300,'expired orphan returns full hold');
+check(q_val('SELECT state FROM dialogue_voice_reservations WHERE id=?',[$old['id']])==='settled','expired orphan no longer blocks account');
