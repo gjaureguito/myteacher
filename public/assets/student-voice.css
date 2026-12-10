@@ -55,3 +55,7 @@
 .mt-live-access .sv-call-card .sv-balance-inline .mt-balance-number{color:#fff!important}
 .mt-live-access .sv-call-card .sv-academy-link a{color:#dce8f6!important}
 .mt-live-access .sv-call-card .btn-ghost{color:#f5f8ff!important;border-color:#647c9a!important}
+
+#student-voice .sv-call-card .sv-teacher h2,#student-voice .sv-call-card .sv-teacher p{color:#f5f8ff!important}
+#student-voice .sv-call-card .eyebrow{color:#8fc2ff!important}
+#student-voice .sv-call-card .btn-ghost{background:transparent!important;color:#f5f8ff!important;border-color:#647c9a!important}
