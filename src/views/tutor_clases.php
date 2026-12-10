@@ -72,4 +72,4 @@
 <p class="fine">Tus respuestas se procesan con OpenAI para generar las del profesor. Las clases (diálogo y devolución) se guardan en tu cuenta para que puedas repasarlas. No incluyas datos personales. La IA puede equivocarse y no reemplaza a un docente.</p>
 <style>.pc-learning-link{margin:0 0 18px}.pc-learning-link a{font-weight:650;text-underline-offset:4px}</style>
 </section>
-<script src="/assets/profesor-clase.js?v=6" defer></script>
+<script src="/assets/profesor-clase.js?v=7" defer></script>
