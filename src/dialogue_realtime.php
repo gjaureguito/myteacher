@@ -7,10 +7,10 @@ require_once __DIR__.'/dialogue_provider_sessions.php';
 function dialogue_realtime_config(string $level,bool $placement=false):array {
     if(!in_array($level,['A1','A2','B1','B2','C1','C2'],true))throw new InvalidArgumentException('Invalid level.');
     $instruction=$placement?'Conduct an oral English placement interview. Begin at A1 and increase difficulty only when the learner demonstrates readiness. Ask one question at a time. Do not supply answers or teach during the assessment. Aim for six meaningful exchanges. Do not claim an official certification.':'You are Emma, a patient English conversation teacher. Adapt to CEFR '.$level.'. Speak naturally and clearly, with short complete sentences, one question at a time, and pauses for the learner. Correct gently. Keep the lesson focused on learning English. Do not request personal information.';
-    return ['type'=>'realtime','model'=>'gpt-realtime-2.1-mini',
+    return ['type'=>'realtime','model'=>env('DIALOGUE_REALTIME_MODEL','gpt-realtime-mini'),
       'instructions'=>$instruction,
       'output_modalities'=>['audio'],'max_output_tokens'=>2048,
-      'audio'=>['input'=>['transcription'=>['model'=>'gpt-live-transcribe','languages'=>['en']],
+      'audio'=>['input'=>['transcription'=>['model'=>env('DIALOGUE_TRANSCRIPTION_MODEL','gpt-4o-mini-transcribe'),'language'=>'en'],
         'noise_reduction'=>['type'=>'near_field'],'turn_detection'=>['type'=>'semantic_vad','eagerness'=>'low','create_response'=>true,'interrupt_response'=>false]],
         'output'=>['voice'=>'verse','speed'=>1.0]]];
 }
@@ -50,12 +50,19 @@ function dialogue_realtime_open(int $uid,int $seconds,string $level,string $offe
     $id=$reservation['id'];$providerId=null;
     try{
         $r=$create($offer,$config);
+        // An explicit authorization or configuration rejection has no usable
+        // audio session. Do not treat its Location header as a successful call.
+        if(in_array((int)($r['status']??0),[400,401,403,404,422,429],true)){
+            dialogue_voice_close_without_charge($uid,$id);
+            throw new DomainException('OpenAI rechazó la configuración de voz. No se descontaron minutos.');
+        }
         $location=$r['location']??'';
         if(!is_string($location)||!preg_match('~^(?:https://api[.]openai[.]com)?/v1/realtime/calls/([A-Za-z0-9_-]{1,200})$~D',$location,$m))throw new RuntimeException('Provider outcome uncertain.');
         $providerId=$m[1];
         dialogue_provider_bind($uid,$id,$providerId);
         if(!in_array(($r['status']??0),[200,201],true)||!is_string($r['answer']??null)||!str_starts_with(ltrim($r['answer']),'v=0')||time()>=$reservation['deadline'])throw new RuntimeException('Invalid or expired answer.');
         return ['id'=>$id,'deadline'=>$reservation['deadline'],'sdp'=>ltrim($r['answer'])];
+    }catch(DomainException $e){throw $e;
     }catch(Throwable $e){
         if($providerId!==null){
             try{dialogue_provider_request_stop($uid,$id);}catch(Throwable $ignored){}
