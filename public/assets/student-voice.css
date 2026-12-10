@@ -1,17 +1,44 @@
-.sv-chat-card{margin:22px 0}
-.sv-chat-card h2{margin:0 0 8px;font-size:clamp(22px,3vw,30px);letter-spacing:-.03em}
-.sv-chat-intro{color:var(--mt-muted,#52647b);margin:0 0 16px}
-.sv-chat-log{display:flex;flex-direction:column;gap:14px;min-height:220px;max-height:min(62vh,640px);overflow-y:auto;padding:clamp(14px,2.5vw,24px);border:1px solid var(--mt-border,#dfe6f0);border-radius:16px;background:var(--mt-soft,#f4f7fb);scroll-behavior:smooth;overscroll-behavior:contain}
+.sv-academy-hero{padding:clamp(24px,4vw,44px)}
+.sv-hero-row{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.sv-hero-row h1{margin:0 0 6px}
+.sv-hero-row p{margin:0}
+.sv-level-chip{display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:9px 15px;background:rgba(255,255,255,.08);color:#fff;font-size:.88rem;font-weight:650;white-space:nowrap}
+.sv-classroom-grid{display:grid;grid-template-columns:minmax(315px,.38fr) minmax(0,.62fr);grid-template-areas:"call chat";align-items:stretch;gap:18px}
+.sv-call-card{grid-area:call;margin:0;padding:22px;background:#101e35;color:#f5f8ff;border-color:#263852;border-radius:18px}
+.sv-call-card .eyebrow{color:#8fc2ff}
+.sv-teacher{display:flex;align-items:center;gap:12px;margin:8px 0 18px}
+.sv-teacher h2{margin:0 0 3px;font-size:1.35rem;color:#fff}
+.sv-teacher p{margin:0;color:#c3cedd;font-size:.9rem}
+.sv-teacher-avatar{flex:0 0 44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#afcbff;color:#14243e;font-size:1.35rem;font-weight:800}
+.sv-plan-panel{padding:14px 15px;margin:0 0 14px;border:1px solid #344760;border-radius:14px;background:#182942}
+.sv-plan-panel p{margin:6px 0 0;color:#c3cedd;font-size:.88rem}
+.sv-plan-panel .sv-plan-label{margin:0 0 5px;color:#a9bbd2;font-size:.8rem}
+.sv-plan-panel strong{display:block;color:#fff}
+#sv-status{min-height:1.5em;color:#dce8f6}
+.sv-controls{display:grid;gap:9px}
+.sv-controls p{margin:4px 0;color:#c3cedd}
+.sv-call-card .btn{min-height:44px}
+.sv-call-card .btn-ghost{border-color:#647c9a;color:#f5f8ff;background:transparent}
+.sv-call-card .btn-ghost:hover{background:#1b304d}
+#sv-mic-help{padding:10px 12px;border-radius:12px;background:#1b304d;color:#dce8f6;font-size:.85rem}
+#sv-mic-help p{margin:5px 0}
+.sv-balance-inline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:15px;border-top:1px solid #344760}
+.sv-balance-inline .eyebrow{margin:0;color:#8fc2ff}
+.sv-balance-inline .mt-balance-number{margin:2px 0 0;color:#fff;font-size:1.8rem;font-weight:800;letter-spacing:-.04em}
+.sv-balance-inline .btn{padding:9px 14px}
+.sv-academy-link{margin:12px 0 0}
+.sv-academy-link a,.sv-call-card a:not(.btn){color:#dce8f6}
+.sv-chat-card{grid-area:chat;margin:0;min-width:0;min-height:100%;display:flex;flex-direction:column;padding:0;overflow:hidden}
+.sv-chat-head{padding:22px 24px 16px;border-bottom:1px solid var(--mt-border,#dfe6f0)}
+.sv-chat-card h2{margin:0 0 6px;font-size:clamp(22px,3vw,30px);letter-spacing:-.03em}
+.sv-chat-intro{color:var(--mt-muted,#52647b);margin:0;max-width:64ch}
+.sv-chat-log{display:flex;flex:1;flex-direction:column;gap:14px;min-height:420px;max-height:min(72vh,780px);overflow-y:auto;padding:clamp(18px,2.5vw,28px);background:var(--surface,#fff);scroll-behavior:smooth;overscroll-behavior:contain}
 .sv-chat-empty{margin:auto;text-align:center;color:var(--mt-muted,#52647b);max-width:44ch}
 .sv-chat-row{display:flex;flex-direction:column;gap:5px;max-width:min(82%,680px);align-self:flex-start}
 .sv-chat-student{align-self:flex-end;align-items:flex-end}
 .sv-chat-label{font-size:11px;font-weight:750;letter-spacing:.04em;color:var(--mt-muted,#52647b)}
-.sv-chat-bubble{margin:0;padding:12px 16px;border:1px solid var(--mt-border,#dfe6f0);border-radius:15px 15px 15px 4px;background:var(--surface,#fff);color:var(--mt-ink,#17253d);font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.sv-chat-bubble{margin:0;padding:12px 16px;border:1px solid var(--mt-border,#dfe6f0);border-radius:15px 15px 15px 4px;background:#f4f7fb;color:var(--mt-ink,#17253d);font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .sv-chat-student .sv-chat-bubble{border-color:#254dba;border-radius:15px 15px 4px 15px;background:#254dba;color:#fff}
-.sv-chat-footnote{margin:10px 0 0;color:var(--mt-muted,#52647b);font-size:13px}
-@media(max-width:640px){.sv-chat-log{min-height:190px;max-height:55vh;padding:12px}.sv-chat-row{max-width:94%}.sv-chat-bubble{padding:11px 13px;font-size:14px}}
-
-.sv-classroom-grid{display:grid;grid-template-columns:minmax(340px,.9fr) minmax(0,1.1fr);grid-template-areas:"call chat" "balance chat";align-items:start;gap:18px}
-.sv-call-card{grid-area:call}.sv-balance-card{grid-area:balance}.sv-chat-card{grid-area:chat;margin:0;min-height:100%;display:flex;flex-direction:column}
-.sv-chat-log{flex:1;min-height:360px;max-height:min(68vh,740px)}
-@media(max-width:900px){.sv-classroom-grid{grid-template-columns:1fr;grid-template-areas:"call" "chat" "balance"}.sv-chat-card{min-height:0}.sv-chat-log{min-height:240px;max-height:55vh}}
+.sv-chat-footnote{margin:0;padding:10px 24px 16px;color:var(--mt-muted,#52647b);font-size:13px;border-top:1px solid var(--mt-border,#dfe6f0)}
+@media(max-width:900px){.sv-classroom-grid{grid-template-columns:1fr;grid-template-areas:"call" "chat"}.sv-call-card{padding:18px}.sv-chat-card{min-height:0}.sv-chat-log{min-height:260px;max-height:55vh}}
+@media(max-width:640px){.sv-hero-row{align-items:flex-start;flex-direction:column}.sv-level-chip{white-space:normal}.sv-chat-head{padding:18px}.sv-chat-log{min-height:220px;padding:14px}.sv-chat-row{max-width:94%}.sv-chat-bubble{padding:11px 13px;font-size:14px}.sv-chat-footnote{padding:10px 18px}}
