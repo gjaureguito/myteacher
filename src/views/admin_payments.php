@@ -3,6 +3,19 @@
   <p class="muted">Credenciales, precio y forma de cobro. Los cambios se aplican al instante, sin redesplegar.</p>
   <?php require __DIR__ . '/admin_nav.php'; ?>
 
+  <section class="panel">
+    <h2>Recarga de conversación · $15.000 / 60 minutos</h2>
+    <?php foreach($checkoutChecks as $label=>$ok): ?><p><?= e($label) ?>: <strong><?= $ok?'Correcto':'Pendiente' ?></strong></p><?php endforeach; ?>
+    <h3>Datos legales del prestador</h3>
+    <p>Estos datos se muestran al alumno antes de pagar. Confirmá que correspondan al prestador real.</p>
+    <form class="form" method="post"><?= csrf_field() ?><input type="hidden" name="action" value="legal">
+      <label>Nombre completo o razón social<input name="legal_owner" value="<?= e($provider['name']) ?>" required maxlength="190"></label>
+      <label>Correo de contacto<input type="email" name="legal_contact_email" value="<?= e($provider['email']) ?>" required maxlength="190"></label>
+      <label>CUIT<input name="legal_cuit" value="<?= e($provider['cuit']) ?>" required maxlength="30"></label>
+      <label>Domicilio<input name="legal_address" value="<?= e($provider['address']) ?>" required maxlength="250"></label>
+      <button class="btn">Guardar datos del prestador</button>
+    </form>
+  </section>
   <div class="grid-2">
     <div class="panel">
       <h2>Estado</h2>

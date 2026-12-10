@@ -61,3 +61,8 @@ jobs:
           php -l src/views/admin_nav.php
           php -l src/dialogue_live_observation.php
           php tests/dialogue_live_observation_test.php
+          php -l src/contract.php
+          php -l public/admin/payments.php
+          php -l src/views/admin_payments.php
+          php -l public/dialogue-checkout.php
+          php -l src/views/dialogue_checkout.php

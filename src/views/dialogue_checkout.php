@@ -2,7 +2,7 @@
 <header class="mt-access-hero"><p class="eyebrow">MYTEACHER / ENGLISH STUDIO</p><h1>Recarga de conversación</h1><p>Revisá el servicio y el importe antes de contratar.</p></header>
 <div class="mt-access-grid">
 <article class="mt-access-card mt-pack"><p class="eyebrow">PAGO ÚNICO</p><h2>60 minutos</h2><p class="mt-pack-price">$15.000 <small>ARS</small></p><p>Sin suscripción ni renovación automática.</p>
-<?php if(!$ready): ?><p class="mt-pack-notice">Las recargas todavía no están disponibles. Esta pantalla informa las condiciones; no permite realizar pagos.</p><a class="btn mt-pack-action" href="/profesor.php">Volver a mi academia</a><?php endif; ?>
+<?php if(!$ready): ?><p class="mt-pack-notice"><?= e($unavailableReason) ?> No se realizará ningún cobro.</p><a class="btn mt-pack-action" href="/profesor.php">Volver a mi academia</a><?php endif; ?>
 </article>
 <article class="mt-access-card"><h2>Condiciones de contratación</h2><p style="white-space:pre-line"><?= e($terms['text']) ?></p><p><a href="/privacy.php">Privacidad</a> · <a href="/consumer-request.php">Consultas y arrepentimiento</a></p></article>
 </div>

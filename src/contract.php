@@ -4,11 +4,12 @@ declare(strict_types=1);
 const PURCHASE_CONTRACT_VERSION = '2026-12-02.1';
 
 function legal_provider(): array {
+    require_once __DIR__.'/settings.php';
     return [
-        'name'=>trim((string)env('LEGAL_OWNER','')),
-        'cuit'=>trim((string)env('LEGAL_CUIT','23-23927605-9')),
-        'address'=>trim((string)env('LEGAL_ADDRESS','Barrio Natania 6, Manzana A, Casa 7, CP 5400, Rivadavia, San Juan, Argentina')),
-        'email'=>trim((string)env('CONTACT_EMAIL','')),
+        'name'=>trim((string)(setting_get('legal_owner') ?: env('LEGAL_OWNER',''))),
+        'cuit'=>trim((string)(setting_get('legal_cuit') ?: env('LEGAL_CUIT','23-23927605-9'))),
+        'address'=>trim((string)(setting_get('legal_address') ?: env('LEGAL_ADDRESS','Barrio Natania 6, Manzana A, Casa 7, CP 5400, Rivadavia, San Juan, Argentina'))),
+        'email'=>trim((string)(setting_get('legal_contact_email') ?: env('CONTACT_EMAIL',''))),
     ];
 }
 function legal_provider_ready(): bool {

@@ -8,6 +8,7 @@ $u=require_login();
 if(tutor_owner_access($u)){flash('info','Tu cuenta de administrador no necesita recargas.');redirect('/profesor.php');exit;}
 header('Cache-Control: private, no-store');
 $ready=dialogue_sales_enabled() && legal_provider_ready();
+$unavailableReason=!legal_provider_ready()?'La contratación está pendiente de completar los datos del prestador.':(!mp_configured()||!mp_enabled()||mp_test_mode()?'Mercado Pago no está disponible para cobros en producción.':'Las recargas están temporalmente deshabilitadas.');
 $errors=[];
 $provider=legal_provider();
 $terms=dialogue_purchase_terms();
@@ -32,4 +33,4 @@ if(is_post()){
 }
 $nonce=bin2hex(random_bytes(24));
 $_SESSION['dialogue_review']=['uid'=>(int)$u['id'],'nonce'=>$nonce,'hash'=>$terms['hash'],'expires'=>time()+1800];
-render('dialogue_checkout',compact('u','ready','errors','provider','terms','nonce'),'Recarga de conversación');
+render('dialogue_checkout',compact('u','ready','errors','provider','terms','nonce','unavailableReason'),'Recarga de conversación');

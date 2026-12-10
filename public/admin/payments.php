@@ -1,13 +1,25 @@
 <?php
 require dirname(__DIR__, 2) . '/src/bootstrap.php';
 require ROOT . '/src/mercadopago.php';
+require_once ROOT . '/src/contract.php';
 $admin = require_admin();
 
 if (is_post()) {
     csrf_check();
     $action = post_str('action', 20);
 
-    if ($action === 'save') {
+    if ($action === 'legal') {
+        $name=trim(post_str('legal_owner',190));$email=trim(post_str('legal_contact_email',190));
+        $cuit=trim(post_str('legal_cuit',30));$address=trim(post_str('legal_address',250));
+        if($name===''||!filter_var($email,FILTER_VALIDATE_EMAIL)||!preg_match('/^\d{11}$/D',preg_replace('/\D/','',$cuit))||$address===''){
+            flash('error','Completá los datos reales del prestador para habilitar las contrataciones.');
+        }else{
+            setting_set('legal_owner',$name);setting_set('legal_contact_email',$email);
+            setting_set('legal_cuit',$cuit);setting_set('legal_address',$address);
+            flash('ok','Datos del prestador guardados. Revisá el estado del checkout.');
+        }
+        redirect('/admin/payments.php');
+    } elseif ($action === 'save') {
         $token = post_str('mp_access_token', 300);
         if ($token !== '') {
             if (!preg_match('/^(APP_USR|TEST)-[A-Za-z0-9-]{20,}$/', $token)) {
@@ -79,4 +91,6 @@ $cfg = [
 ];
 $payments = q_all('SELECT p.*, u.email FROM mp_payments p LEFT JOIN users u ON u.id = p.user_id ORDER BY p.created_at DESC LIMIT 20');
 
-render('admin_payments', compact('cfg', 'payments'), 'Mercado Pago');
+$provider=legal_provider();
+$checkoutChecks=['Acceso comercial'=>DIALOGUE_STUDENT_VOICE_READY&&DIALOGUE_METER_READY&&env('DIALOGUE_SALES_ENABLED','0')==='1','Credencial Mercado Pago'=>mp_configured(),'Cobro activo'=>mp_enabled(),'Modo producción'=>mp_configured()&&!mp_test_mode(),'Datos del prestador'=>legal_provider_ready()];
+render('admin_payments', compact('cfg', 'payments','provider','checkoutChecks'), 'Mercado Pago');
