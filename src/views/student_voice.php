@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="/assets/student-voice.css?v=4">
+<link rel="stylesheet" href="/assets/student-voice.css?v=5">
 <section class="wrap page professor-page mt-live-access sv-academy" id="student-voice" data-enabled="<?= $enabled?'1':'0' ?>" data-csrf="<?= e(csrf_token()) ?>">
 <header class="mt-access-hero sv-academy-hero">
   <p class="eyebrow">MYTEACHER / ENGLISH STUDIO</p>
