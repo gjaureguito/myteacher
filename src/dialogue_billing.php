@@ -8,6 +8,14 @@ define('DIALOGUE_METER_READY', env('DIALOGUE_METER_READY','0') === '1');
 // Separate release gate for account-isolated realtime voice and verified settlement.
 define('DIALOGUE_STUDENT_VOICE_READY', env('DIALOGUE_STUDENT_VOICE_READY','0') === '1');
 
+/** Commercial classroom eligibility; separate from legacy free text classes. */
+function dialogue_commercial_access(?array $user): bool {
+    if (!$user || (int)($user['id'] ?? 0) <= 0) return false;
+    if (!DIALOGUE_METER_READY || !DIALOGUE_STUDENT_VOICE_READY || env('DIALOGUE_VOICE_ENABLED','0') !== '1') return false;
+    if (!env('OPENAI_API_KEY')) return false;
+    return dialogue_balance((int)$user['id']) > 0;
+}
+
 function dialogue_sales_enabled(): bool {
     return DIALOGUE_METER_READY && DIALOGUE_STUDENT_VOICE_READY && env('DIALOGUE_SALES_ENABLED','0') === '1' && mp_enabled() && !mp_test_mode();
 }
