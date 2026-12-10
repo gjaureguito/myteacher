@@ -35,7 +35,8 @@ function dialogue_realtime_http(string $operation,?string $offer=null,?array $co
       }]);
     try{
         $answer=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
-        if($answer===false)throw new RuntimeException('Provider outcome uncertain.');
+        if($answer===false){error_log('Dialogue provider '.$operation.' transport failure: '.curl_errno($ch));throw new RuntimeException('Provider outcome uncertain.');}
+        if($operation==='create'){ $error=json_decode($answer,true); $code=is_array($error)?($error['error']['code']??''):''; error_log('Dialogue provider create HTTP '.$status.' SDP='.(str_starts_with(ltrim($answer),'v=0')?'yes':'no').' location='.(isset($headers['location'])?'yes':'no').' code='.(is_string($code)?preg_replace('/[^a-zA-Z0-9_-]/','',substr($code,0,80)):'')); }
         return ['status'=>$status,'answer'=>$answer,'location'=>$headers['location']??''];
     }finally{curl_close($ch);}
 }
@@ -53,14 +54,14 @@ function dialogue_realtime_open(int $uid,int $seconds,string $level,string $offe
         if(!is_string($location)||!preg_match('~^(?:https://api[.]openai[.]com)?/v1/realtime/calls/([A-Za-z0-9_-]{1,200})$~D',$location,$m))throw new RuntimeException('Provider outcome uncertain.');
         $providerId=$m[1];
         dialogue_provider_bind($uid,$id,$providerId);
-        if(($r['status']??0)!==201||!is_string($r['answer']??null)||!str_starts_with($r['answer'],'v=0')||time()>=$reservation['deadline'])throw new RuntimeException('Invalid or expired answer.');
-        return ['id'=>$id,'deadline'=>$reservation['deadline'],'sdp'=>$r['answer']];
+        if(!in_array(($r['status']??0),[200,201],true)||!is_string($r['answer']??null)||!str_starts_with(ltrim($r['answer']),'v=0')||time()>=$reservation['deadline'])throw new RuntimeException('Invalid or expired answer.');
+        return ['id'=>$id,'deadline'=>$reservation['deadline'],'sdp'=>ltrim($r['answer'])];
     }catch(Throwable $e){
         if($providerId!==null){
             try{dialogue_provider_request_stop($uid,$id);}catch(Throwable $ignored){}
             try{$terminate($providerId);}catch(Throwable $ignored){}
         }
-        error_log('Dialogue voice reservation needs reconciliation: '.$id);
+        error_log('Dialogue voice reservation needs reconciliation: '.$id.' stage='.($providerId===null?'creation':'bound').' exception='.get_class($e).' reason='.(in_array($e->getMessage(),['Provider outcome uncertain.','Invalid or expired answer.','Reservation unavailable.','Provider mapping conflict.'],true)?$e->getMessage():'internal'));
         throw new RuntimeException('Voice creation requires reconciliation.',0,$e);
     }
 }
