@@ -42,3 +42,16 @@
 .sv-chat-footnote{margin:0;padding:10px 24px 16px;color:var(--mt-muted,#52647b);font-size:13px;border-top:1px solid var(--mt-border,#dfe6f0)}
 @media(max-width:900px){.sv-classroom-grid{grid-template-columns:1fr;grid-template-areas:"call" "chat"}.sv-call-card{padding:18px}.sv-chat-card{min-height:0}.sv-chat-log{min-height:260px;max-height:55vh}}
 @media(max-width:640px){.sv-hero-row{align-items:flex-start;flex-direction:column}.sv-level-chip{white-space:normal}.sv-chat-head{padding:18px}.sv-chat-log{min-height:220px;padding:14px}.sv-chat-row{max-width:94%}.sv-chat-bubble{padding:11px 13px;font-size:14px}.sv-chat-footnote{padding:10px 18px}}
+
+/* Keep the tutor card readable against the academy-style dark panel. */
+.mt-live-access .mt-access-card.sv-call-card{background:#101e35!important;color:#f5f8ff!important;border-color:#263852!important}
+.mt-live-access .sv-call-card h2,.mt-live-access .sv-call-card strong,.mt-live-access .sv-call-card #sv-status,.mt-live-access .sv-call-card #sv-mic-status{color:#f5f8ff!important}
+.mt-live-access .sv-call-card p{color:#d1dbea}
+.mt-live-access .sv-call-card .eyebrow,.mt-live-access .sv-call-card .sv-balance-inline .eyebrow{color:#8fc2ff!important}
+.mt-live-access .sv-call-card .sv-plan-panel{background:#182942!important;border-color:#344760!important}
+.mt-live-access .sv-call-card .sv-plan-panel p,.mt-live-access .sv-call-card .sv-plan-panel .sv-plan-label{color:#c3cedd!important}
+.mt-live-access .sv-call-card .sv-plan-panel strong{color:#fff!important}
+.mt-live-access .sv-call-card .sv-balance-inline{border-color:#344760}
+.mt-live-access .sv-call-card .sv-balance-inline .mt-balance-number{color:#fff!important}
+.mt-live-access .sv-call-card .sv-academy-link a{color:#dce8f6!important}
+.mt-live-access .sv-call-card .btn-ghost{color:#f5f8ff!important;border-color:#647c9a!important}
