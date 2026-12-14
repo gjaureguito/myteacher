@@ -1,5 +1,20 @@
 <link rel="stylesheet" href="/assets/student-voice.css?v=5">
 <section class="wrap page professor-page mt-live-access sv-academy" id="student-voice" data-enabled="<?= $enabled?'1':'0' ?>" data-csrf="<?= e(csrf_token()) ?>">
+<style>
+/* Classroom layout: prioritize the live transcript over call controls. */
+#student-voice.sv-academy{width:min(96%,1440px);max-width:1440px}
+#student-voice .sv-classroom-grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,2.2fr);gap:20px;align-items:start}
+#student-voice .sv-call-card{padding:20px;min-width:0}
+#student-voice .sv-chat-card{padding:0;min-height:0}
+#student-voice .sv-chat-head{padding:20px 24px 16px}
+#student-voice .sv-chat-log{min-height:480px;height:65vh;max-height:850px;padding:22px 26px;gap:18px;box-sizing:border-box}
+#student-voice .sv-chat-row{max-width:92%;min-width:0}
+#student-voice .sv-chat-label{font-size:13px}
+#student-voice .sv-chat-bubble{font-size:18px;line-height:1.65;color:#17253d!important;padding:13px 17px}
+#student-voice .sv-chat-student .sv-chat-bubble{background:#254dba;color:#fff!important}
+#student-voice .sv-balance-inline{flex-wrap:wrap}
+@media(max-width:900px){#student-voice .sv-classroom-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"call" "chat"}#student-voice .sv-chat-log{height:60vh;min-height:320px;padding:16px}#student-voice .sv-chat-bubble{font-size:17px}#student-voice .sv-chat-row{max-width:96%}}
+</style>
 <header class="mt-access-hero sv-academy-hero">
   <p class="eyebrow">MYTEACHER / ENGLISH STUDIO</p>
   <div class="sv-hero-row"><div><h1>Clase virtual</h1><p>Conversá con Emma y avanzá a tu ritmo.</p></div>
