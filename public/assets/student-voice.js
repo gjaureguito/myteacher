@@ -38,7 +38,7 @@ function renderStudyText(bubble,entry){
         return;
     }
     if(Array.isArray(entry.review?.segments)){
-        for(const part of entry.review.segments){if(part.kind==='normal'){bubble.append(document.createTextNode(part.text));continue;}const mark=document.createElement('mark');mark.className='sv-study-mark sv-study-'+part.kind;mark.textContent=part.text;bubble.append(mark);}bubble.classList.add('sv-study-bubble');return;
+        let continuing=false;for(const part of entry.review.segments){const cue=part.text.match(/sigamos\s+conversando|let['’]?s\s+continue/iu);const pieces=cue?[{text:part.text.slice(0,cue.index),kind:continuing?'normal':part.kind},{text:part.text.slice(cue.index),kind:'normal'}]:[{text:part.text,kind:continuing?'normal':part.kind}];if(cue)continuing=true;for(const piece of pieces){if(!piece.text)continue;if(piece.kind==='normal'){bubble.append(document.createTextNode(piece.text));continue;}const mark=document.createElement('mark');mark.className='sv-study-mark sv-study-'+piece.kind;mark.textContent=piece.text;bubble.append(mark);}}bubble.classList.add('sv-study-bubble');return;
     }
     const text=String(entry.text||'');
     const markers=/(\b(?:teor[ií]a\s+gramatical|repaso\s+gramatical|correcci[oó]n|ejemplos?|ahora\s+vamos\s+a\s+practicar|sigamos\s+conversando)\b)\s*[:.,;]?/giu;
