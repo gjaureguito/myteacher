@@ -69,4 +69,4 @@
   <p id="sv-history-status" role="status"></p><div class="sv-chat-log" id="sv-history-log" style="min-height:160px;height:auto;max-height:65vh" aria-label="Conversación guardada"></div>
 </details>
 </section>
-<script src="/assets/student-voice.js?v=12" defer></script>
+<script src="/assets/student-voice.js?v=13" defer></script>

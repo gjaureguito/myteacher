@@ -96,7 +96,10 @@ function drawTranscriptEntry(entry){
         const row=document.createElement('article');row.className='sv-chat-row sv-chat-'+entry.role;
         const label=document.createElement('span');label.className='sv-chat-label';label.textContent=entry.role==='emma'?'Emma':'Vos';
         bubble=document.createElement('p');bubble.className='sv-chat-bubble';
-        row.append(label,bubble);transcript.appendChild(row);transcriptNodes.set(entry.key,bubble);
+        row.append(label,bubble);
+        const later=transcriptEntries.find(e=>e.ordinal>entry.ordinal&&transcriptNodes.has(e.key));
+        transcript.insertBefore(row,later?transcriptNodes.get(later.key).parentElement:null);
+        transcriptNodes.set(entry.key,bubble);
     }
     renderStudyText(bubble,entry);transcript.scrollTop=transcript.scrollHeight;
 }
@@ -105,20 +108,38 @@ function restoreTranscript(sessionId){
     sendPendingOnExit();dirtyEntries.clear();transcriptSession=sessionId;transcriptEntries=[];transcriptNodes.clear();if(transcript)transcript.replaceChildren();
     try{
         const saved=JSON.parse(sessionStorage.getItem('mt-student-voice:'+sessionId)||'[]');
-        if(Array.isArray(saved))for(const entry of saved.slice(-300)){
+        if(Array.isArray(saved))for(const entry of saved.slice(-300).sort((a,b)=>(a?.ordinal||0)-(b?.ordinal||0))){
             if(entry&&['emma','student'].includes(entry.role)&&typeof entry.key==='string'&&typeof entry.text==='string'){
-                transcriptEntries.push({key:entry.key,role:entry.role,text:entry.text.slice(0,3000),review:entry.review,ordinal:transcriptEntries.length+1,revision:nextRevision()});queueTranscript(transcriptEntries[transcriptEntries.length-1]);
-                drawTranscriptEntry(transcriptEntries[transcriptEntries.length-1]);
+                transcriptEntries.push({key:entry.key,role:entry.role,text:entry.text.slice(0,3000),review:entry.review,ordinal:transcriptEntries.length+1,revision:nextRevision()});if(entry.text){queueTranscript(transcriptEntries[transcriptEntries.length-1]);
+                drawTranscriptEntry(transcriptEntries[transcriptEntries.length-1]);}
             }
         }
     }catch(e){}
     showTranscriptEmpty();
 }
+// Reserve each turn when the provider announces it, not when ASR finishes.
+function reserveTurn(role,itemId,previousItemId=null){
+    if(!transcriptSession||!itemId)return null;
+    const key=role+':'+itemId;
+    let entry=transcriptEntries.find(e=>e.key===key);
+    if(entry)return entry;
+    if(transcriptEntries.length>=300)return null;
+    entry={key,role,text:'',ordinal:transcriptEntries.length+1,revision:nextRevision()};
+    const previous=previousItemId?transcriptEntries.findIndex(e=>e.key==='student:'+previousItemId||e.key==='emma:'+previousItemId):-1;
+    if(previous>=0){
+        transcriptEntries.splice(previous+1,0,entry);
+        for(let i=previous+1;i<transcriptEntries.length;i++){
+            const e=transcriptEntries[i];if(e.ordinal===i+1)continue;e.ordinal=i+1;
+            if(e.text){e.revision=nextRevision();queueTranscript(e);}
+        }
+    }else transcriptEntries.push(entry);
+    persistTranscript();return entry;
+}
 function updateTranscript(role,key,text,append=false){
     if(!transcript||typeof text!=='string'||!text)return;
     key=String(key||('event-'+Date.now()+'-'+Math.random().toString(36).slice(2)));
     let entry=transcriptEntries.find(item=>item.key===key);
-    if(!entry){if(transcriptEntries.length>=300)return;entry={key,role,text:'',ordinal:transcriptEntries.length+1,revision:nextRevision()};transcriptEntries.push(entry);}
+    if(!entry){entry=reserveTurn(role,key.slice(role.length+1));if(!entry)return;}
     entry.text=(append?entry.text+text:text).slice(0,3000);entry.revision=nextRevision();delete entry.review;
     if(transcriptEntries.length>300)transcriptEntries=transcriptEntries.slice(-300);
     drawTranscriptEntry(entry);persistTranscript();queueTranscript(entry);if(!append)enqueueReview(entry);
@@ -126,8 +147,14 @@ function updateTranscript(role,key,text,append=false){
 function handleRealtimeEvent(raw){
     let event;try{event=JSON.parse(raw);}catch(e){return;}
     if(!event||typeof event.type!=='string')return;
-    if(event.type==='input_audio_buffer.speech_started'){speaking=true;activity();}
-    if(event.type==='input_audio_buffer.speech_stopped'){speaking=false;activity();}
+    if(event.type==='input_audio_buffer.speech_started'){speaking=true;activity();reserveTurn('student',event.item_id);}
+    if(event.type==='input_audio_buffer.speech_stopped'){speaking=false;activity();reserveTurn('student',event.item_id);}
+    if(event.type==='input_audio_buffer.committed')reserveTurn('student',event.item_id,event.previous_item_id);
+    if(['conversation.item.created','conversation.item.added'].includes(event.type)&&event.item?.type==='message'){
+        if(event.item.role==='user')reserveTurn('student',event.item.id,event.previous_item_id);
+        if(event.item.role==='assistant')reserveTurn('emma',event.item.id,event.previous_item_id);
+    }
+    if(event.type==='response.output_item.added'&&event.item?.role==='assistant')reserveTurn('emma',event.item.id);
     if(event.type==='output_audio_buffer.started'){emmaSpeaking=true;activity();}
     if(['output_audio_buffer.stopped','output_audio_buffer.cleared'].includes(event.type)){emmaSpeaking=false;activity();}
     if(/^(conversation\.item\.input_audio_transcription\.(delta|completed)|response\.output_audio_transcript\.(delta|done))$/.test(event.type))activity();

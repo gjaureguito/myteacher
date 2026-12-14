@@ -125,7 +125,7 @@ try{
             $count=(int)q_val('SELECT COUNT(*) FROM dialogue_student_notebook WHERE reservation_id=?',[$sid]);
             foreach($valid as [$key,$role,$text,$ordinal,$rev]){
                 $old=q_one('SELECT `revision`,`role` FROM dialogue_student_notebook WHERE reservation_id=? AND item_key=?',[$sid,$key]);
-                if($old){if($old['role']===$role&&$rev>(int)$old['revision'])q('UPDATE dialogue_student_notebook SET transcript=?,`revision`=? WHERE reservation_id=? AND item_key=?',[$text,$rev,$sid,$key]);}
+                if($old){if($old['role']===$role&&$rev>(int)$old['revision'])q('UPDATE dialogue_student_notebook SET transcript=?,`ordinal`=?,`revision`=? WHERE reservation_id=? AND item_key=?',[$text,$ordinal,$rev,$sid,$key]);}
                 elseif($count<300){q('INSERT INTO dialogue_student_notebook(reservation_id,item_key,`role`,transcript,`ordinal`,`revision`) VALUES(?,?,?,?,?,?)',[$sid,$key,$role,$text,$ordinal,$rev]);$count++;}
             }
             if(!q_one('SELECT reservation_id FROM dialogue_notebook_topics WHERE reservation_id=?',[$sid])){
