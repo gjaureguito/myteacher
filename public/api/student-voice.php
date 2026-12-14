@@ -28,6 +28,23 @@ try{
         if(!is_string($id)||!preg_match('/^[a-f0-9]{48}$/D',$id))json_out(['error'=>'Identificador inválido.'],400);
         if(!q_one('SELECT id FROM dialogue_voice_reservations WHERE id=? AND user_id=?',[$id,$uid]))json_out(['error'=>'Sesión inexistente.'],404);
         dialogue_provider_request_stop($uid,$id);
+        // Attempt immediate provider closure; the independent supervisor remains
+        // responsible for retries and reconciliation if the transport fails.
+        $row=q_one("SELECT r.state,p.provider_id,p.closed_at FROM dialogue_voice_reservations r LEFT JOIN dialogue_provider_sessions p ON p.reservation_id=r.id WHERE r.id=? AND r.user_id=?",[$id,$uid]);
+        if($row && $row['state']==='settled')json_out(['state'=>'settled','balance_seconds'=>dialogue_balance($uid)]);
+        if($row && !empty($row['provider_id']) && $row['closed_at']===null){
+            try{
+                $response=dialogue_realtime_http('hangup',null,null,$row['provider_id']);
+                $http=(int)($response['status']??0);
+                if($http>=200&&$http<300){
+                    // Preserve existing settlement policy: no debit without verified duration.
+                    dialogue_voice_close_without_charge($uid,$id);
+                    $state=q_val('SELECT state FROM dialogue_voice_reservations WHERE id=? AND user_id=?',[$id,$uid]);
+                    if($state==='settled')json_out(['state'=>'settled','balance_seconds'=>dialogue_balance($uid)]);
+                }
+                error_log('Student voice stop provider HTTP '.$http);
+            }catch(Throwable $e){error_log('Student voice stop deferred: '.get_class($e));}
+        }
         json_out(['state'=>'stop_requested'],202);
     }
     if(!DIALOGUE_STUDENT_VOICE_READY||!DIALOGUE_METER_READY||env('DIALOGUE_VOICE_ENABLED','0')!=='1')json_out(['error'=>'El aula individual todavía no está habilitada.'],503);
