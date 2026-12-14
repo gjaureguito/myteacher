@@ -29,7 +29,7 @@ try{
           `ordinal` INT NOT NULL, `revision` BIGINT NOT NULL, PRIMARY KEY(reservation_id,item_key)
         )$engine");
         if($action==='transcript_list'){
-            $rows=q_all("SELECT r.id,r.created_at,r.state,r.used_seconds,COUNT(n.item_key) AS messages FROM dialogue_voice_reservations r JOIN dialogue_student_notebook n ON n.reservation_id=r.id WHERE r.user_id=? GROUP BY r.id,r.created_at,r.state,r.used_seconds ORDER BY r.created_at DESC,r.id DESC LIMIT 100",[$uid]);
+            $rows=q_all("SELECT r.id,r.created_at,r.state,r.used_seconds,COUNT(n.item_key) AS messages FROM dialogue_voice_reservations r JOIN dialogue_student_notebook n ON HEX(n.reservation_id)=HEX(r.id) WHERE r.user_id=? GROUP BY r.id,r.created_at,r.state,r.used_seconds ORDER BY r.created_at DESC,r.id DESC LIMIT 100",[$uid]);
             json_out(['conversations'=>$rows]);
         }
         $sid=$body['id']??null;
@@ -65,7 +65,7 @@ try{
         $profile=dialogue_learning_profile($uid);
         $latest=null;
         try{dialogue_evidence_schema();
-        $latest=q_one("SELECT r.id,r.state,j.state AS job_state FROM dialogue_voice_reservations r LEFT JOIN dialogue_assessment_jobs j ON j.reservation_id=r.id WHERE r.user_id=? AND r.reserved_seconds=300 ORDER BY r.created_at DESC LIMIT 1",[$uid]);
+        $latest=q_one("SELECT r.id,r.state,j.state AS job_state FROM dialogue_voice_reservations r LEFT JOIN dialogue_assessment_jobs j ON HEX(j.reservation_id)=HEX(r.id) WHERE r.user_id=? AND r.reserved_seconds=300 ORDER BY r.created_at DESC LIMIT 1",[$uid]);
         }catch(Throwable $e){error_log('Assessment status diagnostic: '.get_class($e).' code='.$e->getCode().' '.substr(preg_replace('/[\r\n]+/',' ',$e->getMessage()),0,350));}
         $assessmentState=$profile?'ready':(!$latest?'not_started':($latest['state']!=='settled'?'in_progress':($latest['job_state']??'pending')));
         json_out(['assessment'=>$profile,'assessment_state'=>$assessmentState,'enabled'=>DIALOGUE_STUDENT_VOICE_READY&&DIALOGUE_METER_READY&&env('DIALOGUE_VOICE_ENABLED','0')==='1'&&dialogue_supervisor_healthy(),'balance_seconds'=>dialogue_balance($uid),'session'=>$s?:null,'observed_seconds'=>$s?dialogue_observed_seconds($s['id']):0,'plan'=>dialogue_learning_plan($uid)]);
@@ -73,7 +73,7 @@ try{
     if($action==='heartbeat'){
         $id=$body['id']??null;
         if(!is_string($id)||!preg_match('/^[a-f0-9]{48}$/D',$id))json_out(['error'=>'Identificador inválido.'],400);
-        $s=q_one("SELECT r.id,r.state,r.reserved_seconds,r.deadline,p.provider_id,p.stop_requested_at,p.closed_at FROM dialogue_voice_reservations r JOIN dialogue_provider_sessions p ON p.reservation_id=r.id WHERE r.id=? AND r.user_id=?",[$id,$uid]);
+        $s=q_one("SELECT r.id,r.state,r.reserved_seconds,r.deadline,p.provider_id,p.stop_requested_at,p.closed_at FROM dialogue_voice_reservations r JOIN dialogue_provider_sessions p ON HEX(p.reservation_id)=HEX(r.id) WHERE r.id=? AND r.user_id=?",[$id,$uid]);
         if(!$s||$s['state']!=='reserved'||$s['stop_requested_at']!==null||$s['closed_at']!==null||time()>=(int)$s['deadline'])json_out(['error'=>'La conversación ya no está activa.'],409);
         // The browser reports connection presence, never a duration. The server
         // timestamps observations and caps gaps and the reserved class budget.
@@ -88,7 +88,7 @@ try{
         dialogue_provider_request_stop($uid,$id);
         // Attempt immediate provider closure; the independent supervisor remains
         // responsible for retries and reconciliation if the transport fails.
-        $row=q_one("SELECT r.state,p.provider_id,p.closed_at FROM dialogue_voice_reservations r LEFT JOIN dialogue_provider_sessions p ON p.reservation_id=r.id WHERE r.id=? AND r.user_id=?",[$id,$uid]);
+        $row=q_one("SELECT r.state,p.provider_id,p.closed_at FROM dialogue_voice_reservations r LEFT JOIN dialogue_provider_sessions p ON HEX(p.reservation_id)=HEX(r.id) WHERE r.id=? AND r.user_id=?",[$id,$uid]);
         if($row && $row['state']==='settled')json_out(['state'=>'settled','balance_seconds'=>dialogue_balance($uid)]);
         if($row && !empty($row['provider_id']) && $row['closed_at']===null){
             try{

@@ -32,7 +32,7 @@ function dialogue_evidence_ingest(string $providerId,array $event):bool {
     if(!is_string($eventId)||!preg_match('/^[A-Za-z0-9_-]{1,190}$/D',$eventId)||!is_string($transcript)||strlen($transcript)>12000||trim($transcript)==='')return false;
     $pdo=db();$pdo->beginTransaction();
     try{
-        $r=q_one('SELECT r.id,r.user_id FROM dialogue_provider_sessions p JOIN dialogue_voice_reservations r ON r.id=p.reservation_id WHERE p.provider_id=?',[$providerId]);
+        $r=q_one('SELECT r.id,r.user_id FROM dialogue_provider_sessions p JOIN dialogue_voice_reservations r ON HEX(r.id)=HEX(p.reservation_id) WHERE p.provider_id=?',[$providerId]);
         if(!$r)throw new RuntimeException('Unknown provider call.');
         q('UPDATE users SET id=id WHERE id=?',[$r['user_id']]);
         if((int)q_val('SELECT COUNT(*) FROM dialogue_oral_evidence WHERE reservation_id=?',[$r['id']])>=300){$pdo->commit();return false;}
