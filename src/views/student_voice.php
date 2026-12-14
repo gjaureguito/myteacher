@@ -13,6 +13,13 @@
 #student-voice .sv-chat-bubble{font-size:18px;line-height:1.65;color:#17253d!important;padding:13px 17px}
 #student-voice .sv-chat-student .sv-chat-bubble{background:#254dba;color:#fff!important}
 #student-voice .sv-balance-inline{flex-wrap:wrap}
+#student-voice .sv-study-mark{color:#17253d;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:2px;padding:1px 2px;font-weight:500}
+#student-voice .sv-study-theory{background:#fff19a}
+#student-voice .sv-study-example{background:#c9f4cf}
+#student-voice .sv-study-correction{background:#ffd5ad}
+#student-voice .sv-study-bubble{white-space:pre-wrap}
+#student-voice .sv-study-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;padding:0 24px 12px;color:#17253d}
+#student-voice .sv-study-legend mark{padding:2px 6px;border-radius:3px;color:#17253d}
 @media(max-width:900px){#student-voice .sv-classroom-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"call" "chat"}#student-voice .sv-chat-log{height:60vh;min-height:320px;padding:16px}#student-voice .sv-chat-bubble{font-size:17px}#student-voice .sv-chat-row{max-width:96%}}
 </style>
 <header class="mt-access-hero sv-academy-hero">
@@ -46,6 +53,7 @@
   </article>
   <section class="mt-access-card sv-chat-card" aria-labelledby="sv-chat-heading">
     <div class="sv-chat-head"><div><p class="eyebrow">CONVERSACIÓN EN INGLÉS</p><h2 id="sv-chat-heading">Emma y vos</h2><p class="sv-chat-intro">Escuchá a Emma y respondé en voz alta. La transcripción aparece aquí mientras conversan; no se guarda audio.</p></div></div>
+    <div class="sv-study-legend" aria-label="Colores de estudio"><mark class="sv-study-theory">Teoría gramatical</mark><mark class="sv-study-example">Ejemplos</mark><mark class="sv-study-correction">Correcciones</mark></div>
     <div id="sv-transcript" class="sv-chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Transcripción de la conversación">
       <p class="sv-chat-empty" id="sv-transcript-empty">Tu conversación aparecerá aquí cuando comience la clase.</p>
     </div>
@@ -54,9 +62,9 @@
 </div>
 <details class="mt-access-card" style="margin-top:20px;padding:24px" id="sv-notebook">
   <summary style="cursor:pointer;font-weight:700">Mi cuaderno de conversaciones</summary>
-  <p>Consultá tus conversaciones anteriores con Emma.</p>
+  <p>Consultá tus conversaciones anteriores con Emma. Los fragmentos de teoría, ejemplos y correcciones se resaltan con los mismos colores del aula.</p>
   <div class="form"><label>Conversación<select id="sv-history-select"><option value="">Elegí una conversación</option></select></label><button class="btn" id="sv-history-refresh" type="button">Actualizar cuaderno</button></div>
   <p id="sv-history-status" role="status"></p><div class="sv-chat-log" id="sv-history-log" style="min-height:160px;height:auto;max-height:65vh" aria-label="Conversación guardada"></div>
 </details>
 </section>
-<script src="/assets/student-voice.js?v=9" defer></script>
+<script src="/assets/student-voice.js?v=10" defer></script>

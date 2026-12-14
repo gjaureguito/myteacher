@@ -28,8 +28,37 @@ function queueTranscript(entry){dirtyEntries.set(entry.key,{...entry});saveStatu
 function sendPendingOnExit(){if(!transcriptSession||!dirtyEntries.size)return;const entries=batchEntries();if(entries.length)fetch('/api/student-voice.php',{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json','X-CSRF-Token':root.dataset.csrf},body:JSON.stringify({action:'transcript_save',id:transcriptSession,entries})}).catch(()=>{});}
 setInterval(flushTranscript,3000);
 async function loadNotebook(){const selected=historySelect.value;try{const result=await request({action:'transcript_list'});historySelect.replaceChildren(new Option('Elegí una conversación',''));for(const row of result.conversations){const stamp=new Date(Number(row.created_at)*1000);historySelect.add(new Option(stamp.toLocaleString('es-AR')+' · '+row.messages+' mensajes',row.id));}if([...historySelect.options].some(o=>o.value===selected))historySelect.value=selected;historyStatus.textContent=result.conversations.length?'':'Todavía no hay conversaciones guardadas.';}catch(e){historyStatus.textContent='No se pudo consultar el cuaderno.';}}
+// Render spoken pedagogical cues safely; the original transcript remains in MySQL.
+function renderStudyText(bubble,entry){
+    bubble.replaceChildren();
+    if(entry.role!=='emma'){bubble.textContent=entry.text;return;}
+    const text=String(entry.text||'');
+    const markers=/(\b(?:teor[ií]a\s+gramatical|repaso\s+gramatical|correcci[oó]n|ejemplos?|ahora\s+vamos\s+a\s+practicar|sigamos\s+conversando)\b)\s*[:.,;]?/giu;
+    let cursor=0,mode='normal',found=false;
+    function segment(value,kind){
+        if(!value)return;
+        if(kind==='normal'){bubble.append(document.createTextNode(value));return;}
+        const mark=document.createElement('mark');mark.className='sv-study-mark sv-study-'+kind;mark.textContent=value;bubble.append(mark);
+    }
+    for(const m of text.matchAll(markers)){
+        const cue=m[1].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+        // Ignore incidental example wording outside a marked teaching block.
+        if(/^ejemplo/.test(cue)&&mode==='normal')continue;
+        segment(text.slice(cursor,m.index),mode);
+        if(/^(ahora|sigamos)/.test(cue)){mode='normal';segment(m[0],mode);}
+        else{
+            mode=/^ejemplo/.test(cue)?'example':/^correccion/.test(cue)?'correction':'theory';
+            found=true;
+            if(cursor>0||m.index>0)bubble.append(document.createElement('br'));
+            segment(m[0],mode);
+        }
+        cursor=m.index+m[0].length;
+    }
+    segment(text.slice(cursor),mode);
+    bubble.classList.toggle('sv-study-bubble',found);
+}
 let historyRead=0;
-async function readNotebook(){const seq=++historyRead;historyLog.replaceChildren();if(!historySelect.value)return;try{const result=await request({action:'transcript_read',id:historySelect.value});if(seq!==historyRead)return;for(const entry of result.entries){const row=document.createElement('article');row.className='sv-chat-row sv-chat-'+entry.role;const label=document.createElement('span');label.className='sv-chat-label';label.textContent=entry.role==='emma'?'Emma':'Vos';const bubble=document.createElement('p');bubble.className='sv-chat-bubble';bubble.textContent=entry.text;row.append(label,bubble);historyLog.appendChild(row);}historyStatus.textContent='Conversación guardada.';}catch(e){if(seq===historyRead)historyStatus.textContent='No se pudo recuperar la conversación.';}}
+async function readNotebook(){const seq=++historyRead;historyLog.replaceChildren();if(!historySelect.value)return;try{const result=await request({action:'transcript_read',id:historySelect.value});if(seq!==historyRead)return;for(const entry of result.entries){const row=document.createElement('article');row.className='sv-chat-row sv-chat-'+entry.role;const label=document.createElement('span');label.className='sv-chat-label';label.textContent=entry.role==='emma'?'Emma':'Vos';const bubble=document.createElement('p');bubble.className='sv-chat-bubble';renderStudyText(bubble,entry);row.append(label,bubble);historyLog.appendChild(row);}historyStatus.textContent='Conversación guardada.';}catch(e){if(seq===historyRead)historyStatus.textContent='No se pudo recuperar la conversación.';}}
 notebook.addEventListener('toggle',()=>{if(notebook.open)loadNotebook();});historySelect.addEventListener('change',readNotebook);document.getElementById('sv-history-refresh').addEventListener('click',async()=>{await flushTranscript();await loadNotebook();await readNotebook();});
 function showTranscriptEmpty(){
     if(!transcript)return;
@@ -48,7 +77,7 @@ function drawTranscriptEntry(entry){
         bubble=document.createElement('p');bubble.className='sv-chat-bubble';
         row.append(label,bubble);transcript.appendChild(row);transcriptNodes.set(entry.key,bubble);
     }
-    bubble.textContent=entry.text;transcript.scrollTop=transcript.scrollHeight;
+    renderStudyText(bubble,entry);transcript.scrollTop=transcript.scrollHeight;
 }
 function resetTranscript(sessionId){sendPendingOnExit();dirtyEntries.clear();transcriptSession=sessionId;transcriptEntries=[];transcriptNodes.clear();if(transcript)transcript.replaceChildren();showTranscriptEmpty();persistTranscript();}
 function restoreTranscript(sessionId){
