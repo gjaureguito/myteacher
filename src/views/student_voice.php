@@ -62,9 +62,9 @@
 </div>
 <details class="mt-access-card" style="margin-top:20px;padding:24px" id="sv-notebook">
   <summary style="cursor:pointer;font-weight:700">Mi cuaderno de conversaciones</summary>
-  <p>Consultá tus conversaciones anteriores con Emma. Los fragmentos de teoría, ejemplos y correcciones se resaltan con los mismos colores del aula.</p>
+  <p>Consultá tus conversaciones anteriores con Emma, identificadas por tema gramatical y fecha. Los fragmentos de teoría, ejemplos y correcciones se resaltan con los mismos colores del aula.</p>
   <div class="form"><label>Conversación<select id="sv-history-select"><option value="">Elegí una conversación</option></select></label><button class="btn" id="sv-history-refresh" type="button">Actualizar cuaderno</button></div>
   <p id="sv-history-status" role="status"></p><div class="sv-chat-log" id="sv-history-log" style="min-height:160px;height:auto;max-height:65vh" aria-label="Conversación guardada"></div>
 </details>
 </section>
-<script src="/assets/student-voice.js?v=10" defer></script>
+<script src="/assets/student-voice.js?v=11" defer></script>

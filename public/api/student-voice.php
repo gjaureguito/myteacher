@@ -5,6 +5,21 @@ require_once ROOT.'/src/dialogue_supervisor.php';
 require_once ROOT.'/src/dialogue_learning.php';
 require_once ROOT.'/src/dialogue_live_observation.php';
 require_once ROOT.'/src/dialogue_oral_assessment.php';
+// Derive a notebook label only from an explicitly named grammar topic.
+function notebook_grammar_topic(array $entries):?string {
+    $topics=['Present Perfect Continuous','Past Perfect Continuous','Future Perfect Continuous','Present Continuous','Past Continuous','Future Continuous','Present Perfect','Past Perfect','Future Perfect','Present Simple','Simple Present','Past Simple','Simple Past','Future Simple','Simple Future','Zero Conditional','First Conditional','Second Conditional','Third Conditional','Mixed Conditionals','Reported Speech','Passive Voice','Relative Clauses','Modal Verbs','Phrasal Verbs','Comparatives and Superlatives','Comparatives','Superlatives','Countable and Uncountable Nouns','Subject-Verb Agreement','Question Formation','Word Order','Articles','Prepositions','Gerunds and Infinitives','Possessive Adjectives','Personal Pronouns','Demonstratives','There is and There are','Verb to be','Imperatives','Quantifiers','Adverbs of Frequency','Going to'];
+    $pattern=implode('|',array_map(static fn($x)=>preg_quote($x,'~'),$topics));
+    foreach($entries as $entry){
+        $s=$entry['text']??'';
+        if(!is_string($s))continue;
+        // Limit matching to the introduction or explicit topic label, not incidental examples.
+        if(preg_match('~(?:teor[ií]a\\s+gramatical|tema\\s+gramatical|grammar\\s+topic)[\\s:.,;–-]*([^.!?\\n]{1,180})~iu',$s,$m)
+           && preg_match('~\\b('.$pattern.')\\b~iu',$m[1],$hit)){
+            foreach($topics as $topic)if(strcasecmp($topic,$hit[1])===0)return strtr($topic,['Simple Present'=>'Present Simple','Simple Past'=>'Past Simple','Simple Future'=>'Future Simple']);
+        }
+    }
+    return null;
+}
 header('Cache-Control: private, no-store');
 if(!is_post())json_out(['error'=>'Método no permitido.'],405);
 $u=current_user();if(!$u)json_out(['error'=>'Ingresá a tu cuenta.'],401);
@@ -28,8 +43,23 @@ try{
           `role` VARCHAR(8) NOT NULL, transcript TEXT NOT NULL,
           `ordinal` INT NOT NULL, `revision` BIGINT NOT NULL, PRIMARY KEY(reservation_id,item_key)
         )$engine");
+        db()->exec("CREATE TABLE IF NOT EXISTS dialogue_notebook_topics (
+          reservation_id VARCHAR(48) PRIMARY KEY, topic VARCHAR(100) NOT NULL
+        )$engine");
         if($action==='transcript_list'){
-            $rows=q_all("SELECT r.id,r.created_at,r.state,r.used_seconds,COUNT(n.item_key) AS messages FROM dialogue_voice_reservations r JOIN dialogue_student_notebook n ON HEX(n.reservation_id)=HEX(r.id) WHERE r.user_id=? GROUP BY r.id,r.created_at,r.state,r.used_seconds ORDER BY r.created_at DESC,r.id DESC LIMIT 100",[$uid]);
+            $rows=q_all("SELECT r.id,r.created_at,r.state,r.used_seconds,r.reserved_seconds,COUNT(n.item_key) AS messages FROM dialogue_voice_reservations r JOIN dialogue_student_notebook n ON HEX(n.reservation_id)=HEX(r.id) WHERE r.user_id=? GROUP BY r.id,r.created_at,r.state,r.used_seconds,r.reserved_seconds ORDER BY r.created_at DESC,r.id DESC LIMIT 100",[$uid]);
+            foreach($rows as &$row){
+                $row['topic']=null;
+                if((int)$row['reserved_seconds']===300){$row['topic']='Evaluación inicial';continue;}
+                $row['topic']=q_val('SELECT topic FROM dialogue_notebook_topics WHERE reservation_id=?',[$row['id']])?:null;
+                if(!$row['topic']){
+                    $row['topic']=notebook_grammar_topic(q_all("SELECT transcript AS text FROM dialogue_student_notebook WHERE reservation_id=? AND `role`='emma' ORDER BY `ordinal`,item_key LIMIT 30",[$row['id']]));
+                    if($row['topic']){
+                        $insert=db_is_sqlite()?'INSERT OR IGNORE':'INSERT IGNORE';
+                        q("$insert INTO dialogue_notebook_topics(reservation_id,topic) VALUES(?,?)",[$row['id'],$row['topic']]);
+                    }
+                }
+            }unset($row);
             json_out(['conversations'=>$rows]);
         }
         $sid=$body['id']??null;
@@ -55,6 +85,10 @@ try{
                 $old=q_one('SELECT `revision`,`role` FROM dialogue_student_notebook WHERE reservation_id=? AND item_key=?',[$sid,$key]);
                 if($old){if($old['role']===$role&&$rev>(int)$old['revision'])q('UPDATE dialogue_student_notebook SET transcript=?,`revision`=? WHERE reservation_id=? AND item_key=?',[$text,$rev,$sid,$key]);}
                 elseif($count<300){q('INSERT INTO dialogue_student_notebook(reservation_id,item_key,`role`,transcript,`ordinal`,`revision`) VALUES(?,?,?,?,?,?)',[$sid,$key,$role,$text,$ordinal,$rev]);$count++;}
+            }
+            if(!q_one('SELECT reservation_id FROM dialogue_notebook_topics WHERE reservation_id=?',[$sid])){
+                $topic=notebook_grammar_topic(q_all("SELECT transcript AS text FROM dialogue_student_notebook WHERE reservation_id=? AND `role`='emma' ORDER BY `ordinal`,item_key LIMIT 30",[$sid]));
+                if($topic)q('INSERT INTO dialogue_notebook_topics(reservation_id,topic) VALUES(?,?)',[$sid,$topic]);
             }
             $pdo->commit();
         }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
