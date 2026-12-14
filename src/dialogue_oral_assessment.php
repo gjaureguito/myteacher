@@ -7,13 +7,13 @@ function dialogue_evidence_schema():void {
     $engine=db_is_sqlite()?'':' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
     db()->exec("CREATE TABLE IF NOT EXISTS dialogue_oral_evidence (
       reservation_id VARCHAR(48) NOT NULL,event_id VARCHAR(190) NOT NULL,
-      role VARCHAR(8) NOT NULL, transcript TEXT NOT NULL, received_at BIGINT NOT NULL,
+      `role` VARCHAR(8) NOT NULL, transcript TEXT NOT NULL, received_at BIGINT NOT NULL,
       PRIMARY KEY(reservation_id,event_id)
     )$engine");
     db()->exec("CREATE TABLE IF NOT EXISTS dialogue_student_notebook (
           reservation_id VARCHAR(48) NOT NULL, item_key VARCHAR(190) NOT NULL,
-          role VARCHAR(8) NOT NULL, transcript TEXT NOT NULL,
-          ordinal INT NOT NULL, revision BIGINT NOT NULL, PRIMARY KEY(reservation_id,item_key)
+          `role` VARCHAR(8) NOT NULL, transcript TEXT NOT NULL,
+          `ordinal` INT NOT NULL, `revision` BIGINT NOT NULL, PRIMARY KEY(reservation_id,item_key)
         )$engine");
     db()->exec("CREATE TABLE IF NOT EXISTS dialogue_assessment_jobs (
       reservation_id VARCHAR(48) PRIMARY KEY,state VARCHAR(16) NOT NULL,updated_at BIGINT NOT NULL
@@ -67,10 +67,10 @@ function dialogue_assessment_run(int $uid,string $id,callable $assess):void {
         if($job && ($job['state']==='ready'||$job['state']==='insufficient'||(int)$job['updated_at']>time()-300)){$pdo->commit();return;}
         // Prefer provider evidence. The authenticated notebook is a fallback for
         // a formative, non-certified placement estimate, never billing evidence.
-        $rows=q_all('SELECT role,transcript FROM dialogue_oral_evidence WHERE reservation_id=? ORDER BY received_at,event_id',[$id]);
+        $rows=q_all('SELECT `role`,transcript FROM dialogue_oral_evidence WHERE reservation_id=? ORDER BY received_at,event_id',[$id]);
         try{$payload=dialogue_assessment_payload($rows);}
         catch(RuntimeException $e){
-            $rows=q_all('SELECT role,transcript FROM dialogue_student_notebook WHERE reservation_id=? ORDER BY ordinal,item_key',[$id]);
+            $rows=q_all('SELECT `role`,transcript FROM dialogue_student_notebook WHERE reservation_id=? ORDER BY `ordinal`,item_key',[$id]);
             try{$payload=dialogue_assessment_payload($rows);}
             catch(RuntimeException $insufficient){
                 if($job)q("UPDATE dialogue_assessment_jobs SET state='insufficient',updated_at=? WHERE reservation_id=?",[time(),$id]);

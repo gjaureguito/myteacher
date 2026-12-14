@@ -25,8 +25,8 @@ try{
         $engine=db_is_sqlite()?'':' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
         db()->exec("CREATE TABLE IF NOT EXISTS dialogue_student_notebook (
           reservation_id VARCHAR(48) NOT NULL, item_key VARCHAR(190) NOT NULL,
-          role VARCHAR(8) NOT NULL, transcript TEXT NOT NULL,
-          ordinal INT NOT NULL, revision BIGINT NOT NULL, PRIMARY KEY(reservation_id,item_key)
+          `role` VARCHAR(8) NOT NULL, transcript TEXT NOT NULL,
+          `ordinal` INT NOT NULL, `revision` BIGINT NOT NULL, PRIMARY KEY(reservation_id,item_key)
         )$engine");
         if($action==='transcript_list'){
             $rows=q_all("SELECT r.id,r.created_at,r.state,r.used_seconds,COUNT(n.item_key) AS messages FROM dialogue_voice_reservations r JOIN dialogue_student_notebook n ON n.reservation_id=r.id WHERE r.user_id=? GROUP BY r.id,r.created_at,r.state,r.used_seconds ORDER BY r.created_at DESC,r.id DESC LIMIT 100",[$uid]);
@@ -36,7 +36,7 @@ try{
         if(!is_string($sid)||!preg_match('/^[a-f0-9]{48}$/D',$sid))json_out(['error'=>'Identificador inválido.'],400);
         if(!q_one('SELECT id FROM dialogue_voice_reservations WHERE id=? AND user_id=?',[$sid,$uid]))json_out(['error'=>'Conversación inexistente.'],404);
         if($action==='transcript_read'){
-            json_out(['entries'=>q_all('SELECT item_key AS entry_key,role,transcript AS text,ordinal,revision FROM dialogue_student_notebook WHERE reservation_id=? ORDER BY ordinal,item_key',[$sid])]);
+            json_out(['entries'=>q_all('SELECT item_key AS entry_key,`role`,transcript AS text,`ordinal`,`revision` FROM dialogue_student_notebook WHERE reservation_id=? ORDER BY `ordinal`,item_key',[$sid])]);
         }
         $entries=$body['entries']??null;
         if(!is_array($entries)||count($entries)>20)json_out(['error'=>'Transcripción inválida.'],400);
@@ -52,9 +52,9 @@ try{
             q('UPDATE users SET id=id WHERE id=?',[$uid]);
             $count=(int)q_val('SELECT COUNT(*) FROM dialogue_student_notebook WHERE reservation_id=?',[$sid]);
             foreach($valid as [$key,$role,$text,$ordinal,$rev]){
-                $old=q_one('SELECT revision,role FROM dialogue_student_notebook WHERE reservation_id=? AND item_key=?',[$sid,$key]);
-                if($old){if($old['role']===$role&&$rev>(int)$old['revision'])q('UPDATE dialogue_student_notebook SET transcript=?,revision=? WHERE reservation_id=? AND item_key=?',[$text,$rev,$sid,$key]);}
-                elseif($count<300){q('INSERT INTO dialogue_student_notebook(reservation_id,item_key,role,transcript,ordinal,revision) VALUES(?,?,?,?,?,?)',[$sid,$key,$role,$text,$ordinal,$rev]);$count++;}
+                $old=q_one('SELECT `revision`,`role` FROM dialogue_student_notebook WHERE reservation_id=? AND item_key=?',[$sid,$key]);
+                if($old){if($old['role']===$role&&$rev>(int)$old['revision'])q('UPDATE dialogue_student_notebook SET transcript=?,`revision`=? WHERE reservation_id=? AND item_key=?',[$text,$rev,$sid,$key]);}
+                elseif($count<300){q('INSERT INTO dialogue_student_notebook(reservation_id,item_key,`role`,transcript,`ordinal`,`revision`) VALUES(?,?,?,?,?,?)',[$sid,$key,$role,$text,$ordinal,$rev]);$count++;}
             }
             $pdo->commit();
         }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
@@ -62,9 +62,11 @@ try{
     }
     if($action==='status'){
         $s=q_one("SELECT id,state,deadline FROM dialogue_voice_reservations WHERE user_id=? AND state IN ('reserved','unverified') ORDER BY created_at DESC LIMIT 1",[$uid]);
-        dialogue_evidence_schema();
         $profile=dialogue_learning_profile($uid);
+        $latest=null;
+        try{dialogue_evidence_schema();
         $latest=q_one("SELECT r.id,r.state,j.state AS job_state FROM dialogue_voice_reservations r LEFT JOIN dialogue_assessment_jobs j ON j.reservation_id=r.id WHERE r.user_id=? AND r.reserved_seconds=300 ORDER BY r.created_at DESC LIMIT 1",[$uid]);
+        }catch(Throwable $e){error_log('Assessment status diagnostic: '.get_class($e).' code='.$e->getCode().' '.substr(preg_replace('/[\r\n]+/',' ',$e->getMessage()),0,350));}
         $assessmentState=$profile?'ready':(!$latest?'not_started':($latest['state']!=='settled'?'in_progress':($latest['job_state']??'pending')));
         json_out(['assessment'=>$profile,'assessment_state'=>$assessmentState,'enabled'=>DIALOGUE_STUDENT_VOICE_READY&&DIALOGUE_METER_READY&&env('DIALOGUE_VOICE_ENABLED','0')==='1'&&dialogue_supervisor_healthy(),'balance_seconds'=>dialogue_balance($uid),'session'=>$s?:null,'observed_seconds'=>$s?dialogue_observed_seconds($s['id']):0,'plan'=>dialogue_learning_plan($uid)]);
     }
@@ -115,4 +117,4 @@ try{
        static fn(string $sdp,array $config):array=>dialogue_realtime_http('create',$sdp,$config),
        static fn(string $id):array=>dialogue_realtime_http('hangup',null,null,$id),$plan['mode']==='placement'),201);
 }catch(DomainException $e){error_log('Student voice provider rejected configuration');json_out(['error'=>'El servicio de voz no está disponible. No se descontaron minutos.'],503);
-}catch(Throwable $e){error_log('Student voice API: '.get_class($e));json_out(['error'=>'No se pudo completar la operación. No reintentes automáticamente.'],409);}
+}catch(Throwable $e){error_log('Student voice API action='.preg_replace('/[^a-z_]/','',is_string($action)?$action:'').' exception='.get_class($e).' code='.$e->getCode().($e instanceof PDOException?' sqlstate='.($e->errorInfo[0]??'').' driver='.($e->errorInfo[1]??''):''));json_out(['error'=>'No se pudo completar la operación. No reintentes automáticamente.'],409);}
