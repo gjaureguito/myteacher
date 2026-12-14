@@ -48,8 +48,14 @@
     <div id="sv-transcript" class="sv-chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Transcripción de la conversación">
       <p class="sv-chat-empty" id="sv-transcript-empty">Tu conversación aparecerá aquí cuando comience la clase.</p>
     </div>
-    <p class="sv-chat-footnote">La transcripción se conserva durante esta sesión en este navegador.</p>
+    <p class="sv-chat-footnote">La transcripción escrita se guarda en tu cuenta para que puedas repasarla. No se almacena audio. Evitá compartir datos personales. <span id="sv-save-status" role="status" aria-live="polite"></span></p>
   </section>
 </div>
+<details class="mt-access-card" style="margin-top:20px;padding:24px" id="sv-notebook">
+  <summary style="cursor:pointer;font-weight:700">Mi cuaderno de conversaciones</summary>
+  <p>Consultá tus conversaciones anteriores con Emma.</p>
+  <div class="form"><label>Conversación<select id="sv-history-select"><option value="">Elegí una conversación</option></select></label><button class="btn" id="sv-history-refresh" type="button">Actualizar cuaderno</button></div>
+  <p id="sv-history-status" role="status"></p><div class="sv-chat-log" id="sv-history-log" style="min-height:160px;height:auto;max-height:65vh" aria-label="Conversación guardada"></div>
+</details>
 </section>
-<script src="/assets/student-voice.js?v=7" defer></script>
+<script src="/assets/student-voice.js?v=8" defer></script>

@@ -19,6 +19,18 @@ function monitorIdle(){clearInterval(idleTimer);speaking=false;emmaSpeaking=fals
 },1000);}
 
 let transcriptSession=null,transcriptEntries=[],transcriptNodes=new Map();
+const notebook=document.getElementById('sv-notebook'),historySelect=document.getElementById('sv-history-select'),historyLog=document.getElementById('sv-history-log'),historyStatus=document.getElementById('sv-history-status'),saveStatus=document.getElementById('sv-save-status');
+let dirtyEntries=new Map(),saving=false,saveTimer=null,revision=Date.now();
+function nextRevision(){revision=Math.max(Date.now(),revision+1);return revision;}
+function batchEntries(){let size=0;const rows=[];for(const entry of dirtyEntries.values()){const n=new TextEncoder().encode(JSON.stringify(entry)).length;if(rows.length>=20||size+n>45000)break;rows.push(entry);size+=n;}return rows;}
+async function flushTranscript(){if(saving||!transcriptSession||!dirtyEntries.size)return;const target=transcriptSession,rows=batchEntries();if(!rows.length)return;saving=true;try{await request({action:'transcript_save',id:target,entries:rows});if(transcriptSession===target){for(const e of rows){if(dirtyEntries.get(e.key)?.revision===e.revision)dirtyEntries.delete(e.key);}saveStatus.textContent=dirtyEntries.size?'Guardando…':'Guardado en tu cuaderno.';}}catch(e){if(transcriptSession===target)saveStatus.textContent='Guardado pendiente. Se reintentará mientras el aula esté abierta.';}finally{saving=false;}}
+function queueTranscript(entry){dirtyEntries.set(entry.key,{...entry});saveStatus.textContent='Guardando…';clearTimeout(saveTimer);saveTimer=setTimeout(flushTranscript,700);}
+function sendPendingOnExit(){if(!transcriptSession||!dirtyEntries.size)return;const entries=batchEntries();if(entries.length)fetch('/api/student-voice.php',{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json','X-CSRF-Token':root.dataset.csrf},body:JSON.stringify({action:'transcript_save',id:transcriptSession,entries})}).catch(()=>{});}
+setInterval(flushTranscript,3000);
+async function loadNotebook(){const selected=historySelect.value;try{const result=await request({action:'transcript_list'});historySelect.replaceChildren(new Option('Elegí una conversación',''));for(const row of result.conversations){const stamp=new Date(Number(row.created_at)*1000);historySelect.add(new Option(stamp.toLocaleString('es-AR')+' · '+row.messages+' mensajes',row.id));}if([...historySelect.options].some(o=>o.value===selected))historySelect.value=selected;historyStatus.textContent=result.conversations.length?'':'Todavía no hay conversaciones guardadas.';}catch(e){historyStatus.textContent='No se pudo consultar el cuaderno.';}}
+let historyRead=0;
+async function readNotebook(){const seq=++historyRead;historyLog.replaceChildren();if(!historySelect.value)return;try{const result=await request({action:'transcript_read',id:historySelect.value});if(seq!==historyRead)return;for(const entry of result.entries){const row=document.createElement('article');row.className='sv-chat-row sv-chat-'+entry.role;const label=document.createElement('span');label.className='sv-chat-label';label.textContent=entry.role==='emma'?'Emma':'Vos';const bubble=document.createElement('p');bubble.className='sv-chat-bubble';bubble.textContent=entry.text;row.append(label,bubble);historyLog.appendChild(row);}historyStatus.textContent='Conversación guardada.';}catch(e){if(seq===historyRead)historyStatus.textContent='No se pudo recuperar la conversación.';}}
+notebook.addEventListener('toggle',()=>{if(notebook.open)loadNotebook();});historySelect.addEventListener('change',readNotebook);document.getElementById('sv-history-refresh').addEventListener('click',async()=>{await flushTranscript();await loadNotebook();await readNotebook();});
 function showTranscriptEmpty(){
     if(!transcript)return;
     if(transcriptEntries.length){transcript.querySelector('.sv-chat-empty')?.remove();return;}
@@ -38,14 +50,14 @@ function drawTranscriptEntry(entry){
     }
     bubble.textContent=entry.text;transcript.scrollTop=transcript.scrollHeight;
 }
-function resetTranscript(sessionId){transcriptSession=sessionId;transcriptEntries=[];transcriptNodes.clear();if(transcript)transcript.replaceChildren();showTranscriptEmpty();persistTranscript();}
+function resetTranscript(sessionId){sendPendingOnExit();dirtyEntries.clear();transcriptSession=sessionId;transcriptEntries=[];transcriptNodes.clear();if(transcript)transcript.replaceChildren();showTranscriptEmpty();persistTranscript();}
 function restoreTranscript(sessionId){
-    transcriptSession=sessionId;transcriptEntries=[];transcriptNodes.clear();if(transcript)transcript.replaceChildren();
+    sendPendingOnExit();dirtyEntries.clear();transcriptSession=sessionId;transcriptEntries=[];transcriptNodes.clear();if(transcript)transcript.replaceChildren();
     try{
         const saved=JSON.parse(sessionStorage.getItem('mt-student-voice:'+sessionId)||'[]');
         if(Array.isArray(saved))for(const entry of saved.slice(-300)){
             if(entry&&['emma','student'].includes(entry.role)&&typeof entry.key==='string'&&typeof entry.text==='string'){
-                transcriptEntries.push({key:entry.key,role:entry.role,text:entry.text.slice(0,12000)});
+                transcriptEntries.push({key:entry.key,role:entry.role,text:entry.text.slice(0,3000),ordinal:transcriptEntries.length+1,revision:nextRevision()});queueTranscript(transcriptEntries[transcriptEntries.length-1]);
                 drawTranscriptEntry(transcriptEntries[transcriptEntries.length-1]);
             }
         }
@@ -56,10 +68,10 @@ function updateTranscript(role,key,text,append=false){
     if(!transcript||typeof text!=='string'||!text)return;
     key=String(key||('event-'+Date.now()+'-'+Math.random().toString(36).slice(2)));
     let entry=transcriptEntries.find(item=>item.key===key);
-    if(!entry){entry={key,role,text:''};transcriptEntries.push(entry);}
-    entry.text=(append?entry.text+text:text).slice(0,12000);
+    if(!entry){if(transcriptEntries.length>=300)return;entry={key,role,text:'',ordinal:transcriptEntries.length+1,revision:nextRevision()};transcriptEntries.push(entry);}
+    entry.text=(append?entry.text+text:text).slice(0,3000);entry.revision=nextRevision();
     if(transcriptEntries.length>300)transcriptEntries=transcriptEntries.slice(-300);
-    drawTranscriptEntry(entry);persistTranscript();
+    drawTranscriptEntry(entry);persistTranscript();queueTranscript(entry);
 }
 function handleRealtimeEvent(raw){
     let event;try{event=JSON.parse(raw);}catch(e){return;}
@@ -125,7 +137,7 @@ window.addEventListener('pageshow',recoverOnReturn);
 async function request(data){const r=await fetch('/api/student-voice.php',{signal:AbortSignal.timeout(15000),method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':root.dataset.csrf},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error||'Operación no disponible.');return j;}
 function cleanup(){clearInterval(meterTimer);meterTimer=null;clearInterval(idleTimer);idleTimer=null;speaking=false;emmaSpeaking=false;clearTimeout(deadlineTimer);deadlineTimer=null;if(pc)pc.close();pc=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;audio.srcObject=null;}
 async function refresh(){const r=await request({action:'status'});balance.textContent=Math.floor(r.balance_seconds/60)+' min '+(r.balance_seconds%60)+' s';if(r.plan)duration.value=String(r.plan.seconds);const previousPending=pendingId;pendingId=r.session?.id||null;stop.disabled=busy||(!id&&!pendingId);if(r.session?.id&&transcriptSession!==r.session.id)restoreTranscript(r.session.id);if(r.session?.state==='unverified')say('Saldo devuelto. El cierre anterior requiere revisión antes de iniciar otra clase.');else if(r.session&&!pc&&!busy)say(autoCloseMessage?'Conversación cerrada por inactividad en tu dispositivo. Confirmación del servidor pendiente.':'Hay una conversación pendiente. Podés solicitar su finalización.');else if(!busy&&!pc){if(!r.enabled)say('El servicio de voz no está disponible en este momento.');else if(r.balance_seconds<Number(duration.value))say('No hay minutos suficientes para esta clase.');else if(autoCloseMessage)say(autoCloseMessage);else if(previousPending)say('La sesión anterior fue liberada. Ya podés iniciar una conversación.');}start.disabled=busy||!!pc||!r.enabled||!!r.session||r.balance_seconds<Number(duration.value);return r;}
-async function finish(reason){if(busy)return;if(reason==='inactivity')autoCloseMessage='Conversación finalizada automáticamente por 2 minutos de inactividad.';busy=true;stop.disabled=true;cleanup();say(autoCloseMessage?'Cerrando conversación por inactividad…':'Finalizando conversación…');try{const target=id||pendingId;if(target)await request({action:'stop',id:target});say(autoCloseMessage||'Conversación finalizada en este dispositivo. Cierre solicitado al servidor.');id=null;}catch(e){say('No se confirmó el cierre. El supervisor conserva la reserva.');}finally{busy=false;mic.disabled=false;try{await refresh();}catch(e){start.disabled=true;}}}
+async function finish(reason){if(busy)return;if(reason==='inactivity')autoCloseMessage='Conversación finalizada automáticamente por 2 minutos de inactividad.';busy=true;stop.disabled=true;cleanup();flushTranscript();say(autoCloseMessage?'Cerrando conversación por inactividad…':'Finalizando conversación…');try{const target=id||pendingId;if(target)await request({action:'stop',id:target});say(autoCloseMessage||'Conversación finalizada en este dispositivo. Cierre solicitado al servidor.');id=null;}catch(e){say('No se confirmó el cierre. El supervisor conserva la reserva.');}finally{busy=false;mic.disabled=false;try{await refresh();}catch(e){start.disabled=true;}}}
 start.addEventListener('click',async()=>{if(busy||micBusy||pc)return;autoCloseMessage='';busy=true;start.disabled=true;mic.disabled=true;try{
 // Request from the original user gesture, before awaiting server calls.
 stream=await getMic();micState('Micrófono conectado.');
@@ -140,7 +152,7 @@ await pc.setRemoteDescription({type:'answer',sdp:result.sdp});
 monitorIdle();deadlineTimer=setTimeout(()=>finish('deadline'),Math.max(0,result.deadline*1000-Date.now()));stop.disabled=false;say('Esperando conexión de audio con Emma…');pc.onconnectionstatechange=()=>{if(!pc)return;if(pc.connectionState==='connected'){say('Conversación iniciada.');monitorMeter();}else if(pc.connectionState==='failed'){say('No se pudo establecer la conexión de audio.');finish();}};if(pc.connectionState==='connected'){say('Conversación iniciada.');monitorMeter();}
 }catch(e){cleanup();if(id){try{await request({action:'stop',id});}catch(ignored){}id=null;}if(['NotAllowedError','PermissionDeniedError','SecurityError','NotReadableError','TrackStartError','AbortError','NotFoundError','NotSupportedError'].includes(e.name)){micState(micError(e),true);mic.textContent='Reintentar micrófono';say('No se inició la clase. Revisá el micrófono.');}else say(e.message||'No se pudo iniciar la conversación.');}finally{busy=false;mic.disabled=!!pc;try{await refresh();}catch(e){start.disabled=true;}}});
 stop.addEventListener('click',finish);duration.addEventListener('change',()=>refresh().catch(()=>{start.disabled=true;}));
-window.addEventListener('pagehide',()=>{cleanup();if(id)fetch('/api/student-voice.php',{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json','X-CSRF-Token':root.dataset.csrf},body:JSON.stringify({action:'stop',id})}).catch(()=>{});});
+window.addEventListener('pagehide',()=>{sendPendingOnExit();cleanup();if(id)fetch('/api/student-voice.php',{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json','X-CSRF-Token':root.dataset.csrf},body:JSON.stringify({action:'stop',id})}).catch(()=>{});});
 let statusChecking=false;
 async function updateIdleStatus(){if(statusChecking||busy||pc||document.visibilityState==='hidden')return;statusChecking=true;try{await refresh();}catch(e){start.disabled=true;say('No se pudo consultar el estado del aula. Volvé a intentarlo.');}finally{statusChecking=false;}}
 window.addEventListener('focus',updateIdleStatus);document.addEventListener('visibilitychange',updateIdleStatus);setInterval(updateIdleStatus,4000);updateIdleStatus();
