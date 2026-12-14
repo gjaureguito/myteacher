@@ -4,6 +4,7 @@ require dirname(__DIR__,2).'/src/bootstrap.php';
 require_once ROOT.'/src/dialogue_supervisor.php';
 require_once ROOT.'/src/dialogue_learning.php';
 require_once ROOT.'/src/dialogue_live_observation.php';
+require_once ROOT.'/src/dialogue_oral_assessment.php';
 header('Cache-Control: private, no-store');
 if(!is_post())json_out(['error'=>'Método no permitido.'],405);
 $u=current_user();if(!$u)json_out(['error'=>'Ingresá a tu cuenta.'],401);
@@ -61,7 +62,11 @@ try{
     }
     if($action==='status'){
         $s=q_one("SELECT id,state,deadline FROM dialogue_voice_reservations WHERE user_id=? AND state IN ('reserved','unverified') ORDER BY created_at DESC LIMIT 1",[$uid]);
-        json_out(['enabled'=>DIALOGUE_STUDENT_VOICE_READY&&DIALOGUE_METER_READY&&env('DIALOGUE_VOICE_ENABLED','0')==='1'&&dialogue_supervisor_healthy(),'balance_seconds'=>dialogue_balance($uid),'session'=>$s?:null,'observed_seconds'=>$s?dialogue_observed_seconds($s['id']):0,'plan'=>dialogue_learning_plan($uid)]);
+        dialogue_evidence_schema();
+        $profile=dialogue_learning_profile($uid);
+        $latest=q_one("SELECT r.id,r.state,j.state AS job_state FROM dialogue_voice_reservations r LEFT JOIN dialogue_assessment_jobs j ON j.reservation_id=r.id WHERE r.user_id=? AND r.reserved_seconds=300 ORDER BY r.created_at DESC LIMIT 1",[$uid]);
+        $assessmentState=$profile?'ready':(!$latest?'not_started':($latest['state']!=='settled'?'in_progress':($latest['job_state']??'pending')));
+        json_out(['assessment'=>$profile,'assessment_state'=>$assessmentState,'enabled'=>DIALOGUE_STUDENT_VOICE_READY&&DIALOGUE_METER_READY&&env('DIALOGUE_VOICE_ENABLED','0')==='1'&&dialogue_supervisor_healthy(),'balance_seconds'=>dialogue_balance($uid),'session'=>$s?:null,'observed_seconds'=>$s?dialogue_observed_seconds($s['id']):0,'plan'=>dialogue_learning_plan($uid)]);
     }
     if($action==='heartbeat'){
         $id=$body['id']??null;

@@ -26,10 +26,11 @@
     <p class="eyebrow">AI ENGLISH TUTOR</p>
     <div class="sv-teacher"><span class="sv-teacher-avatar">E</span><div><h2>Emma</h2><p>Profesora de conversación · Voz Verse</p></div></div>
     <div class="sv-plan-panel">
-      <p class="sv-plan-label"><?= $plan['mode']==='placement'?'Evaluación de nivel':'Ruta de aprendizaje' ?></p>
-      <strong><?= $plan['mode']==='placement'?'Evaluación inicial':'Clase adaptada a tu nivel '.$plan['level'] ?></strong>
-      <p>Duración de esta clase · <?= (int)floor($plan['seconds']/60) ?> min</p>
+      <p class="sv-plan-label" id="sv-plan-label"><?= $plan['mode']==='placement'?'Evaluación de nivel':'Ruta de aprendizaje' ?></p>
+      <strong id="sv-plan-title"><?= $plan['mode']==='placement'?'Evaluación inicial':'Clase adaptada a tu nivel '.$plan['level'] ?></strong>
+      <p id="sv-plan-duration">Duración de esta clase · <?= (int)floor($plan['seconds']/60) ?> min</p>
     </div>
+    <div id="sv-assessment" style="padding:14px;margin:12px 0;border:1px solid #b9c9e6;border-radius:10px" role="status" aria-live="polite"><strong id="sv-assessment-title">Evaluación inicial</strong><p id="sv-assessment-feedback"></p><ul id="sv-assessment-priorities"></ul></div>
     <p id="sv-status" role="status" aria-live="polite"><?= $enabled?'Prepará tu micrófono para comenzar.':'Consultando disponibilidad del aula…' ?></p>
     <div class="form sv-controls">
       <input type="hidden" id="sv-duration" value="<?= (int)$plan['seconds'] ?>">
@@ -58,4 +59,4 @@
   <p id="sv-history-status" role="status"></p><div class="sv-chat-log" id="sv-history-log" style="min-height:160px;height:auto;max-height:65vh" aria-label="Conversación guardada"></div>
 </details>
 </section>
-<script src="/assets/student-voice.js?v=8" defer></script>
+<script src="/assets/student-voice.js?v=9" defer></script>

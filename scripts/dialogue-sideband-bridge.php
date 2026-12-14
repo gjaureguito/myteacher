@@ -32,7 +32,7 @@ if($action==='event'){
 if($action==='review'){
     if(!DIALOGUE_STUDENT_VOICE_READY||!DIALOGUE_METER_READY)exit;
     dialogue_evidence_schema();dialogue_learning_schema();
-    foreach(q_all("SELECT r.id,r.user_id FROM dialogue_voice_reservations r JOIN dialogue_provider_sessions p ON p.reservation_id=r.id WHERE r.state='settled' AND p.closed_at IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dialogue_assessment_jobs j WHERE j.reservation_id=r.id) AND NOT EXISTS(SELECT 1 FROM dialogue_learning_assessments a WHERE a.reservation_id=r.id) AND EXISTS(SELECT 1 FROM dialogue_oral_evidence e WHERE e.reservation_id=r.id) LIMIT 3") as $r){
+    foreach(q_all("SELECT r.id,r.user_id FROM dialogue_voice_reservations r WHERE r.state='settled' AND r.reserved_seconds=300 AND NOT EXISTS(SELECT 1 FROM dialogue_learning_assessments a WHERE a.user_id=r.user_id) AND NOT EXISTS(SELECT 1 FROM dialogue_assessment_jobs j WHERE j.reservation_id=r.id AND (j.state IN ('ready','insufficient') OR j.updated_at>UNIX_TIMESTAMP()-300)) AND (EXISTS(SELECT 1 FROM dialogue_oral_evidence e WHERE e.reservation_id=r.id) OR EXISTS(SELECT 1 FROM dialogue_student_notebook n WHERE n.reservation_id=r.id)) ORDER BY r.created_at DESC LIMIT 3") as $r){
         try{dialogue_assessment_run((int)$r['user_id'],$r['id'],'dialogue_assessment_http');}
         catch(Throwable $e){error_log('Oral assessment not ready: '.get_class($e));}
     }
