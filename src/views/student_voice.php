@@ -17,6 +17,8 @@
 #student-voice .sv-study-theory{background:#fff19a}
 #student-voice .sv-study-example{background:#c9f4cf}
 #student-voice .sv-study-correction{background:#ffd5ad}
+#student-voice .sv-study-concept{background:#c8e6ff}
+#student-voice .sv-student-corrected{display:block;margin-top:8px;padding:8px;border-radius:6px;background:#ffd5ad;color:#17253d;font-size:15px}
 #student-voice .sv-study-bubble{white-space:pre-wrap}
 #student-voice .sv-study-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;padding:0 24px 12px;color:#17253d}
 #student-voice .sv-study-legend mark{padding:2px 6px;border-radius:3px;color:#17253d}
@@ -53,7 +55,7 @@
   </article>
   <section class="mt-access-card sv-chat-card" aria-labelledby="sv-chat-heading">
     <div class="sv-chat-head"><div><p class="eyebrow">CONVERSACIÓN EN INGLÉS</p><h2 id="sv-chat-heading">Emma y vos</h2><p class="sv-chat-intro">Escuchá a Emma y respondé en voz alta. La transcripción aparece aquí mientras conversan; no se guarda audio.</p></div></div>
-    <div class="sv-study-legend" aria-label="Colores de estudio"><mark class="sv-study-theory">Teoría gramatical</mark><mark class="sv-study-example">Ejemplos</mark><mark class="sv-study-correction">Correcciones</mark></div>
+    <div class="sv-study-legend" aria-label="Colores de estudio"><mark class="sv-study-theory">Teoría gramatical</mark><mark class="sv-study-example">Ejemplos</mark><mark class="sv-study-correction">Correcciones</mark><mark class="sv-study-concept">Conceptos clave</mark></div>
     <div id="sv-transcript" class="sv-chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Transcripción de la conversación">
       <p class="sv-chat-empty" id="sv-transcript-empty">Tu conversación aparecerá aquí cuando comience la clase.</p>
     </div>
@@ -67,4 +69,4 @@
   <p id="sv-history-status" role="status"></p><div class="sv-chat-log" id="sv-history-log" style="min-height:160px;height:auto;max-height:65vh" aria-label="Conversación guardada"></div>
 </details>
 </section>
-<script src="/assets/student-voice.js?v=11" defer></script>
+<script src="/assets/student-voice.js?v=12" defer></script>

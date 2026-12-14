@@ -31,7 +31,15 @@ async function loadNotebook(){const selected=historySelect.value;try{const resul
 // Render spoken pedagogical cues safely; the original transcript remains in MySQL.
 function renderStudyText(bubble,entry){
     bubble.replaceChildren();
-    if(entry.role!=='emma'){bubble.textContent=entry.text;return;}
+    if(entry.role!=='emma'){
+        bubble.textContent=entry.review?.cleaned||entry.text;
+        if(entry.review?.corrected&&entry.review.corrected!==(entry.review.cleaned||entry.text)){const line=document.createElement('span');line.className='sv-student-corrected';line.textContent='Frase corregida: '+entry.review.corrected;bubble.append(line);}
+        if(entry.review?.uncertain){const line=document.createElement('span');line.className='sv-student-corrected';line.textContent='Transcripción dudosa';bubble.append(line);}
+        return;
+    }
+    if(Array.isArray(entry.review?.segments)){
+        for(const part of entry.review.segments){if(part.kind==='normal'){bubble.append(document.createTextNode(part.text));continue;}const mark=document.createElement('mark');mark.className='sv-study-mark sv-study-'+part.kind;mark.textContent=part.text;bubble.append(mark);}bubble.classList.add('sv-study-bubble');return;
+    }
     const text=String(entry.text||'');
     const markers=/(\b(?:teor[ií]a\s+gramatical|repaso\s+gramatical|correcci[oó]n|ejemplos?|ahora\s+vamos\s+a\s+practicar|sigamos\s+conversando)\b)\s*[:.,;]?/giu;
     let cursor=0,mode='normal',found=false;
@@ -54,9 +62,22 @@ function renderStudyText(bubble,entry){
         }
         cursor=m.index+m[0].length;
     }
-    segment(text.slice(cursor),mode);
+    if(!found&&/(?:\b(?:se utiliza|se usa|estructura|sujeto|auxiliar|verbo en|grammatical rule|word order|sentence structure|verb tense)\b)/iu.test(text)){
+        bubble.replaceChildren();segment(text,'theory');found=true;
+    }else segment(text.slice(cursor),mode);
     bubble.classList.toggle('sv-study-bubble',found);
 }
+let reviewQueue=[],reviewWorking=false;
+function enqueueReview(entry){if(!transcriptSession||!entry||!entry.text.trim())return;reviewQueue.push({session:transcriptSession,key:entry.key,revision:entry.revision,attempts:0});processReviews();}
+async function processReviews(){if(reviewWorking||!reviewQueue.length)return;reviewWorking=true;const job=reviewQueue.shift();try{
+    if(job.session!==transcriptSession)return;
+    await flushTranscript();
+    const entry=transcriptEntries.find(e=>e.key===job.key);
+    if(!entry||entry.revision!==job.revision)return;
+    if(dirtyEntries.has(job.key)){if(++job.attempts<10)reviewQueue.push(job);return;}
+    const data=await request({action:'transcript_review',id:job.session,key:job.key});
+    if(data.review&&transcriptSession===job.session&&entry.revision===job.revision){entry.review=data.review;drawTranscriptEntry(entry);persistTranscript();}
+}catch(e){}finally{reviewWorking=false;if(reviewQueue.length)setTimeout(processReviews,750);}}
 let historyRead=0;
 async function readNotebook(){const seq=++historyRead;historyLog.replaceChildren();if(!historySelect.value)return;try{const result=await request({action:'transcript_read',id:historySelect.value});if(seq!==historyRead)return;for(const entry of result.entries){const row=document.createElement('article');row.className='sv-chat-row sv-chat-'+entry.role;const label=document.createElement('span');label.className='sv-chat-label';label.textContent=entry.role==='emma'?'Emma':'Vos';const bubble=document.createElement('p');bubble.className='sv-chat-bubble';renderStudyText(bubble,entry);row.append(label,bubble);historyLog.appendChild(row);}historyStatus.textContent='Conversación guardada.';}catch(e){if(seq===historyRead)historyStatus.textContent='No se pudo recuperar la conversación.';}}
 notebook.addEventListener('toggle',()=>{if(notebook.open)loadNotebook();});historySelect.addEventListener('change',readNotebook);document.getElementById('sv-history-refresh').addEventListener('click',async()=>{await flushTranscript();await loadNotebook();await readNotebook();});
@@ -86,7 +107,7 @@ function restoreTranscript(sessionId){
         const saved=JSON.parse(sessionStorage.getItem('mt-student-voice:'+sessionId)||'[]');
         if(Array.isArray(saved))for(const entry of saved.slice(-300)){
             if(entry&&['emma','student'].includes(entry.role)&&typeof entry.key==='string'&&typeof entry.text==='string'){
-                transcriptEntries.push({key:entry.key,role:entry.role,text:entry.text.slice(0,3000),ordinal:transcriptEntries.length+1,revision:nextRevision()});queueTranscript(transcriptEntries[transcriptEntries.length-1]);
+                transcriptEntries.push({key:entry.key,role:entry.role,text:entry.text.slice(0,3000),review:entry.review,ordinal:transcriptEntries.length+1,revision:nextRevision()});queueTranscript(transcriptEntries[transcriptEntries.length-1]);
                 drawTranscriptEntry(transcriptEntries[transcriptEntries.length-1]);
             }
         }
@@ -98,9 +119,9 @@ function updateTranscript(role,key,text,append=false){
     key=String(key||('event-'+Date.now()+'-'+Math.random().toString(36).slice(2)));
     let entry=transcriptEntries.find(item=>item.key===key);
     if(!entry){if(transcriptEntries.length>=300)return;entry={key,role,text:'',ordinal:transcriptEntries.length+1,revision:nextRevision()};transcriptEntries.push(entry);}
-    entry.text=(append?entry.text+text:text).slice(0,3000);entry.revision=nextRevision();
+    entry.text=(append?entry.text+text:text).slice(0,3000);entry.revision=nextRevision();delete entry.review;
     if(transcriptEntries.length>300)transcriptEntries=transcriptEntries.slice(-300);
-    drawTranscriptEntry(entry);persistTranscript();queueTranscript(entry);
+    drawTranscriptEntry(entry);persistTranscript();queueTranscript(entry);if(!append)enqueueReview(entry);
 }
 function handleRealtimeEvent(raw){
     let event;try{event=JSON.parse(raw);}catch(e){return;}
@@ -110,7 +131,7 @@ function handleRealtimeEvent(raw){
     if(event.type==='output_audio_buffer.started'){emmaSpeaking=true;activity();}
     if(['output_audio_buffer.stopped','output_audio_buffer.cleared'].includes(event.type)){emmaSpeaking=false;activity();}
     if(/^(conversation\.item\.input_audio_transcription\.(delta|completed)|response\.output_audio_transcript\.(delta|done))$/.test(event.type))activity();
-    const key=event.item_id||event.event_id||event.response_id;
+    const key=event.item_id||event.response_id||event.event_id;
     if(event.type==='conversation.item.input_audio_transcription.delta')updateTranscript('student','student:'+key,event.delta,true);
     else if(event.type==='conversation.item.input_audio_transcription.completed')updateTranscript('student','student:'+key,event.transcript||'',false);
     else if(event.type==='response.output_audio_transcript.delta')updateTranscript('emma','emma:'+key,event.delta,true);
