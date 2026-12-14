@@ -18,7 +18,7 @@ function dialogue_observe_connected(string $providerId,?int $now=null):void {
         if(!$old)q('INSERT INTO dialogue_live_observation VALUES(?,?,?,0)',[$r['id'],$now,$now]);
         elseif($now>(int)$old['last_seen']){
             $gap=$now-(int)$old['last_seen'];
-            q('UPDATE dialogue_live_observation SET last_seen=?,active_seconds=? WHERE reservation_id=?',[$now,(int)$old['active_seconds']+($gap<=5?$gap:0),$r['id']]);
+            q('UPDATE dialogue_live_observation SET last_seen=?,active_seconds=? WHERE reservation_id=?',[$now,(int)$old['active_seconds']+($gap<=8?$gap:0),$r['id']]);
         }
         $pdo->commit();
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}

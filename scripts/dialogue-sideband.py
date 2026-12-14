@@ -36,11 +36,18 @@ def collect(call_id, deadline, key):
             if not isinstance(raw, str) or len(raw) > 65536:
                 continue
             event = json.loads(raw)
-            if isinstance(event, dict) and event.get("type") in TYPES:
-                bridge("event", call_id, event=json.dumps(event))
+            if not isinstance(event, dict):
+                continue
+            kind = event.get("type")
+            if kind in TYPES or kind in {"input_audio_buffer.speech_started", "input_audio_buffer.speech_stopped", "response.output_audio_transcript.delta", "conversation.item.input_audio_transcription.delta"}:
                 if time.monotonic() - last_observed >= 2:
                     bridge("observe", call_id)
                     last_observed = time.monotonic()
+            if kind in TYPES:
+                try:
+                    bridge("event", call_id, event=json.dumps(event))
+                except Exception as exc:
+                    print("Sideband transcript ingest failed: " + type(exc).__name__, flush=True)
     except Exception:
         print("Sideband interrupted; reservation remains protected.", flush=True)
     finally:

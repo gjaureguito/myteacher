@@ -14,9 +14,9 @@ function dialogue_supervisor_tick(callable $terminate):array {
     // A Realtime session has a 60-minute maximum. Add two minutes for
     // creation transit and clock uncertainty. This is expiry, not verified usage.
     foreach(q_all("SELECT id,user_id FROM dialogue_voice_reservations WHERE state IN ('reserved','unverified') AND created_at<=?",[time()-3720]) as $expired){
-        if(dialogue_voice_close_without_charge((int)$expired['user_id'],$expired['id'])){
+        if(dialogue_voice_close_observed((int)$expired['user_id'],$expired['id'])){
             $result['expired_without_charge']++;
-            error_log('Dialogue reservation expired without debit: '.$expired['id']);
+            error_log('Dialogue reservation expired; recorded usage reconciled: '.$expired['id']);
         }
     }
     // One-time reconciliation of the explicit HTTP 403 model_not_found
@@ -53,17 +53,17 @@ function dialogue_supervisor_tick(callable $terminate):array {
         if($outcome==='not_found'){
             // Only release missing calls after their allocated deadline and grace.
             // A 404 is not verified consumption or proof of a successful hangup.
-            if((int)$row['deadline']<=time()-120 && dialogue_voice_close_without_charge((int)$row['user_id'],$id)){
+            if((int)$row['deadline']<=time()-120 && dialogue_voice_close_observed((int)$row['user_id'],$id)){
                 $result['closed_without_charge']++;
-                error_log('Dialogue unavailable expired call released without debit: '.$id);
+                error_log('Dialogue unavailable expired call released; recorded usage reconciled: '.$id);
             }
         }
-        if($outcome==='accepted'&&dialogue_voice_close_without_charge((int)$row['user_id'],$id))$result['closed_without_charge']++;
+        if($outcome==='accepted'&&dialogue_voice_close_observed((int)$row['user_id'],$id))$result['closed_without_charge']++;
         q('UPDATE dialogue_voice_supervisor SET heartbeat=? WHERE id=1',[time()]);
     }
     // Recover successful hangups persisted before an interrupted settlement.
     foreach(q_all("SELECT r.id,r.user_id FROM dialogue_voice_reservations r JOIN dialogue_voice_stop_attempts a ON a.reservation_id=r.id WHERE r.state IN ('reserved','unverified') AND a.outcome='accepted'") as $row){
-        if(dialogue_voice_close_without_charge((int)$row['user_id'],$row['id']))$result['closed_without_charge']++;
+        if(dialogue_voice_close_observed((int)$row['user_id'],$row['id']))$result['closed_without_charge']++;
     }
     // Resume settlement after crashes only from previously persisted trusted evidence.
     foreach(q_all("SELECT p.provider_id,p.verified_seconds FROM dialogue_provider_sessions p JOIN dialogue_voice_reservations r ON r.id=p.reservation_id WHERE p.closed_at IS NOT NULL AND p.verified_seconds IS NOT NULL AND r.state='reserved'") as $row){

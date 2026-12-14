@@ -23,6 +23,17 @@ try{
         $s=q_one("SELECT id,state,deadline FROM dialogue_voice_reservations WHERE user_id=? AND state IN ('reserved','unverified') ORDER BY created_at DESC LIMIT 1",[$uid]);
         json_out(['enabled'=>DIALOGUE_STUDENT_VOICE_READY&&DIALOGUE_METER_READY&&env('DIALOGUE_VOICE_ENABLED','0')==='1'&&dialogue_supervisor_healthy(),'balance_seconds'=>dialogue_balance($uid),'session'=>$s?:null,'observed_seconds'=>$s?dialogue_observed_seconds($s['id']):0,'plan'=>dialogue_learning_plan($uid)]);
     }
+    if($action==='heartbeat'){
+        $id=$body['id']??null;
+        if(!is_string($id)||!preg_match('/^[a-f0-9]{48}$/D',$id))json_out(['error'=>'Identificador inválido.'],400);
+        $s=q_one("SELECT r.id,r.state,r.reserved_seconds,r.deadline,p.provider_id,p.stop_requested_at,p.closed_at FROM dialogue_voice_reservations r JOIN dialogue_provider_sessions p ON p.reservation_id=r.id WHERE r.id=? AND r.user_id=?",[$id,$uid]);
+        if(!$s||$s['state']!=='reserved'||$s['stop_requested_at']!==null||$s['closed_at']!==null||time()>=(int)$s['deadline'])json_out(['error'=>'La conversación ya no está activa.'],409);
+        // The browser reports connection presence, never a duration. The server
+        // timestamps observations and caps gaps and the reserved class budget.
+        dialogue_observe_connected($s['provider_id']);
+        $used=min((int)$s['reserved_seconds'],dialogue_observed_seconds($id));
+        json_out(['observed_seconds'=>$used,'balance_seconds'=>dialogue_balance($uid)+max(0,(int)$s['reserved_seconds']-$used)]);
+    }
     if($action==='stop'){
         $id=$body['id']??null;
         if(!is_string($id)||!preg_match('/^[a-f0-9]{48}$/D',$id))json_out(['error'=>'Identificador inválido.'],400);
@@ -37,8 +48,8 @@ try{
                 $response=dialogue_realtime_http('hangup',null,null,$row['provider_id']);
                 $http=(int)($response['status']??0);
                 if($http>=200&&$http<300){
-                    // Preserve existing settlement policy: no debit without verified duration.
-                    dialogue_voice_close_without_charge($uid,$id);
+                    // Reconcile persisted metering even if the browser has disconnected.
+                    dialogue_voice_close_observed($uid,$id);
                     $state=q_val('SELECT state FROM dialogue_voice_reservations WHERE id=? AND user_id=?',[$id,$uid]);
                     if($state==='settled')json_out(['state'=>'settled','balance_seconds'=>dialogue_balance($uid)]);
                 }

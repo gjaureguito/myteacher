@@ -42,11 +42,11 @@ function dialogue_provider_verified_close(string $providerId,int $seconds):array
     $pdo=db();$pdo->beginTransaction();
     try{
         q('UPDATE users SET id=id WHERE id=?',[(int)$row['user_id']]);
-        $r=q_one('SELECT state FROM dialogue_voice_reservations WHERE id=?',[$row['id']]);
+        $r=q_one('SELECT state,used_seconds FROM dialogue_voice_reservations WHERE id=?',[$row['id']]);
         if($r['state']==='unverified'){
-            q("UPDATE dialogue_voice_reservations SET state='settled',used_seconds=0 WHERE id=?",[$row['id']]);
+            q("UPDATE dialogue_voice_reservations SET state='settled' WHERE id=?",[$row['id']]);
             $balance=dialogue_balance((int)$row['user_id']);$pdo->commit();
-            return ['used_seconds'=>0,'balance_seconds'=>$balance];
+            return ['used_seconds'=>(int)$r['used_seconds'],'balance_seconds'=>$balance];
         }
         $pdo->commit();
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}

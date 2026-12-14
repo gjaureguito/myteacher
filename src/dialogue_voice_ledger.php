@@ -41,8 +41,19 @@ function dialogue_voice_settle(int $uid,string $id,int $verifiedSeconds): array 
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
 }
 
-/** Release funds, but prohibit further provider calls until reconciliation.
- * No unverified consumption is charged and no provider closure is fabricated. */
+/** Persist observed connected time exactly once under the existing per-user lock.
+ * This is measured class time, not provider-verified speech duration. */
+function dialogue_voice_record_observed_locked(int $uid,string $id):int {
+    $r=q_one("SELECT reserved_seconds,state FROM dialogue_voice_reservations WHERE id=? AND user_id=?",[$id,$uid]);
+    if(!$r||$r['state']!=='reserved')return 0;
+    $observed=(int)q_val('SELECT COALESCE(MAX(active_seconds),0) FROM dialogue_live_observation WHERE reservation_id=?',[$id]);
+    $used=max(0,min((int)$r['reserved_seconds'],$observed));
+    if($used>0)q('INSERT INTO dialogue_usage(request_key,user_id,seconds,created_at) VALUES(?,?,?,?)',[hash('sha256','voice:'.$id),$uid,$used,now_utc()]);
+    return $used;
+}
+
+/** Release unused funds, but prohibit further provider calls until reconciliation.
+ * Only recorded connected time is charged; no provider closure is fabricated. */
 function dialogue_voice_release_unverified(int $uid,string $id):bool {
     dialogue_billing_schema();$pdo=db();$pdo->beginTransaction();
     try{
@@ -50,7 +61,8 @@ function dialogue_voice_release_unverified(int $uid,string $id):bool {
         $r=q_one("SELECT id FROM dialogue_voice_reservations WHERE id=? AND user_id=? AND state='reserved' AND deadline<=?",[$id,$uid,time()-120]);
         if(!$r){$pdo->commit();return false;}
         if(q_one('SELECT reservation_id FROM dialogue_provider_sessions WHERE reservation_id=? AND closed_at IS NOT NULL',[$id])){$pdo->commit();return false;}
-        q("UPDATE dialogue_voice_reservations SET state='unverified',used_seconds=0 WHERE id=? AND user_id=?",[$id,$uid]);
+        $used=dialogue_voice_record_observed_locked($uid,$id);
+        q("UPDATE dialogue_voice_reservations SET state='unverified',used_seconds=? WHERE id=? AND user_id=?",[$used,$id,$uid]);
         $pdo->commit();return true;
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
 }
@@ -65,6 +77,20 @@ function dialogue_voice_close_without_charge(int $uid,string $id):bool {
         if(!$r||!in_array($r['state'],['reserved','unverified'],true)){$pdo->commit();return false;}
         if(q_one('SELECT reservation_id FROM dialogue_provider_sessions WHERE reservation_id=? AND closed_at IS NOT NULL',[$id])){$pdo->commit();return false;}
         q("UPDATE dialogue_voice_reservations SET state='settled',used_seconds=0 WHERE id=? AND user_id=?",[$id,$uid]);
+        $pdo->commit();return true;
+    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
+}
+
+/** Close a terminated call using only time already recorded by the meter. */
+function dialogue_voice_close_observed(int $uid,string $id):bool {
+    dialogue_billing_schema();$pdo=db();$pdo->beginTransaction();
+    try{
+        q('UPDATE users SET id=id WHERE id=?',[$uid]);
+        $r=q_one("SELECT state,used_seconds FROM dialogue_voice_reservations WHERE id=? AND user_id=?",[$id,$uid]);
+        if(!$r||!in_array($r['state'],['reserved','unverified'],true)){$pdo->commit();return false;}
+        if(q_one('SELECT reservation_id FROM dialogue_provider_sessions WHERE reservation_id=? AND closed_at IS NOT NULL',[$id])){$pdo->commit();return false;}
+        $used=$r['state']==='reserved'?dialogue_voice_record_observed_locked($uid,$id):(int)$r['used_seconds'];
+        q("UPDATE dialogue_voice_reservations SET state='settled',used_seconds=? WHERE id=? AND user_id=?",[$used,$id,$uid]);
         $pdo->commit();return true;
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
 }
