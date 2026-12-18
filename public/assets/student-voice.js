@@ -305,7 +305,21 @@ function displayAssessment(r){
     feedback.textContent=messages[r.assessment_state]||messages.not_started;
 }
 async function refresh(){const r=await request({action:'status'});balance.textContent=Math.floor(r.balance_seconds/60)+' min '+(r.balance_seconds%60)+' s';if(r.plan)duration.value=String(r.plan.seconds);displayAssessment(r);const previousPending=pendingId;pendingId=r.session?.id||null;stop.disabled=busy||(!id&&!pendingId);if(r.session?.id&&transcriptSession!==r.session.id)restoreTranscript(r.session.id);if(r.session?.state==='unverified')say('Saldo devuelto. El cierre anterior requiere revisión antes de iniciar otra clase.');else if(r.session&&!pc&&!busy)say(autoCloseMessage?'Conversación cerrada por inactividad en tu dispositivo. Confirmación del servidor pendiente.':'Hay una conversación pendiente. Podés solicitar su finalización.');else if(!busy&&!pc){if(!r.enabled)say('El servicio de voz no está disponible en este momento.');else if(r.balance_seconds<Number(duration.value))say('No hay minutos suficientes para esta clase.');else if(autoCloseMessage)say(autoCloseMessage);else if(previousPending)say('La sesión anterior fue liberada. Ya podés iniciar una conversación.');}start.disabled=busy||!!pc||!r.enabled||!!r.session||r.balance_seconds<Number(duration.value);return r;}
-async function finish(reason){if(busy)return;if(reason==='inactivity')autoCloseMessage='Conversación finalizada automáticamente por 2 minutos de inactividad.';busy=true;stop.disabled=true;cleanup();flushTranscript();say(autoCloseMessage?'Cerrando conversación por inactividad…':'Finalizando conversación…');try{const target=id||pendingId;if(target)await request({action:'stop',id:target});say(autoCloseMessage||'Conversación finalizada en este dispositivo. Cierre solicitado al servidor.');id=null;}catch(e){say('No se confirmó el cierre. El supervisor conserva la reserva.');}finally{busy=false;mic.disabled=false;try{await refresh();}catch(e){start.disabled=true;}}}
+async function finish(reason){
+    if(busy)return;
+    if(reason==='inactivity')autoCloseMessage='Conversación finalizada automáticamente por 2 minutos de inactividad.';
+    busy=true;stop.disabled=true;cleanup();const target=id||pendingId;
+    say(autoCloseMessage?'Cerrando conversación por inactividad…':'Finalizando conversación…');
+    try{
+        for(let i=0;i<15&&dirtyEntries.size;i++){await flushTranscript();if(dirtyEntries.size)await new Promise(r=>setTimeout(r,800));}
+        if(target){
+            await request({action:'stop',id:target});
+            if(!dirtyEntries.size)window.dispatchEvent(new CustomEvent('myteacher:study-report',{detail:{id:target,automatic:true}}));
+        }
+        say(autoCloseMessage||'Conversación finalizada. Cierre solicitado al servidor.');id=null;
+    }catch(e){say('No se confirmó el cierre. El supervisor conserva la reserva.');}
+    finally{busy=false;mic.disabled=false;try{await refresh();}catch(e){start.disabled=true;}}
+}
 start.addEventListener('click',async()=>{if(busy||micBusy||pc)return;autoCloseMessage='';busy=true;start.disabled=true;mic.disabled=true;try{
 // Request from the original user gesture, before awaiting server calls.
 stream=await getMic();micState('Micrófono conectado.');
