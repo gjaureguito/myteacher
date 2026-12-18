@@ -7,16 +7,34 @@ const showTranslation=document.getElementById('sv-show-translation');
 let historyEntries=[],translationQueue=Promise.resolve();
 const translationStates=new WeakMap();
 try{showTranslation.checked=localStorage.getItem('myteacher:chat:spanish')==='1';}catch{}
+function renderTranslationLines(line,bubble,entry,lines){
+    line.replaceChildren();
+    for(const pair of lines){
+        const block=document.createElement('div');block.className='sv-translation-pair';
+        const en=document.createElement('p');en.className='sv-line-original';en.lang='en';
+        renderStudyText(en,{role:entry.role,text:pair.source});
+        const es=document.createElement('p');es.className='sv-line-spanish';es.lang='es';es.textContent=pair.translation;
+        block.append(en,es);line.append(block);
+    }
+    if(entry.role==='student'&&entry.review?.corrected&&entry.review.corrected!==(entry.review.cleaned||entry.text)){
+        const correction=document.createElement('p');correction.className='sv-student-corrected';correction.textContent='Frase corregida: '+entry.review.corrected;line.append(correction);
+    }
+    bubble.hidden=true;line.hidden=false;
+}
 function syncTranslation(bubble,entry,session,retry=false){
     if(!bubble||!session||!entry?.text||!entry.key)return;
     const row=bubble.parentElement;if(!row)return;
     let line=row.querySelector('.sv-chat-translation');
-    if(!showTranslation.checked||entry.complete===false){if(line)line.hidden=true;return;}
-    if(!line){line=document.createElement('p');line.className='sv-chat-translation';line.lang='es';row.appendChild(line);}
+    if(!showTranslation.checked||entry.complete===false){bubble.hidden=false;if(line)line.hidden=true;return;}
+    if(!line){line=document.createElement('div');line.className='sv-chat-translation';row.appendChild(line);}
     line.hidden=false;
     const source=entry.text,token=session+':'+entry.key+':'+source;
     const previous=translationStates.get(bubble);
-    if(previous?.token===token&&!retry)return;
+    if(previous?.token===token&&!retry){
+        if(previous.lines)renderTranslationLines(line,bubble,entry,previous.lines);
+        return;
+    }
+    bubble.hidden=false;
     const state={token};translationStates.set(bubble,state);
     line.textContent='Traduciendo…';
     translationQueue=translationQueue.catch(()=>{}).then(async()=>{
@@ -28,10 +46,15 @@ function syncTranslation(bubble,entry,session,retry=false){
             if(!showTranslation.checked||!bubble.isConnected||translationStates.get(bubble)!==state){if(translationStates.get(bubble)===state)translationStates.delete(bubble);return;}
             const res=await fetch('/api/student-translation.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':root.dataset.csrf},body:JSON.stringify({id:session,key:entry.key})});
             const data=await res.json();if(!res.ok)throw Error(data.error||'Traducción no disponible.');
-            if(data.source!==source||typeof data.translation!=='string')throw Error('La intervención todavía se está guardando.');
-            if(translationStates.get(bubble)===state)line.textContent=data.translation;
+            if(data.source!==source||!Array.isArray(data.lines)||!data.lines.length||
+               !data.lines.every(p=>typeof p.source==='string'&&typeof p.translation==='string'))throw Error('La intervención todavía se está guardando.');
+            if(translationStates.get(bubble)===state){
+                state.lines=data.lines;
+                if(showTranslation.checked)renderTranslationLines(line,bubble,entry,state.lines);
+            }
         }catch(e){
             if(translationStates.get(bubble)!==state)return;
+            bubble.hidden=false;
             line.replaceChildren(document.createTextNode('Traducción no disponible. '));
             const again=document.createElement('button');again.type='button';again.textContent='Reintentar';
             again.addEventListener('click',()=>syncTranslation(bubble,entry,session,true));line.appendChild(again);
