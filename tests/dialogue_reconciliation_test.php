@@ -26,8 +26,9 @@ check(q_val('SELECT state FROM dialogue_voice_reservations WHERE id=?',[$old['id
 $missing=dialogue_voice_reserve(3,300);dialogue_provider_bind(3,$missing['id'],'call_missing');dialogue_provider_request_stop(3,$missing['id']);
 $held=dialogue_balance(3);
 check(dialogue_supervisor_tick(static fn()=>['status'=>404])['not_found']>=1,'missing call recorded separately');
-check(dialogue_balance(3)===$held,'early missing call remains protected');
+check(dialogue_balance(3)===$held+300,'missing call releases local hold immediately');
+check(q_val('SELECT state FROM dialogue_voice_reservations WHERE id=?',[$missing['id']])==='missing','missing call remains under provider review');
 q('UPDATE dialogue_voice_reservations SET deadline=? WHERE id=?',[time()-121,$missing['id']]);
 q('UPDATE dialogue_voice_stop_attempts SET last_attempt=? WHERE reservation_id=?',[time()-16,$missing['id']]);
 check(dialogue_supervisor_tick(static fn()=>['status'=>404])['closed_without_charge']>=1,'expired unavailable call no longer blocks account');
-check(dialogue_balance(3)===$held+300,'expired unavailable call returns held minutes');
+check(dialogue_balance(3)===$held+300,'reconciliation does not release minutes twice');
