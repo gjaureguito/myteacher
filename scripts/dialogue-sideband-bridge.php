@@ -12,6 +12,12 @@ if($action==='list'){
     echo json_encode(q_all("SELECT p.provider_id,r.deadline FROM dialogue_provider_sessions p JOIN dialogue_voice_reservations r ON HEX(r.id)=HEX(p.reservation_id) WHERE r.state='reserved' AND p.closed_at IS NULL ORDER BY r.created_at LIMIT 3"),JSON_THROW_ON_ERROR);
     exit;
 }
+if($action==='pulse'){
+    if(!DIALOGUE_STUDENT_VOICE_READY||env('DIALOGUE_VOICE_ENABLED','0')!=='1')exit(1);
+    $provider=$argv[2]??'';
+    if(!preg_match('/^[A-Za-z0-9_-]{1,200}$/D',$provider))exit(2);
+    dialogue_sideband_pulse($provider);exit;
+}
 if($action==='observe'){
     if(!DIALOGUE_STUDENT_VOICE_READY||env('DIALOGUE_VOICE_ENABLED','0')!=='1')exit(1);
     $provider=$argv[2]??'';
