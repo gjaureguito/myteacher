@@ -178,7 +178,7 @@ try{
     }
     if($action==='status'){
         dialogue_voice_reconcile_expired($uid);
-        $s=q_one("SELECT id,state,deadline FROM dialogue_voice_reservations WHERE user_id=? AND state='reserved' ORDER BY created_at DESC LIMIT 1",[$uid]);
+        $s=q_one("SELECT id,state,deadline FROM dialogue_voice_reservations WHERE user_id=? AND state IN ('reserved','unverified') ORDER BY created_at DESC LIMIT 1",[$uid]);
         $profile=dialogue_learning_profile($uid);
         $latest=null;
         try{dialogue_evidence_schema();
