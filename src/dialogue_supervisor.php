@@ -15,7 +15,7 @@ function dialogue_supervisor_tick(callable $terminate):array {
     $result=['accepted'=>0,'unconfirmed'=>0,'skipped'=>0,'released_unverified'=>0,'closed_without_charge'=>0,'expired_without_charge'=>0,'not_found'=>0];
     // Only infer silence while the sideband collector is recently connected.
     dialogue_student_presence_schema();dialogue_evidence_schema();
-    foreach(q_all("SELECT r.id,r.user_id FROM dialogue_voice_reservations r JOIN dialogue_sideband_presence h ON HEX(h.reservation_id)=HEX(r.id) JOIN dialogue_provider_sessions p ON HEX(p.reservation_id)=HEX(r.id) WHERE r.state='reserved' AND p.stop_requested_at IS NULL AND h.seen_at>=? AND r.deadline>? AND COALESCE((SELECT MAX(e.received_at) FROM dialogue_oral_evidence e WHERE HEX(e.reservation_id)=HEX(r.id) AND e.`role`='student'),r.created_at)<=?",[time()-30,time(),time()-300]) as $idle){
+    foreach(q_all("SELECT r.id,r.user_id FROM dialogue_voice_reservations r JOIN dialogue_sideband_presence h ON HEX(h.reservation_id)=HEX(r.id) JOIN dialogue_provider_sessions p ON HEX(p.reservation_id)=HEX(r.id) WHERE r.state='reserved' AND p.stop_requested_at IS NULL AND h.seen_at>=? AND r.deadline>? AND COALESCE((SELECT MAX(e.received_at) FROM dialogue_oral_evidence e WHERE HEX(e.reservation_id)=HEX(r.id) AND e.`role`='student'),r.created_at)<=(?+0)",[time()-30,time(),time()-300]) as $idle){
         dialogue_provider_request_stop((int)$idle['user_id'],$idle['id']);
         $result['student_inactivity']=($result['student_inactivity']??0)+1;
     }
