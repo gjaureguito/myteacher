@@ -22,7 +22,11 @@
 #student-voice .sv-study-bubble{white-space:pre-wrap}
 #student-voice .sv-study-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;padding:0 24px 12px;color:#17253d}
 #student-voice .sv-study-legend mark{padding:2px 6px;border-radius:3px;color:#17253d}
-#student-voice .sv-translation-controls{padding:8px 24px 16px;display:grid;gap:5px}#student-voice .sv-translation-controls label{cursor:pointer;font-weight:600}#student-voice .sv-translation-controls small{color:#53647d}#student-voice .sv-chat-translation{margin:5px 0 0;padding:8px 12px;border-left:3px solid #7397dd;color:#263957;background:#edf3ff;border-radius:6px;font-size:15px;line-height:1.5;white-space:pre-wrap}#student-voice .sv-chat-translation[hidden]{display:none!important}
+#student-voice .sv-translation-controls{padding:8px 24px 16px;display:grid;gap:5px}#student-voice .sv-translation-controls label{cursor:pointer;font-weight:600}#student-voice .sv-translation-controls small{color:#53647d}#student-voice .sv-chat-translation{margin:5px 0 0;display:grid;gap:10px;max-width:100%}
+#student-voice .sv-translation-pair{padding:8px 12px;border-left:3px solid #7397dd;background:#edf3ff;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+#student-voice .sv-line-original,#student-voice .sv-line-spanish{margin:0;line-height:1.55;color:#17253d!important}
+#student-voice .sv-line-spanish{margin-top:4px;font-size:.92em;color:#405678!important}
+#student-voice .sv-chat-translation[hidden],#student-voice .sv-chat-bubble[hidden]{display:none!important}
 @media(max-width:900px){#student-voice .sv-classroom-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"call" "chat"}#student-voice .sv-chat-log{height:60vh;min-height:320px;padding:16px}#student-voice .sv-chat-bubble{font-size:17px}#student-voice .sv-chat-row{max-width:96%}}
 .sv-study-report{margin-top:20px;padding:24px}.sv-study-report[hidden],#sv-report-retry[hidden]{display:none!important}
 .sv-report-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.sv-report-head label{font-weight:600;cursor:pointer}
@@ -60,7 +64,7 @@
   </article>
   <section class="mt-access-card sv-chat-card" aria-labelledby="sv-chat-heading">
     <div class="sv-chat-head"><div><p class="eyebrow">CONVERSACIÓN EN INGLÉS</p><h2 id="sv-chat-heading">Emma y vos</h2><p class="sv-chat-intro">Escuchá a Emma y respondé en voz alta. La transcripción aparece aquí mientras conversan; no se guarda audio.</p></div></div>
-    <div class="sv-translation-controls"><label><input type="checkbox" id="sv-show-translation"> Mostrar traducción al español</label><small>La voz de Emma permanece en inglés. La traducción escrita usa la API al solicitarla.</small></div>
+    <div class="sv-translation-controls"><label><input type="checkbox" id="sv-show-translation"> Mostrar traducción al español</label><small>Cada frase en inglés aparece seguida de su traducción al español. La voz de Emma permanece en inglés.</small></div>
     <div class="sv-study-legend" aria-label="Colores de estudio"><mark class="sv-study-theory">Teoría gramatical</mark><mark class="sv-study-example">Ejemplos</mark><mark class="sv-study-correction">Correcciones</mark><mark class="sv-study-concept">Conceptos clave</mark></div>
     <div id="sv-transcript" class="sv-chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Transcripción de la conversación">
       <p class="sv-chat-empty" id="sv-transcript-empty">Tu conversación aparecerá aquí cuando comience la clase.</p>
@@ -80,5 +84,5 @@
   <p id="sv-history-status" role="status"></p><div class="sv-chat-log" id="sv-history-log" style="min-height:160px;height:auto;max-height:65vh" aria-label="Conversación guardada"></div>
 </details>
 </section>
-<script src="/assets/student-voice.js?v=17" defer></script>
+<script src="/assets/student-voice.js?v=18" defer></script>
 <script src="/assets/student-study-report.js?v=1" defer></script>
