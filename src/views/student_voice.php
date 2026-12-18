@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="/assets/student-voice.css?v=6">
+<link rel="stylesheet" href="/assets/student-voice.css?v=7">
 <section class="wrap page professor-page mt-live-access sv-academy" id="student-voice" data-enabled="<?= $enabled?'1':'0' ?>" data-csrf="<?= e(csrf_token()) ?>">
 <style>
 /* Classroom layout: prioritize the live transcript over call controls. */
@@ -84,5 +84,6 @@
   <p id="sv-history-status" role="status"></p><div class="sv-chat-log" id="sv-history-log" style="min-height:160px;height:auto;max-height:65vh" aria-label="Conversación guardada"></div>
 </details>
 </section>
-<script src="/assets/student-voice.js?v=21" defer></script>
+<script src="/assets/student-study-format.js?v=1" defer></script>
+<script src="/assets/student-voice.js?v=22" defer></script>
 <script src="/assets/student-study-report.js?v=1" defer></script>

@@ -63,3 +63,7 @@
 /* Keep unavailable call controls visibly inactive. */
 #student-voice .sv-controls button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
 #student-voice .sv-translation-pair{min-width:0}
+
+/* Let the browser wrap complete sentences without preserving transcript gaps. */
+#student-voice .sv-study-bubble{white-space:normal;overflow-wrap:anywhere}
+#student-voice .sv-study-mark{display:inline}

@@ -102,35 +102,16 @@ function renderStudyText(bubble,entry){
         if(entry.review?.uncertain){const line=document.createElement('span');line.className='sv-student-corrected';line.textContent='Transcripción dudosa';bubble.append(line);}
         return;
     }
-    if(Array.isArray(entry.review?.segments)){
-        let continuing=false;for(const part of entry.review.segments){const cue=part.text.match(/sigamos\s+conversando|let['’]?s\s+continue|let\s+us\s+continue/iu);const pieces=cue?[{text:part.text.slice(0,cue.index),kind:continuing?'normal':part.kind},{text:part.text.slice(cue.index),kind:'normal'}]:[{text:part.text,kind:continuing?'normal':part.kind}];if(cue)continuing=true;for(const piece of pieces){if(!piece.text)continue;if(piece.kind==='normal'){bubble.append(document.createTextNode(piece.text));continue;}const mark=document.createElement('mark');mark.className='sv-study-mark sv-study-'+piece.kind;mark.textContent=piece.text;bubble.append(mark);}}bubble.classList.add('sv-study-bubble');return;
-    }
     const text=String(entry.text||'');
-    const markers=/(\b(?:teor[ií]a\s+gramatical|repaso\s+gramatical|correcci[oó]n|ejemplos?|ahora\s+vamos\s+a\s+practicar|sigamos\s+conversando|grammar\s+theory|grammar\s+review|correction|examples?|let\s+us\s+practise|let\s+us\s+continue)\b)\s*[:.,;]?/giu;
-    let cursor=0,mode='normal',found=false;
-    function segment(value,kind){
-        if(!value)return;
-        if(kind==='normal'){bubble.append(document.createTextNode(value));return;}
-        const mark=document.createElement('mark');mark.className='sv-study-mark sv-study-'+kind;mark.textContent=value;bubble.append(mark);
+    const parts=globalThis.StudentStudyFormat?.format(text,entry.review?.segments);
+    if(!parts){bubble.textContent=text;return;}
+    bubble.classList.add('sv-study-bubble');
+    for(const part of parts){
+        if(part.kind==='normal'){bubble.append(document.createTextNode(part.text));continue;}
+        const mark=document.createElement('mark');
+        mark.className='sv-study-mark sv-study-'+part.kind;
+        mark.textContent=part.text;bubble.append(mark);
     }
-    for(const m of text.matchAll(markers)){
-        const cue=m[1].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-        // Ignore incidental example wording outside a marked teaching block.
-        if(/^(ejemplo|example)/.test(cue)&&mode==='normal')continue;
-        segment(text.slice(cursor,m.index),mode);
-        if(/^(ahora|sigamos|let us)/.test(cue)){mode='normal';segment(m[0],mode);}
-        else{
-            mode=/^(ejemplo|example)/.test(cue)?'example':/^(correccion|correction)/.test(cue)?'correction':'theory';
-            found=true;
-            if(cursor>0||m.index>0)bubble.append(document.createElement('br'));
-            segment(m[0],mode);
-        }
-        cursor=m.index+m[0].length;
-    }
-    if(!found&&/(?:\b(?:se utiliza|se usa|estructura|sujeto|auxiliar|verbo en|grammatical rule|word order|sentence structure|verb tense)\b)/iu.test(text)){
-        bubble.replaceChildren();segment(text,'theory');found=true;
-    }else segment(text.slice(cursor),mode);
-    bubble.classList.toggle('sv-study-bubble',found);
 }
 let reviewQueue=[],reviewWorking=false;
 function enqueueReview(entry){if(!transcriptSession||!entry||!entry.text.trim())return;reviewQueue.push({session:transcriptSession,key:entry.key,revision:entry.revision,attempts:0});processReviews();}
