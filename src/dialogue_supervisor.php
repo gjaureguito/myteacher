@@ -21,7 +21,7 @@ function dialogue_supervisor_tick(callable $terminate):array {
     }
     // A Realtime session has a 60-minute maximum. Add two minutes for
     // creation transit and clock uncertainty. This is expiry, not verified usage.
-    foreach(q_all("SELECT id,user_id FROM dialogue_voice_reservations WHERE state IN ('reserved','unverified') AND created_at<=?",[time()-3720]) as $expired){
+    foreach(q_all("SELECT id,user_id FROM dialogue_voice_reservations WHERE state IN ('reserved','unverified','missing') AND created_at<=?",[time()-3720]) as $expired){
         if(dialogue_voice_close_observed((int)$expired['user_id'],$expired['id'])){
             $result['expired_without_charge']++;
             error_log('Dialogue reservation expired; recorded usage reconciled: '.$expired['id']);
@@ -30,7 +30,7 @@ function dialogue_supervisor_tick(callable $terminate):array {
     // One-time reconciliation of the explicit HTTP 403 model_not_found
     // recorded on 2026-12-09 21:50:11 ART, before rejection handling shipped.
     // No successful SDP or verified duration existed for this exact request.
-    $rejected=q_one("SELECT id,user_id FROM dialogue_voice_reservations WHERE id=? AND state IN ('reserved','unverified')",['288596538ad38cbd68306181b51ad197383b0485730c6cda']);
+    $rejected=q_one("SELECT id,user_id FROM dialogue_voice_reservations WHERE id=? AND state IN ('reserved','unverified','missing')",['288596538ad38cbd68306181b51ad197383b0485730c6cda']);
     if($rejected&&dialogue_voice_close_without_charge((int)$rejected['user_id'],$rejected['id'])){
         $result['closed_without_charge']++;
         error_log('Dialogue legacy rejected request released without debit: '.$rejected['id']);
@@ -72,7 +72,7 @@ function dialogue_supervisor_tick(callable $terminate):array {
         q('UPDATE dialogue_voice_supervisor SET heartbeat=? WHERE id=1',[time()]);
     }
     // Recover successful hangups persisted before an interrupted settlement.
-    foreach(q_all("SELECT r.id,r.user_id FROM dialogue_voice_reservations r JOIN dialogue_voice_stop_attempts a ON a.reservation_id=r.id WHERE r.state IN ('reserved','unverified') AND a.outcome='accepted'") as $row){
+    foreach(q_all("SELECT r.id,r.user_id FROM dialogue_voice_reservations r JOIN dialogue_voice_stop_attempts a ON a.reservation_id=r.id WHERE r.state IN ('reserved','unverified','missing') AND a.outcome='accepted'") as $row){
         if(dialogue_voice_close_observed((int)$row['user_id'],$row['id']))$result['closed_without_charge']++;
     }
     // Resume settlement after crashes only from previously persisted trusted evidence.
