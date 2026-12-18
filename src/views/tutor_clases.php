@@ -1,5 +1,5 @@
 <link rel="stylesheet" href="/assets/profesor.css?v=1">
-<link rel="stylesheet" href="/assets/profesor-clase.css?v=1">
+<link rel="stylesheet" href="/assets/profesor-clase.css?v=2">
 <section class="wrap page professor-page pc-page mt-live-class">
 <header class="pc-head">
   <div>
@@ -56,7 +56,7 @@
   <div class="pd-options">
     <label><input type="checkbox" id="pd-voice" checked> Leer en voz alta</label>
     <label><input type="checkbox" id="pd-auto"> Respuesta automática por voz</label>
-    <label><input type="checkbox" id="pd-translate"> Mostrar traducción</label>
+    <button type="button" id="pd-translate" class="pd-translate-toggle" aria-pressed="false">Mostrar traducción al español</button>
   </div>
   <div id="pd-chat" class="pd-chat" role="log" aria-label="Clase con el profesor" aria-live="polite"></div>
   <form id="pd-form" class="pd-composer">
@@ -72,4 +72,4 @@
 <p class="fine">Tus respuestas se procesan con OpenAI para generar las del profesor. Las clases (diálogo y devolución) se guardan en tu cuenta para que puedas repasarlas. No incluyas datos personales. La IA puede equivocarse y no reemplaza a un docente.</p>
 <style>.pc-learning-link{margin:0 0 18px}.pc-learning-link a{font-weight:650;text-underline-offset:4px}</style>
 </section>
-<script src="/assets/profesor-clase.js?v=7" defer></script>
+<script src="/assets/profesor-clase.js?v=8" defer></script>

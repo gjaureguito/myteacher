@@ -87,3 +87,8 @@
 .pc-empty{padding:18px;opacity:.8}
 .pd-composer[hidden],.pc-classactions[hidden]{display:none!important}
 @media (max-width:640px){.pc-lesson{flex-wrap:wrap}.pc-lmeta{width:100%;justify-content:flex-start}.pc-classhead{flex-direction:column}}
+
+/* Traducción de las intervenciones del profesor */
+.pd-translate-toggle{border:1px solid var(--mt-border,#cbd5d1);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:.9rem;padding:8px 12px;cursor:pointer}
+.pd-translate-toggle[aria-pressed="true"]{background:#e5eefb;color:#1d4f96;border-color:#1d6fd6}
+.pd-tr[hidden]{display:none!important}
