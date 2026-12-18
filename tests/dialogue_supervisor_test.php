@@ -24,7 +24,7 @@ $missing=dialogue_voice_reserve(3,300);
 dialogue_provider_bind(3,$missing['id'],'call_missing');
 dialogue_provider_request_stop(3,$missing['id']);
 dialogue_supervisor_tick(static fn($id)=>['status'=>404]);
-check(q_val('SELECT state FROM dialogue_voice_reservations WHERE id=?',[$missing['id']])==='unverified','missing call releases local hold without claiming verified closure');
+check(q_val('SELECT state FROM dialogue_voice_reservations WHERE id=?',[$missing['id']])==='missing','missing call releases local hold without claiming verified closure');
 $next=dialogue_voice_reserve(3,900);
 dialogue_provider_bind(3,$next['id'],'call_idle');
 q('UPDATE dialogue_voice_reservations SET created_at=? WHERE id=?',[time()-301,$next['id']]);
