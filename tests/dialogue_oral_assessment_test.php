@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__.'/dialogue_learning_test.php';
-require ROOT.'/src/dialogue_oral_assessment.php';
+require_once ROOT.'/src/dialogue_oral_assessment.php';
 check(str_contains(dialogue_realtime_config('A1',true)['instructions'],'placement interview'),'placement-specific interview');
 for($i=0;$i<3;$i++){
     dialogue_evidence_ingest('call_open',['type'=>'conversation.item.input_audio_transcription.completed','event_id'=>'student_'.$i,'transcript'=>'I usually study English in the morning.']);
