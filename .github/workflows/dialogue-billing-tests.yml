@@ -43,6 +43,9 @@ jobs:
           php -l public/student-voice.php
           php -l src/views/student_voice.php
           node --check public/assets/student-voice.js
+          php -l src/dialogue_translation_lines.php
+          php -l public/api/student-translation.php
+          php tests/dialogue_translation_lines_test.php
           php -l src/dialogue_supervisor.php
           php tests/dialogue_supervisor_test.php
           php -l scripts/dialogue-voice-supervisor.php

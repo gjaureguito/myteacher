@@ -59,3 +59,7 @@
 #student-voice .sv-call-card .sv-teacher h2,#student-voice .sv-call-card .sv-teacher p{color:#f5f8ff!important}
 #student-voice .sv-call-card .eyebrow{color:#8fc2ff!important}
 #student-voice .sv-call-card .btn-ghost{background:transparent!important;color:#f5f8ff!important;border-color:#647c9a!important}
+
+/* Keep unavailable call controls visibly inactive. */
+#student-voice .sv-controls button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+#student-voice .sv-translation-pair{min-width:0}

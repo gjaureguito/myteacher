@@ -329,7 +329,7 @@ async function refresh(){const r=await request({action:'status'});balance.textCo
 async function finish(reason){
     if(busy)return;
     if(reason==='inactivity')autoCloseMessage='Conversación finalizada por 5 minutos sin respuesta del alumno.';
-    busy=true;stop.disabled=true;
+    busy=true;start.disabled=true;stop.disabled=true;
     const target=id||pendingId;cleanup();
     say('Finalizando conversación…');
     let result=null;
@@ -346,7 +346,7 @@ async function finish(reason){
     }catch(e){id=null;say('No se confirmó el cierre. Podés reintentar la finalización.');}
     finally{busy=false;mic.disabled=false;try{await refresh();}catch(e){stop.disabled=!target;pendingId=target;start.disabled=true;}}
 }
-start.addEventListener('click',async()=>{if(busy||micBusy||pc)return;autoCloseMessage='';busy=true;start.disabled=true;mic.disabled=true;try{
+start.addEventListener('click',async()=>{if(busy||micBusy||pc)return;autoCloseMessage='';busy=true;start.disabled=true;stop.disabled=true;mic.disabled=true;try{
 // Request from the original user gesture, before awaiting server calls.
 stream=await getMic();micState('Micrófono conectado.');
 const state=await refresh();if(!state.enabled||state.session||state.balance_seconds<Number(duration.value))throw Error('No hay saldo suficiente o hay una sesión pendiente.');

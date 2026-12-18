@@ -21,7 +21,7 @@ try{
     if(!$row)json_out(['error'=>'La intervención todavía no está guardada.'],409);
     $source=$row['transcript'];if(!is_string($source)||trim($source)===''||strlen($source)>12000)json_out(['error'=>'Texto inválido.'],422);
     $lines=dialogue_translation_lines($source);
-    $hash=hash('sha256','line-pairs-v1:'.$source);
+    $hash=hash('sha256','line-pairs-v2:'.$source);
     $engine=db_is_sqlite()?'':' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
     db()->exec("CREATE TABLE IF NOT EXISTS dialogue_chat_translations (
       reservation_id VARCHAR(48) NOT NULL, item_key VARCHAR(190) NOT NULL,

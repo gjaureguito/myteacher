@@ -1,9 +1,9 @@
-<link rel="stylesheet" href="/assets/student-voice.css?v=5">
+<link rel="stylesheet" href="/assets/student-voice.css?v=6">
 <section class="wrap page professor-page mt-live-access sv-academy" id="student-voice" data-enabled="<?= $enabled?'1':'0' ?>" data-csrf="<?= e(csrf_token()) ?>">
 <style>
 /* Classroom layout: prioritize the live transcript over call controls. */
-#student-voice.sv-academy{width:min(96%,1440px);max-width:1440px}
-#student-voice .sv-classroom-grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,2.2fr);gap:20px;align-items:start}
+#student-voice.sv-academy{width:100%;max-width:1720px}
+#student-voice .sv-classroom-grid{display:grid;grid-template-columns:minmax(240px,280px) minmax(0,1fr);gap:20px;align-items:start}
 #student-voice .sv-call-card{padding:20px;min-width:0}
 #student-voice .sv-chat-card{padding:0;min-height:0}
 #student-voice .sv-chat-head{padding:20px 24px 16px}
@@ -52,7 +52,7 @@
     <p id="sv-status" role="status" aria-live="polite"><?= $enabled?'Prepará tu micrófono para comenzar.':'Consultando disponibilidad del aula…' ?></p>
     <div class="form sv-controls">
       <input type="hidden" id="sv-duration" value="<?= (int)$plan['seconds'] ?>">
-      <button class="btn" type="button" id="sv-start" <?= $enabled?'':'disabled' ?>>Iniciar conversación</button>
+      <button class="btn" type="button" id="sv-start" disabled>Iniciar conversación</button>
       <button class="btn btn-ghost" type="button" id="sv-stop" disabled>Finalizar conversación</button>
       <p id="sv-mic-status" role="status" aria-live="polite">Al iniciar, el navegador solicitará acceso al micrófono si es necesario.</p>
       <button class="btn btn-ghost" type="button" id="sv-mic">Habilitar micrófono</button>
@@ -84,5 +84,5 @@
   <p id="sv-history-status" role="status"></p><div class="sv-chat-log" id="sv-history-log" style="min-height:160px;height:auto;max-height:65vh" aria-label="Conversación guardada"></div>
 </details>
 </section>
-<script src="/assets/student-voice.js?v=20" defer></script>
+<script src="/assets/student-voice.js?v=21" defer></script>
 <script src="/assets/student-study-report.js?v=1" defer></script>
