@@ -20,7 +20,7 @@ function dialogue_voice_reserve(int $uid,int $seconds): array {
     try{
         q('UPDATE users SET id=id WHERE id=?',[$uid]);
         if(!q_one('SELECT id FROM users WHERE id=?',[$uid]))throw new RuntimeException('Unknown account.');
-        if(q_val("SELECT COUNT(*) FROM dialogue_voice_reservations WHERE user_id=? AND (state='reserved' OR (state='unverified' AND deadline>?))",[$uid,time()-120]))throw new RuntimeException('An existing voice session requires settlement.');
+        if(q_val("SELECT COUNT(*) FROM dialogue_voice_reservations WHERE user_id=? AND state='reserved'",[$uid]))throw new RuntimeException('An existing voice session requires settlement.');
         if(dialogue_balance($uid)<$seconds)throw new RuntimeException('Insufficient conversation balance.');
         $id=bin2hex(random_bytes(24));$now=time();
         q("INSERT INTO dialogue_voice_reservations(id,user_id,reserved_seconds,state,created_at,deadline) VALUES(?,?,?,'reserved',?,?)",[$id,$uid,$seconds,$now,$now+$seconds]);
@@ -101,6 +101,20 @@ function dialogue_voice_close_observed(int $uid,string $id):bool {
         if(q_one('SELECT reservation_id FROM dialogue_provider_sessions WHERE reservation_id=? AND closed_at IS NOT NULL',[$id])){$pdo->commit();return false;}
         $used=$r['state']==='reserved'?dialogue_voice_record_observed_locked($uid,$id):(int)$r['used_seconds'];
         q("UPDATE dialogue_voice_reservations SET state='settled',used_seconds=? WHERE id=? AND user_id=?",[$used,$id,$uid]);
+        $pdo->commit();return true;
+    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
+}
+
+/** Release the local hold after the authenticated hangup endpoint returns 404.
+ * The provider mapping remains open for supervisor reconciliation. */
+function dialogue_voice_release_missing_call(int $uid,string $id):bool {
+    dialogue_billing_schema();$pdo=db();$pdo->beginTransaction();
+    try{
+        q('UPDATE users SET id=id WHERE id=?',[$uid]);
+        $r=q_one("SELECT r.state,p.stop_requested_at,p.closed_at FROM dialogue_voice_reservations r JOIN dialogue_provider_sessions p ON HEX(p.reservation_id)=HEX(r.id) WHERE r.id=? AND r.user_id=?",[$id,$uid]);
+        if(!$r||$r['state']!=='reserved'||$r['stop_requested_at']===null||$r['closed_at']!==null){$pdo->commit();return false;}
+        $used=dialogue_voice_record_observed_locked($uid,$id);
+        q("UPDATE dialogue_voice_reservations SET state='unverified',used_seconds=? WHERE id=? AND user_id=? AND state='reserved'",[$used,$id,$uid]);
         $pdo->commit();return true;
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
 }
