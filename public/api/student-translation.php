@@ -16,7 +16,7 @@ if(!is_string($sid)||!preg_match('/^[a-f0-9]{48}$/D',$sid)||!is_string($key)||!p
 $uid=(int)$u['id'];
 try{
     // Only translate a saved transcript belonging to this student.
-    $row=q_one('SELECT n.transcript FROM dialogue_student_notebook n JOIN dialogue_voice_reservations r ON r.id=n.reservation_id WHERE r.id=? AND r.user_id=? AND n.item_key=?',[$sid,$uid,$key]);
+    $row=q_one('SELECT n.transcript FROM dialogue_student_notebook n JOIN dialogue_voice_reservations r ON HEX(r.id)=HEX(n.reservation_id) WHERE r.id=? AND r.user_id=? AND n.item_key=?',[$sid,$uid,$key]);
     if(!$row)json_out(['error'=>'La intervención todavía no está guardada.'],409);
     $source=$row['transcript'];if(!is_string($source)||trim($source)===''||strlen($source)>12000)json_out(['error'=>'Texto inválido.'],422);
     $hash=hash('sha256',$source);
@@ -61,4 +61,4 @@ try{
         error_log('Student chat translation unavailable: '.get_class($e));
         json_out(['error'=>'No se pudo traducir en este momento.'],503);
     }
-}catch(Throwable $e){error_log('Student chat translation error: '.get_class($e));json_out(['error'=>'No se pudo consultar la traducción.'],503);}
+}catch(Throwable $e){error_log('Student chat translation error: '.get_class($e).' code='.$e->getCode().($e instanceof PDOException?' driver='.($e->errorInfo[1]??''):''));json_out(['error'=>'No se pudo consultar la traducción.'],503);}
