@@ -24,6 +24,10 @@
 #student-voice .sv-study-legend mark{padding:2px 6px;border-radius:3px;color:#17253d}
 #student-voice .sv-translation-controls{padding:8px 24px 16px;display:grid;gap:5px}#student-voice .sv-translation-controls label{cursor:pointer;font-weight:600}#student-voice .sv-translation-controls small{color:#53647d}#student-voice .sv-chat-translation{margin:5px 0 0;padding:8px 12px;border-left:3px solid #7397dd;color:#263957;background:#edf3ff;border-radius:6px;font-size:15px;line-height:1.5;white-space:pre-wrap}#student-voice .sv-chat-translation[hidden]{display:none!important}
 @media(max-width:900px){#student-voice .sv-classroom-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"call" "chat"}#student-voice .sv-chat-log{height:60vh;min-height:320px;padding:16px}#student-voice .sv-chat-bubble{font-size:17px}#student-voice .sv-chat-row{max-width:96%}}
+.sv-study-report{margin-top:20px;padding:24px}.sv-study-report[hidden],#sv-report-retry[hidden]{display:none!important}
+.sv-report-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.sv-report-head label{font-weight:600;cursor:pointer}
+.sv-report-language{border-top:1px solid #c9d6ea;margin-top:16px;padding-top:12px}.sv-report-language h3{margin-top:20px}.sv-report-language h4{margin:12px 0 4px}
+.sv-report-language p,.sv-report-language li{line-height:1.6;white-space:pre-wrap}.sv-report-language details{margin:8px 0}.sv-report-language blockquote{border-left:3px solid #8da8db;padding-left:12px;margin:8px 0}.sv-report-warning{color:#75520b}
 </style>
 <header class="mt-access-hero sv-academy-hero">
   <p class="eyebrow">MYTEACHER / ENGLISH STUDIO</p>
@@ -64,11 +68,17 @@
     <p class="sv-chat-footnote">La transcripción escrita se guarda en tu cuenta para que puedas repasarla. No se almacena audio. Evitá compartir datos personales. <span id="sv-save-status" role="status" aria-live="polite"></span></p>
   </section>
 </div>
+<section class="mt-access-card sv-study-report" id="sv-study-report" hidden aria-labelledby="sv-report-title">
+  <div class="sv-report-head"><div><p class="eyebrow">MY STUDY NOTES</p><h2 id="sv-report-title">Lesson study report</h2></div><label><input type="checkbox" id="sv-report-translate"> Mostrar traducción al español</label></div>
+  <p id="sv-report-status" role="status" aria-live="polite"></p><button type="button" class="btn btn-ghost" id="sv-report-retry" hidden>Reintentar apunte</button>
+  <div id="sv-report-content"></div>
+</section>
 <details class="mt-access-card" style="margin-top:20px;padding:24px" id="sv-notebook">
   <summary style="cursor:pointer;font-weight:700">Mi cuaderno de conversaciones</summary>
   <p>Consultá tus conversaciones anteriores con Emma, identificadas por tema gramatical y fecha. Los fragmentos de teoría, ejemplos y correcciones se resaltan con los mismos colores del aula.</p>
-  <div class="form"><label>Conversación<select id="sv-history-select"><option value="">Elegí una conversación</option></select></label><button class="btn" id="sv-history-refresh" type="button">Actualizar cuaderno</button></div>
+  <div class="form"><label>Conversación<select id="sv-history-select"><option value="">Elegí una conversación</option></select></label><button class="btn" id="sv-history-refresh" type="button">Actualizar cuaderno</button><button class="btn btn-ghost" id="sv-report-history" type="button" disabled>Ver apunte de estudio</button></div>
   <p id="sv-history-status" role="status"></p><div class="sv-chat-log" id="sv-history-log" style="min-height:160px;height:auto;max-height:65vh" aria-label="Conversación guardada"></div>
 </details>
 </section>
-<script src="/assets/student-voice.js?v=16" defer></script>
+<script src="/assets/student-voice.js?v=17" defer></script>
+<script src="/assets/student-study-report.js?v=1" defer></script>
