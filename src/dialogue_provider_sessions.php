@@ -24,7 +24,7 @@ function dialogue_provider_request_stop(int $uid,string $reservation):void {
 }
 function dialogue_provider_due():array {
     dialogue_billing_schema();
-    return q_all("SELECT r.id,r.user_id,r.deadline,p.provider_id FROM dialogue_voice_reservations r JOIN dialogue_provider_sessions p ON p.reservation_id=r.id WHERE r.state IN ('reserved','unverified') AND p.closed_at IS NULL AND (r.deadline<=? OR p.stop_requested_at IS NOT NULL)",[time()]);
+    return q_all("SELECT r.id,r.user_id,r.deadline,p.provider_id FROM dialogue_voice_reservations r JOIN dialogue_provider_sessions p ON p.reservation_id=r.id WHERE r.state IN ('reserved','unverified','missing') AND p.closed_at IS NULL AND (r.deadline<=? OR p.stop_requested_at IS NOT NULL)",[time()]);
 }
 /** Only a trusted provider event consumer may invoke this function. A hangup
  * HTTP acknowledgment or browser timestamp is not sufficient evidence.
@@ -43,7 +43,7 @@ function dialogue_provider_verified_close(string $providerId,int $seconds):array
     try{
         q('UPDATE users SET id=id WHERE id=?',[(int)$row['user_id']]);
         $r=q_one('SELECT state,used_seconds FROM dialogue_voice_reservations WHERE id=?',[$row['id']]);
-        if($r['state']==='unverified'){
+        if(in_array($r['state'],['unverified','missing'],true)){
             q("UPDATE dialogue_voice_reservations SET state='settled' WHERE id=?",[$row['id']]);
             $balance=dialogue_balance((int)$row['user_id']);$pdo->commit();
             return ['used_seconds'=>(int)$r['used_seconds'],'balance_seconds'=>$balance];
