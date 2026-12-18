@@ -5,10 +5,32 @@
  const chat = $('pd-chat'), form = $('pd-form'), input = $('pd-input'), mic = $('pd-mic'), send = $('pd-send'), status = $('pd-status');
  const voice = $('pd-voice'), auto = $('pd-auto'), showTr = $('pd-translate'), levelSel = $('pc-level'), feedbackBox = $('pc-feedback');
  if (!chat) return;
+ const translationKey = 'myteacher:class:show-spanish';
+ let translationsVisible = false;
+ try { translationsVisible = localStorage.getItem(translationKey) === '1'; } catch {}
+ function updateTranslations() {
+  showTr.setAttribute('aria-pressed', String(translationsVisible));
+  showTr.textContent = translationsVisible ? 'Ocultar traducción al español' : 'Mostrar traducción al español';
+  chat.querySelectorAll('.pd-tr').forEach(t => { t.hidden = !translationsVisible; });
+ }
  let catalog = null, level = 'A1', cls = null, busy = false, listening = false, session = 0;
  const csrf = () => document.querySelector('meta[name="csrf"]')?.content || '';
  const say = t => { status.textContent = t || ''; };
  const scroll = () => { chat.scrollTop = chat.scrollHeight; };
+
+ // Keep the translation and correction markers out of the streamed English text.
+ function visibleReply(text) {
+  const markers = ['[[ES]]', '[[FIX]]'];
+  let end = text.length;
+  for (const marker of markers) {
+   const at = text.indexOf(marker);
+   if (at >= 0) end = Math.min(end, at);
+   for (let n = 1; n < marker.length; n++) {
+    if (text.endsWith(marker.slice(0, n))) end = Math.min(end, text.length - n);
+   }
+  }
+  return text.slice(0, end).trimEnd();
+ }
 
  async function api(body) {
   const r = await fetch('/api/profesor-clase.php', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf() }, body: JSON.stringify(body) });
@@ -105,7 +127,7 @@
  function teacherDone(b, m) {
   b.msg.classList.remove('pd-typing'); b.text.textContent = m.text || m.reply || '';
   const reply = b.text.textContent;
-  if (m.translation) { const t = el('p', 'pd-tr', m.translation); t.lang = 'es'; t.hidden = !showTr.checked; b.msg.append(t); }
+  const t = el('p', 'pd-tr', m.translation || 'Traducción no disponible para este mensaje.'); t.lang = 'es'; t.hidden = !translationsVisible; b.msg.append(t);
   if (m.correction) { const c = el('p', 'pd-fix', '💡 ' + m.correction); c.lang = 'es'; b.msg.append(c); }
   const tools = el('div', 'pd-tools'), l = el('button', '', '🔊 Escuchar'); l.type = 'button'; l.onclick = () => speak(reply, false); tools.append(l); b.msg.append(tools); scroll();
  }
@@ -139,7 +161,7 @@
       if (!line.startsWith('data:')) continue;
       const ev = JSON.parse(line.slice(5));
       if (ev.class_id && cls) cls.id = ev.class_id;
-      if (ev.delta) { acc += ev.delta; b.text.textContent = acc.split('[[')[0].trimEnd(); scroll(); }
+      if (ev.delta) { acc += ev.delta; b.text.textContent = visibleReply(acc); scroll(); }
       if (ev.done) data = ev;
      }
     }
@@ -276,7 +298,12 @@
  const grow = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; };
  input.addEventListener('input', grow);
  mic.addEventListener('click', () => { if (listening) { stopListening(); say('Micrófono detenido.'); return; } window.speechSynthesis?.cancel(); listen(); });
- showTr.addEventListener('change', () => chat.querySelectorAll('.pd-tr').forEach(t => { t.hidden = !showTr.checked; }));
+ showTr.addEventListener('click', () => {
+  translationsVisible = !translationsVisible;
+  try { localStorage.setItem(translationKey, translationsVisible ? '1' : '0'); } catch {}
+  updateTranslations();
+ });
+ updateTranslations();
  window.speechSynthesis?.getVoices();
  document.addEventListener('visibilitychange',()=>{if(document.hidden) meterPause();});
  window.addEventListener('pagehide', () => { meterPause(); stopListening(); window.speechSynthesis?.cancel(); });
