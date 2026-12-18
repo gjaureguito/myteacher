@@ -69,19 +69,18 @@ showTranslation.addEventListener('change',()=>{
     try{localStorage.setItem('myteacher:chat:spanish',showTranslation.checked?'1':'0');}catch{}
     refreshTranslations(showTranslation.checked);
 });
-const IDLE_MS=120000, WARN_MS=90000;
-let idleTimer=null,lastActivity=0,idleWarned=false,autoCloseMessage='',speaking=false,emmaSpeaking=false;
+const IDLE_MS=300000, WARN_MS=270000;
+let idleTimer=null,lastActivity=0,studentSpeechStarted=0,lastSpeechDuration=0,idleWarned=false,autoCloseMessage='',speaking=false,emmaSpeaking=false;
 let meterTimer=null,meterBusy=false,meterFailures=0;
 function showBalance(seconds){balance.textContent=Math.floor(seconds/60)+' min '+(seconds%60)+' s';}
 async function meterTick(){if(meterBusy||!id||!pc||pc.connectionState!=='connected'||busy)return;const target=id;meterBusy=true;try{const data=await request({action:'heartbeat',id:target});if(id===target&&pc){showBalance(data.balance_seconds);meterFailures=0;}}catch(e){if(id===target&&pc&&++meterFailures>=3){say('Se interrumpió la medición. Cerrando la conversación para proteger tu saldo.');finish('meter');}}finally{meterBusy=false;}}
 function monitorMeter(){clearInterval(meterTimer);meterFailures=0;meterTimer=setInterval(meterTick,3000);meterTick();}
-function activity(){lastActivity=Date.now();if(idleWarned){idleWarned=false;say('Conversación iniciada.');}}
-function monitorIdle(){clearInterval(idleTimer);speaking=false;emmaSpeaking=false;activity();idleTimer=setInterval(()=>{
+function studentActivity(){lastActivity=Date.now();if(idleWarned){idleWarned=false;say('Conversación iniciada.');}}
+function monitorIdle(){clearInterval(idleTimer);speaking=false;emmaSpeaking=false;studentSpeechStarted=0;studentActivity();idleTimer=setInterval(()=>{
     if(!pc||!id||busy)return;
-    if(speaking||emmaSpeaking){activity();return;}
     const elapsed=Date.now()-lastActivity;
     if(elapsed>=IDLE_MS){finish('inactivity');return;}
-    if(elapsed>=WARN_MS&&!idleWarned){idleWarned=true;say('Sin actividad. La conversación se cerrará en 30 segundos si no retomás el diálogo.');}
+    if(elapsed>=WARN_MS&&!idleWarned){idleWarned=true;say('Si no respondés, la conversación se cerrará en 30 segundos.');}
 },1000);}
 
 let transcriptSession=null,transcriptEntries=[],transcriptNodes=new Map();
@@ -240,26 +239,25 @@ async function runGrammarGate(){
 function handleRealtimeEvent(raw){
     let event;try{event=JSON.parse(raw);}catch(e){return;}
     if(!event||typeof event.type!=='string')return;
-    if(event.type==='input_audio_buffer.speech_started'){speaking=true;activity();reserveTurn('student',event.item_id);}
-    if(event.type==='input_audio_buffer.speech_stopped'){speaking=false;activity();reserveTurn('student',event.item_id);}
+    if(event.type==='input_audio_buffer.speech_started'){speaking=true;studentSpeechStarted=Date.now();reserveTurn('student',event.item_id);}
+    if(event.type==='input_audio_buffer.speech_stopped'){speaking=false;lastSpeechDuration=studentSpeechStarted?Date.now()-studentSpeechStarted:0;studentSpeechStarted=0;reserveTurn('student',event.item_id);}
     if(event.type==='input_audio_buffer.committed'){
         reserveTurn('student',event.item_id,event.previous_item_id);
         if(event.item_id&&!gateSeen.has(event.item_id)&&!gateFallbacks.has(event.item_id))gateFallbacks.set(event.item_id,setTimeout(()=>queueGrammarTurn(event.item_id,''),10000));
     }
     if(event.type==='response.created')responseActive=true;
     if(event.type==='response.done'){responseActive=false;runGrammarGate();}
-    if(event.type==='conversation.item.input_audio_transcription.failed')queueGrammarTurn(event.item_id,'');
+    if(event.type==='conversation.item.input_audio_transcription.failed'){if(lastSpeechDuration>=500)studentActivity();queueGrammarTurn(event.item_id,'');}
     if(['conversation.item.created','conversation.item.added'].includes(event.type)&&event.item?.type==='message'){
         if(event.item.role==='user')reserveTurn('student',event.item.id,event.previous_item_id);
         if(event.item.role==='assistant')reserveTurn('emma',event.item.id,event.previous_item_id);
     }
     if(event.type==='response.output_item.added'&&event.item?.role==='assistant')reserveTurn('emma',event.item.id);
-    if(event.type==='output_audio_buffer.started'){emmaSpeaking=true;activity();}
-    if(['output_audio_buffer.stopped','output_audio_buffer.cleared'].includes(event.type)){emmaSpeaking=false;activity();runGrammarGate();}
-    if(/^(conversation\.item\.input_audio_transcription\.(delta|completed)|response\.output_audio_transcript\.(delta|done))$/.test(event.type))activity();
+    if(event.type==='output_audio_buffer.started'){emmaSpeaking=true;}
+    if(['output_audio_buffer.stopped','output_audio_buffer.cleared'].includes(event.type)){emmaSpeaking=false;runGrammarGate();}
     const key=event.item_id||event.response_id||event.event_id;
     if(event.type==='conversation.item.input_audio_transcription.delta')updateTranscript('student','student:'+key,event.delta,true);
-    else if(event.type==='conversation.item.input_audio_transcription.completed'){updateTranscript('student','student:'+key,event.transcript||'',false);queueGrammarTurn(key,event.transcript||'');}
+    else if(event.type==='conversation.item.input_audio_transcription.completed'){if(typeof event.transcript==='string'&&event.transcript.trim())studentActivity();updateTranscript('student','student:'+key,event.transcript||'',false);queueGrammarTurn(key,event.transcript||'');}
     else if(event.type==='response.output_audio_transcript.delta')updateTranscript('emma','emma:'+key,event.delta,true);
     else if(event.type==='response.output_audio_transcript.done')updateTranscript('emma','emma:'+key,event.transcript||'',false);
 }
@@ -330,7 +328,7 @@ function displayAssessment(r){
 async function refresh(){const r=await request({action:'status'});balance.textContent=Math.floor(r.balance_seconds/60)+' min '+(r.balance_seconds%60)+' s';if(r.plan)duration.value=String(r.plan.seconds);displayAssessment(r);const previousPending=pendingId;pendingId=r.session?.id||null;stop.disabled=busy||(!id&&!pendingId);stop.textContent=!pc&&pendingId?'Reintentar finalización':'Finalizar conversación';if(r.session?.id&&transcriptSession!==r.session.id)restoreTranscript(r.session.id);if(r.session?.state==='unverified'&&!pc&&!busy)say('El cierre sigue pendiente de confirmación. Podés reintentar la finalización.');else if(r.session&&!pc&&!busy)say(autoCloseMessage?'Conversación cerrada por inactividad en tu dispositivo. Confirmación del servidor pendiente.':'Hay una conversación pendiente. Presioná Reintentar finalización.');else if(!busy&&!pc){if(!r.enabled)say('El servicio de voz no está disponible en este momento.');else if(r.balance_seconds<Number(duration.value))say('No hay minutos suficientes para esta clase.');else if(autoCloseMessage)say(autoCloseMessage);else if(previousPending)say('La sesión anterior fue liberada. Ya podés iniciar una conversación.');}start.disabled=busy||!!pc||!r.enabled||!!r.session||r.balance_seconds<Number(duration.value);return r;}
 async function finish(reason){
     if(busy)return;
-    if(reason==='inactivity')autoCloseMessage='Conversación finalizada automáticamente por inactividad.';
+    if(reason==='inactivity')autoCloseMessage='Conversación finalizada por 5 minutos sin respuesta del alumno.';
     busy=true;stop.disabled=true;
     const target=id||pendingId;cleanup();
     say('Finalizando conversación…');
@@ -343,7 +341,7 @@ async function finish(reason){
         if(target&&result?.state==='settled'&&!dirtyEntries.size)
             window.dispatchEvent(new CustomEvent('myteacher:study-report',{detail:{id:target,automatic:true}}));
         if(result?.state==='stop_requested')say('Cierre solicitado. Esperando confirmación del servicio de voz.');
-        else if(result?.state==='released_unverified')say('Sesión vencida. Se liberó la reserva y el cierre sigue en revisión.');
+        else if(result?.state==='released_unverified')say('El servicio no encontró la llamada. Se liberó la reserva y el cierre sigue en revisión.');
         else say(autoCloseMessage||'Conversación finalizada.');
     }catch(e){id=null;say('No se confirmó el cierre. Podés reintentar la finalización.');}
     finally{busy=false;mic.disabled=false;try{await refresh();}catch(e){stop.disabled=!target;pendingId=target;start.disabled=true;}}

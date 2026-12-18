@@ -26,7 +26,11 @@ def collect(call_id, deadline, key):
             header=["Authorization: Bearer " + key], timeout=3,
             redirect_limit=0)
         last_observed = 0
+        last_pulse = 0
         while time.time() < deadline + 20:
+            if time.monotonic() - last_pulse >= 10:
+                bridge("pulse", call_id)
+                last_pulse = time.monotonic()
             try:
                 raw = ws.recv()
             except websocket.WebSocketTimeoutException:

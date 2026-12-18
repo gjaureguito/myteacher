@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__.'/dialogue_supervisor_test.php';
-require ROOT.'/src/dialogue_live_observation.php';
+require_once ROOT.'/src/dialogue_live_observation.php';
 $x=dialogue_voice_reserve(3,300);
 dialogue_provider_bind(3,$x['id'],'call_observed');
 $t=time();

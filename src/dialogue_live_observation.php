@@ -27,3 +27,19 @@ function dialogue_observed_seconds(string $id):int {
     dialogue_billing_schema();
     return (int)q_val('SELECT COALESCE(MAX(active_seconds),0) FROM dialogue_live_observation WHERE reservation_id=?',[$id]);
 }
+
+/** Sideband liveness is separate from billable connection observations. */
+function dialogue_student_presence_schema():void {
+    $engine=db_is_sqlite()?'':' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
+    db()->exec("CREATE TABLE IF NOT EXISTS dialogue_sideband_presence (
+        reservation_id VARCHAR(48) PRIMARY KEY, seen_at BIGINT NOT NULL
+    )$engine");
+}
+function dialogue_sideband_pulse(string $providerId):void {
+    dialogue_student_presence_schema();
+    $row=q_one("SELECT r.id FROM dialogue_provider_sessions p JOIN dialogue_voice_reservations r ON HEX(r.id)=HEX(p.reservation_id) WHERE p.provider_id=? AND r.state='reserved' AND p.stop_requested_at IS NULL",[$providerId]);
+    if(!$row)return;
+    $insert=db_is_sqlite()?'INSERT OR IGNORE':'INSERT IGNORE';
+    q("$insert INTO dialogue_sideband_presence(reservation_id,seen_at) VALUES(?,?)",[$row['id'],time()]);
+    q('UPDATE dialogue_sideband_presence SET seen_at=? WHERE reservation_id=?',[time(),$row['id']]);
+}

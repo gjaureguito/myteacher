@@ -178,7 +178,7 @@ try{
     }
     if($action==='status'){
         dialogue_voice_reconcile_expired($uid);
-        $s=q_one("SELECT id,state,deadline FROM dialogue_voice_reservations WHERE user_id=? AND (state='reserved' OR (state='unverified' AND deadline>?)) ORDER BY created_at DESC LIMIT 1",[$uid,time()-120]);
+        $s=q_one("SELECT id,state,deadline FROM dialogue_voice_reservations WHERE user_id=? AND state IN ('reserved','unverified') ORDER BY created_at DESC LIMIT 1",[$uid]);
         $profile=dialogue_learning_profile($uid);
         $latest=null;
         try{dialogue_evidence_schema();
@@ -217,6 +217,8 @@ try{
                     $state=q_val('SELECT state FROM dialogue_voice_reservations WHERE id=? AND user_id=?',[$id,$uid]);
                     if($state==='settled')json_out(['state'=>'settled','balance_seconds'=>dialogue_balance($uid)]);
                 }
+                if($http===404 && dialogue_voice_release_missing_call($uid,$id))
+                    json_out(['state'=>'released_unverified','balance_seconds'=>dialogue_balance($uid)]);
                 error_log('Student voice stop provider HTTP '.$http);
             }catch(Throwable $e){error_log('Student voice stop deferred: '.get_class($e));}
         }
