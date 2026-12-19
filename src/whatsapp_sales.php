@@ -194,7 +194,7 @@ function whatsapp_sales_reply(string $message, ?bool &$matched = null): string
         return 'Para empezar, creá tu cuenta en ' . $register . '. Si ya tenés una, ingresá a ' . $account . ' y consultá tu aula.';
     }
     if (preg_match('/\b(incluye|contenido|unidades|ejercicios|audio|pronunciacion|situaciones|libros|funciona|celular|telefono|gramatica|lectura|escritura|progreso|trabajo|viaje|viajar|que es|informacion|info|me interesa|servicio|aprender ingles|estudiar ingles)\b/u', $text)) {
-        return 'MyTeacher combina estudio autónomo de A1 a C2, gramática en español, ejercicios, audio y seguimiento con conversación guiada por IA cuando está disponible. Mirá una clase de muestra: ' . $demo . '. ¿Querés practicar para trabajo, viaje u otro objetivo?';
+        return 'MyTeacher combina estudio autónomo de A1 a C2, gramática en español, ejercicios, audio y seguimiento con conversación guiada por Emma, profesora de IA, cuando está disponible. Mirá una clase de muestra: ' . $demo . '. ¿Querés practicar para trabajo, viaje u otro objetivo?';
     }
     if (preg_match('/\b(no tengo tiempo|poco tiempo|falta de tiempo|cuando puedo|a mi ritmo|flexible)\b/u', $text)) {
         return 'Podés estudiar a tu ritmo y retomar tu progreso cuando tengas tiempo. Si contás con minutos de conversación, podés distribuirlos entre distintas clases. Conocé una clase en ' . $demo . '.';
