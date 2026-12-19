@@ -67,3 +67,48 @@
 /* Let the browser wrap complete sentences without preserving transcript gaps. */
 #student-voice .sv-study-bubble{white-space:normal;overflow-wrap:anywhere}
 #student-voice .sv-study-mark{display:inline}
+
+/* Classroom: one page scroll, with a compact toolbar above the transcript. */
+#student-voice.sv-academy{width:100%;max-width:1120px;margin-inline:auto}
+#student-voice .sv-academy-hero{padding:14px 22px;margin:0 0 12px;border-radius:14px}
+#student-voice .sv-hero-row h1{font-size:clamp(1.5rem,3vw,2rem);margin:0}
+#student-voice .sv-hero-row p{font-size:.9rem;margin:3px 0 0}
+#student-voice .sv-academy-hero .eyebrow{margin:0 0 3px}
+#student-voice .sv-classroom-grid{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+#student-voice .sv-call-card{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:12px 16px;margin:0}
+#student-voice .sv-teacher{margin:0;gap:8px}
+#student-voice .sv-teacher-avatar{flex-basis:36px;height:36px;border-radius:10px}
+#student-voice .sv-teacher h2{font-size:1.1rem;margin:0}
+#student-voice .sv-teacher p{font-size:.8rem}
+#student-voice .sv-plan-panel{padding:6px 10px;margin:0;border-radius:9px}
+#student-voice .sv-plan-panel p{font-size:.76rem;margin:2px 0}
+#student-voice .sv-plan-panel strong{font-size:.88rem}
+#student-voice .sv-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#student-voice .sv-controls .btn,#student-voice .sv-balance-inline .btn{min-height:36px;padding:7px 10px;font-size:.85rem}
+#student-voice #sv-status,#student-voice #sv-mic-status{font-size:.8rem;margin:0;min-height:0}
+#student-voice .sv-assessment-details,#student-voice .sv-account-tools{font-size:.85rem}
+#student-voice .sv-assessment-details summary{cursor:pointer}
+#student-voice .sv-assessment-details[open],#student-voice #sv-mic-help:not([hidden]){flex-basis:100%}
+#student-voice .sv-balance-inline{margin:0;padding:0;border:0;gap:8px}
+#student-voice .sv-balance-inline .mt-balance-number{font-size:1rem;margin:0}
+#student-voice .sv-academy-link{margin:4px 0 0}
+#student-voice .sv-chat-card{display:flex;flex-direction:column;min-height:0;max-height:none;overflow:visible;margin:0}
+#student-voice .sv-chat-head{padding:14px 18px 8px}
+#student-voice .sv-chat-head h2{font-size:1.35rem;margin:0}
+#student-voice .sv-chat-head .eyebrow{margin:0 0 3px}
+#student-voice .sv-chat-intro{font-size:.88rem}
+#student-voice .sv-translation-controls{padding:8px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+#student-voice .sv-translation-controls small{font-size:.78rem}
+#student-voice .sv-study-legend{padding:0 18px 8px;gap:6px;font-size:.75rem}
+#student-voice .sv-chat-log,#student-voice #sv-history-log{height:auto;min-height:100px;max-height:none;overflow:visible;overscroll-behavior:auto}
+#student-voice .sv-chat-log{padding:14px 18px;gap:12px}
+#student-voice .sv-chat-bubble{font-size:1rem;line-height:1.55;padding:9px 12px;white-space:normal}
+#student-voice .sv-chat-empty{margin:16px auto;font-size:.9rem}
+#student-voice .sv-chat-footnote{padding:8px 18px;font-size:.75rem}
+@media(max-width:640px){
+  #student-voice .sv-academy-hero{padding:12px}
+  #student-voice .sv-hero-row{gap:5px}
+  #student-voice .sv-level-chip{padding:4px 8px;font-size:.75rem}
+  #student-voice .sv-call-card,#student-voice .sv-chat-log,#student-voice .sv-chat-head{padding:12px}
+  #student-voice .sv-chat-bubble{font-size:1rem}
+}
