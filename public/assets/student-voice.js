@@ -7,6 +7,17 @@ const showTranslation=document.getElementById('sv-show-translation');
 let historyEntries=[],translationQueue=Promise.resolve();
 const translationStates=new WeakMap();
 try{showTranslation.checked=localStorage.getItem('myteacher:chat:spanish')==='1';}catch{}
+function appendStudentFeedback(parent,entry){
+    const review=entry.review;
+    if(review?.corrected&&review.corrected!==(review.cleaned||entry.text)){
+        const box=document.createElement('span');box.className='sv-student-corrected';
+        const corrected=document.createElement('span');corrected.className='sv-corrected-sentence';
+        corrected.textContent='Frase corregida: '+review.corrected;box.append(corrected);
+        if(review.reason){const reason=document.createElement('span');reason.className='sv-correction-reason';reason.textContent='Por qué: '+review.reason;box.append(reason);}
+        parent.append(box);
+    }
+    if(review?.uncertain){const note=document.createElement('span');note.className='sv-student-corrected';note.textContent='No se pudo confirmar la transcripción.';parent.append(note);}
+}
 function renderTranslationLines(line,bubble,entry,lines){
     line.replaceChildren();
     for(const pair of lines){
@@ -16,9 +27,7 @@ function renderTranslationLines(line,bubble,entry,lines){
         const es=document.createElement('p');es.className='sv-line-spanish';es.lang='es';es.textContent=pair.translation;
         block.append(en,es);line.append(block);
     }
-    if(entry.role==='student'&&entry.review?.corrected&&entry.review.corrected!==(entry.review.cleaned||entry.text)){
-        const correction=document.createElement('p');correction.className='sv-student-corrected';correction.textContent='Frase corregida: '+entry.review.corrected;line.append(correction);
-    }
+    if(entry.role==='student')appendStudentFeedback(line,entry);
     bubble.hidden=true;line.hidden=false;
 }
 function syncTranslation(bubble,entry,session,retry=false){
@@ -98,8 +107,7 @@ function renderStudyText(bubble,entry){
     bubble.replaceChildren();
     if(entry.role!=='emma'){
         bubble.textContent=entry.review?.cleaned||entry.text;
-        if(entry.review?.corrected&&entry.review.corrected!==(entry.review.cleaned||entry.text)){const line=document.createElement('span');line.className='sv-student-corrected';line.textContent='Frase corregida: '+entry.review.corrected;bubble.append(line);}
-        if(entry.review?.uncertain){const line=document.createElement('span');line.className='sv-student-corrected';line.textContent='Transcripción dudosa';bubble.append(line);}
+        appendStudentFeedback(bubble,entry);
         return;
     }
     const text=String(entry.text||'');
