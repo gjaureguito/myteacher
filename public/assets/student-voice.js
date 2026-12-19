@@ -50,31 +50,55 @@ function playEnglish(text,button){
         window.speechSynthesis.speak(utterance);
     }catch{stopReplay();replayNotice.textContent='No se pudo reproducir la frase en inglés.';replayNotice.hidden=false;}
 }
-function speakerButton(text){
+function speakerButton(getText){
     const button=document.createElement('button');button.type='button';button.className='sv-speaker';
-    button.title='Reproducir en inglés';button.setAttribute('aria-label','Reproducir en inglés: '+text);
+    button.title='Reproducir en inglés';button.setAttribute('aria-label','Reproducir mensaje en inglés');
     button.setAttribute('aria-pressed','false');
     const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
     svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
     const path=document.createElementNS(ns,'path');
     path.setAttribute('d','M3 9v6h4l5 4V5L7 9H3z M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14');
-    svg.append(path);button.append(svg);button.addEventListener('click',()=>playEnglish(text,button));return button;
+    svg.append(path);button.append(svg);button.addEventListener('click',()=>{const text=getText();if(text)playEnglish(text,button);});return button;
 }
-function appendEnglishParts(parent,parts){
+function messagePlayer(text){
+    let selected=null,selectedText='';
+    const bar=document.createElement('span');bar.className='sv-message-player';
+    const button=speakerButton(()=>selectedText||text);
+    const label=document.createElement('span');label.textContent='Escuchar mensaje';
+    bar.append(button,label);
+    function select(element,phrase){
+        if(replay?.button===button)stopReplay();
+        if(selected){selected.classList.remove('is-selected');selected.setAttribute('aria-pressed','false');}
+        if(selected===element){selected=null;selectedText='';}
+        else{selected=element;selectedText=phrase;element.classList.add('is-selected');element.setAttribute('aria-pressed','true');}
+        label.textContent=selected?'Escuchar frase':'Escuchar mensaje';
+        button.setAttribute('aria-label',selected?'Reproducir frase seleccionada':'Reproducir mensaje en inglés');
+    }
+    return {bar,select};
+}
+function appendEnglishParts(parent,parts,player){
     for(const part of parts){
         const raw=part.text,phrase=raw.trimEnd(),space=raw.slice(phrase.length);
         if(!phrase){parent.append(document.createTextNode(raw));continue;}
-        if(part.kind==='normal'){parent.append(document.createTextNode(phrase));}
-        else{const mark=document.createElement('mark');mark.className='sv-study-mark sv-study-'+part.kind;mark.textContent=phrase;parent.append(mark);}
-        parent.append(speakerButton(phrase),document.createTextNode(space));
+        const text=document.createElement('button');text.type='button';text.className='sv-phrase';
+        text.setAttribute('aria-pressed','false');text.title='Seleccionar frase para escuchar';
+        if(part.kind==='normal')text.textContent=phrase;
+        else{const mark=document.createElement('mark');mark.className='sv-study-mark sv-study-'+part.kind;mark.textContent=phrase;text.append(mark);}
+        text.addEventListener('click',()=>player.select(text,phrase));parent.append(text,document.createTextNode(space));
     }
 }
-function appendStudentFeedback(parent,entry){
+function appendStudentFeedback(parent,entry,player){
     const review=entry.review;
     if(review?.corrected&&review.corrected!==(review.cleaned||entry.text)){
         const box=document.createElement('span');box.className='sv-student-corrected';
         const corrected=document.createElement('span');corrected.className='sv-corrected-sentence';
-        corrected.textContent='Frase corregida: '+review.corrected;corrected.append(speakerButton(review.corrected));box.append(corrected);
+        corrected.append(document.createTextNode('Frase corregida: '));
+        if(player){
+            const phrase=document.createElement('button');phrase.type='button';phrase.className='sv-phrase';
+            phrase.textContent=review.corrected;phrase.setAttribute('aria-pressed','false');
+            phrase.addEventListener('click',()=>player.select(phrase,review.corrected));corrected.append(phrase);
+        }else corrected.append(document.createTextNode(review.corrected));
+        box.append(corrected);
         if(review.reason){const reason=document.createElement('span');reason.className='sv-correction-reason';reason.textContent='Por qué: '+review.reason;box.append(reason);}
         parent.append(box);
     }
@@ -82,14 +106,15 @@ function appendStudentFeedback(parent,entry){
 }
 function renderTranslationLines(line,bubble,entry,lines){
     line.replaceChildren();
+    const player=messagePlayer(entry.text);line.append(player.bar);
     for(const pair of lines){
         const block=document.createElement('div');block.className='sv-translation-pair';
         const en=document.createElement('p');en.className='sv-line-original';en.lang='en';
-        renderStudyText(en,{role:entry.role,text:pair.source});
+        renderStudyText(en,{role:entry.role,text:pair.source},player);
         const es=document.createElement('p');es.className='sv-line-spanish';es.lang='es';es.textContent=pair.translation;
         block.append(en,es);line.append(block);
     }
-    if(entry.role==='student')appendStudentFeedback(line,entry);
+    if(entry.role==='student')appendStudentFeedback(line,entry,player);
     bubble.hidden=true;line.hidden=false;
 }
 function syncTranslation(bubble,entry,session,retry=false){
@@ -165,14 +190,15 @@ function sendPendingOnExit(){if(!transcriptSession||!dirtyEntries.size)return;co
 setInterval(flushTranscript,3000);
 async function loadNotebook(){const selected=historySelect.value;try{const result=await request({action:'transcript_list'});historySelect.replaceChildren(new Option('Elegí una conversación',''));for(const row of result.conversations){const stamp=new Date(Number(row.created_at)*1000);historySelect.add(new Option((row.topic||'Tema sin identificar')+' · '+stamp.toLocaleString('es-AR')+' · '+row.messages+' mensajes',row.id));}if([...historySelect.options].some(o=>o.value===selected))historySelect.value=selected;historyStatus.textContent=result.conversations.length?'':'Todavía no hay conversaciones guardadas.';}catch(e){historyStatus.textContent='No se pudo consultar el cuaderno.';}}
 // Render spoken pedagogical cues safely; the original transcript remains in MySQL.
-function renderStudyText(bubble,entry){
+function renderStudyText(bubble,entry,sharedPlayer=null){
     bubble.replaceChildren();
     const text=String(entry.role==='student'?(entry.review?.cleaned||entry.text||''):(entry.text||''));
+    if(entry.complete===false){bubble.textContent=text;return;}
+    const player=sharedPlayer||messagePlayer(text);
+    if(!sharedPlayer&&text.trim())bubble.append(player.bar);
     const parts=globalThis.StudentStudyFormat?.format(text,entry.review?.segments)||[{text,kind:'normal'}];
-    // Wait for the final transcript before offering playback.
-    if(entry.complete===false)bubble.textContent=text;
-    else appendEnglishParts(bubble,parts);
-    if(entry.role==='student')appendStudentFeedback(bubble,entry);
+    appendEnglishParts(bubble,parts,player);
+    if(entry.role==='student')appendStudentFeedback(bubble,entry,player);
 }
 let reviewQueue=[],reviewWorking=false;
 function enqueueReview(entry){if(!transcriptSession||!entry||!entry.text.trim())return;reviewQueue.push({session:transcriptSession,key:entry.key,revision:entry.revision,attempts:0});processReviews();}
