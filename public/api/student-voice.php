@@ -192,7 +192,11 @@ try{
         $latest=q_one("SELECT r.id,r.state,j.state AS job_state FROM dialogue_voice_reservations r LEFT JOIN dialogue_assessment_jobs j ON HEX(j.reservation_id)=HEX(r.id) WHERE r.user_id=? AND r.reserved_seconds=300 ORDER BY r.created_at DESC LIMIT 1",[$uid]);
         }catch(Throwable $e){error_log('Assessment status diagnostic: '.get_class($e).' code='.$e->getCode().' '.substr(preg_replace('/[\r\n]+/',' ',$e->getMessage()),0,350));}
         $assessmentState=$profile?'ready':(!$latest?'not_started':($latest['state']!=='settled'?'in_progress':($latest['job_state']??'pending')));
-        json_out(['assessment'=>$profile,'assessment_state'=>$assessmentState,'enabled'=>DIALOGUE_STUDENT_VOICE_READY&&DIALOGUE_METER_READY&&env('DIALOGUE_VOICE_ENABLED','0')==='1'&&dialogue_supervisor_healthy(),'balance_seconds'=>dialogue_balance($uid),'session'=>$s?:null,'observed_seconds'=>$s?dialogue_observed_seconds($s['id']):0,'plan'=>dialogue_learning_plan($uid)]);
+        $availability='ready';
+        if(!DIALOGUE_STUDENT_VOICE_READY||!DIALOGUE_METER_READY||env('DIALOGUE_VOICE_ENABLED','0')!=='1')$availability='disabled';
+        elseif(!env('OPENAI_API_KEY'))$availability='credentials';
+        elseif(!dialogue_supervisor_healthy())$availability='supervisor';
+        json_out(['availability'=>$availability,'assessment'=>$profile,'assessment_state'=>$assessmentState,'enabled'=>$availability==='ready','balance_seconds'=>dialogue_balance($uid),'session'=>$s?:null,'observed_seconds'=>$s?dialogue_observed_seconds($s['id']):0,'plan'=>dialogue_learning_plan($uid)]);
     }
     if($action==='heartbeat'){
         $id=$body['id']??null;
