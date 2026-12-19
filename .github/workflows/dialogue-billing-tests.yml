@@ -4,6 +4,10 @@ on:
     branches: [main, dialogue-hour-billing]
   pull_request:
     paths:
+      - 'src/views/layout_top.php'
+      - 'src/views/clases_ia.php'
+      - 'public/clases-ia.php'
+      - 'public/assets/images/myteacher-conversacion-preview-v1.png'
       - 'src/whatsapp_sales.php'
       - 'src/twilio_sales.php'
       - 'tests/twilio-sales.php'
@@ -83,3 +87,9 @@ jobs:
           php -l src/whatsapp_sales.php
           php -l src/twilio_sales.php
           php tests/twilio-sales.php
+      - name: WhatsApp preview checks
+        run: |
+          php -l src/views/layout_top.php
+          php -l src/views/clases_ia.php
+          php -l public/clases-ia.php
+          php -r '$s=getimagesize("public/assets/images/myteacher-conversacion-preview-v1.png"); if (!$s || $s[0] !== 1200 || $s[1] !== 630 || $s["mime"] !== "image/png") exit(1);'

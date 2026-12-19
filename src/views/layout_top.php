@@ -3,16 +3,18 @@ $u = current_user();
 $flashes = take_flashes();
 $title = ($pageTitle ? $pageTitle . ' — ' : '') . app_name();
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-$publicPage = in_array($path, ['/', '/index.php', '/terms.php', '/privacy.php', '/program.php', '/library.php', '/reading.php', '/situations.php'], true);
+$publicPage = in_array($path, ['/', '/index.php', '/terms.php', '/privacy.php', '/program.php', '/library.php', '/reading.php', '/situations.php', '/clases-ia.php'], true);
 if (http_response_code() >= 400) $publicPage = false;
 $canonical = app_url($path === '/index.php' ? '/' : $path);
 if ($path === '/reading.php') $canonical .= '?slug=' . rawurlencode((string) ($_GET['slug'] ?? ''));
 $description = match ($path) {
+    '/clases-ia.php' => 'Conversá en inglés con Emma, profesora virtual de MyTeacher. Practicá con voz, correcciones y traducción opcional.',
     '/library.php' => 'Lecturas originales en inglés, con audio, comprensión, explicaciones y escritura guiada. Explorá muestras A1–C2 sin registrarte.',
     '/program.php' => 'Explorá el programa de InglésPro: objetivos de uso, unidades publicadas y talleres de lectura y escritura de A1 a C2.',
     '/reading.php' => $lab['goal'] ?? 'Leé, escuchá, comprendé y escribí en inglés con un taller de práctica autónoma.',
     default => 'Clases particulares de inglés con inteligencia artificial. Conversaciones guiadas, correcciones y seguimiento personal en MyTeacher.',
 };
+$socialImage = $path === '/clases-ia.php' ? '/assets/images/myteacher-conversacion-preview-v1.png' : '/assets/images/og-myteacher-1200x630.png';
 ?><!doctype html>
 <html lang="es-AR">
 <head>
@@ -25,15 +27,15 @@ $description = match ($path) {
 <link rel="canonical" href="<?= e($canonical) ?>">
 <meta property="og:title" content="<?= e($title) ?>">
 <meta property="og:description" content="<?= e($description) ?>">
-<meta property="og:image" content="<?= e(app_url('/assets/images/og-myteacher-1200x630.png')) ?>">
-<meta property="og:image:secure_url" content="<?= e(app_url('/assets/images/og-myteacher-1200x630.png')) ?>">
+<meta property="og:image" content="<?= e(app_url($socialImage)) ?>">
+<meta property="og:image:secure_url" content="<?= e(app_url($socialImage)) ?>">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MyTeacher, escuela digital de inglés: Inglés para pensar, conectar y crecer.">
+<meta property="og:image:alt" content="<?= e($path === '/clases-ia.php' ? 'MyTeacher: conversación en inglés con Emma' : 'MyTeacher, escuela digital de inglés') ?>">
 <meta property="og:site_name" content="MyTeacher">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="<?= e(app_url('/assets/images/og-myteacher-1200x630.png')) ?>">
+<meta name="twitter:image" content="<?= e(app_url($socialImage)) ?>">
 <meta property="og:type" content="website">
 <meta property="og:url" content="<?= e($canonical) ?>">
 <meta property="og:locale" content="es_AR">

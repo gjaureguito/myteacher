@@ -146,7 +146,7 @@ function myteacher_sales_catalog(bool $available): string
     $minutes = intdiv(DIALOGUE_PACK_SECONDS, 60);
     $dialogue = $available
         ? "Las recargas de conversación están habilitadas. Son {$minutes} minutos por {$price} ARS en un pago único, sin suscripción. Recargas: " . app_url('dialogue-checkout.php') . '.'
-        : 'Las recargas de conversación no están habilitadas para la venta en este momento. Consultá el aula en ' . app_url('profesor.php') . '.';
+        : 'Las recargas de conversación no están habilitadas para la venta en este momento. Consultá el aula en ' . app_url('clases-ia.php') . '.';
     return 'MyTeacher ofrece estudio autónomo de inglés de A1 a C2, con gramática en español, vocabulario, ejercicios explicados, lectura, escritura, audio y seguimiento. '
         . 'También ofrece conversación guiada por Emma, profesora de inteligencia artificial, con voz, correcciones y transcripción con traducción opcional, según disponibilidad y saldo de la cuenta. No hay profesor humano ni certificación oficial del dominio del idioma. '
         . $dialogue . ' Registro: ' . app_url('register.php') . '. Clase de muestra: ' . app_url('library.php') . '. Programa: ' . app_url('program.php') . '.';
@@ -159,7 +159,7 @@ function whatsapp_sales_reply(string $message, ?bool &$matched = null): string
     $matched = true;
     $register = app_url('register.php');
     $account = app_url('account.php');
-    $class = app_url('profesor.php');
+    $class = app_url('clases-ia.php');
     $demo = app_url('library.php');
     $available = myteacher_sales_dialogue_available();
     require_once ROOT . '/src/dialogue_billing.php';
