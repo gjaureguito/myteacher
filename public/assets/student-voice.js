@@ -405,7 +405,35 @@ function displayAssessment(r){
     const messages={not_started:'Conversá con Emma durante 5 minutos para conocer tu nivel.',in_progress:'Evaluación en curso. El resultado se mostrará después de finalizar.',pending:'Procesando tu evaluación. No es necesario repetirla mientras se analiza.',failed:'No se pudo procesar todavía. El sistema reintentará.',insufficient:'No hubo suficientes respuestas para estimar tu nivel. Podés realizar otra evaluación.'};
     feedback.textContent=messages[r.assessment_state]||messages.not_started;
 }
-async function refresh(){const r=await request({action:'status'});balance.textContent=Math.floor(r.balance_seconds/60)+' min '+(r.balance_seconds%60)+' s';if(r.plan)duration.value=String(r.plan.seconds);displayAssessment(r);const previousPending=pendingId;pendingId=r.session?.id||null;stop.disabled=busy||(!id&&!pendingId);stop.textContent=!pc&&pendingId?'Reintentar finalización':'Finalizar conversación';if(r.session?.id&&transcriptSession!==r.session.id)restoreTranscript(r.session.id);if(r.session?.state==='unverified'&&!pc&&!busy)say('El cierre sigue pendiente de confirmación. Podés reintentar la finalización.');else if(r.session&&!pc&&!busy)say(autoCloseMessage?'Conversación cerrada por inactividad en tu dispositivo. Confirmación del servidor pendiente.':'Hay una conversación pendiente. Presioná Reintentar finalización.');else if(!busy&&!pc){if(!r.enabled)say('El servicio de voz no está disponible en este momento.');else if(r.balance_seconds<Number(duration.value))say('No hay minutos suficientes para esta clase.');else if(autoCloseMessage)say(autoCloseMessage);else if(previousPending)say('La sesión anterior fue liberada. Ya podés iniciar una conversación.');}start.disabled=busy||!!pc||!r.enabled||!!r.session||r.balance_seconds<Number(duration.value);return r;}
+let lastVoiceStatus=null;
+function voiceStatusMessage(r){
+    if(r.session)return 'Hay una conversación pendiente. Podés finalizarla o reintentar su cierre.';
+    if(!r.enabled){
+        if(r.availability==='supervisor')return 'El supervisor de voz no está disponible. Intentá nuevamente más tarde.';
+        if(r.availability==='credentials')return 'El servicio de voz necesita configuración del administrador.';
+        return 'El aula de voz todavía no está habilitada. Consultá al administrador.';
+    }
+    if(r.balance_seconds<Number(duration.value))return 'Saldo insuficiente: necesitás '+Math.ceil(Number(duration.value)/60)+' min para esta clase.';
+    return 'Listo para iniciar conversación.';
+}
+async function refresh(){
+    const r=await request({action:'status'});lastVoiceStatus=r;
+    balance.textContent=Math.floor(r.balance_seconds/60)+' min '+(r.balance_seconds%60)+' s';
+    if(r.plan)duration.value=String(r.plan.seconds);displayAssessment(r);
+    const previousPending=pendingId;pendingId=r.session?.id||null;
+    stop.disabled=busy||(!id&&!pendingId);
+    stop.textContent=!pc&&pendingId?'Reintentar finalización':'Finalizar conversación';
+    if(r.session?.id&&transcriptSession!==r.session.id)restoreTranscript(r.session.id);
+    if(!busy&&!pc){
+        if(r.session?.state==='unverified')say('El cierre sigue pendiente de confirmación. Podés reintentar la finalización.');
+        else if(autoCloseMessage&&!r.session)say(autoCloseMessage);
+        else if(previousPending&&!r.session)say('La sesión anterior fue liberada. '+voiceStatusMessage(r));
+        else say(voiceStatusMessage(r));
+    }
+    // Keep the idle button available to explain or recheck a blocked start.
+    start.disabled=busy||!!pc||!!r.session;
+    return r;
+}
 async function finish(reason){
     if(busy)return;
     if(reason==='inactivity')autoCloseMessage='Conversación finalizada por 5 minutos sin respuesta del alumno.';
@@ -426,10 +454,16 @@ async function finish(reason){
     }catch(e){id=null;say('No se confirmó el cierre. Podés reintentar la finalización.');}
     finally{busy=false;mic.disabled=false;try{await refresh();}catch(e){stop.disabled=!target;pendingId=target;start.disabled=true;}}
 }
-start.addEventListener('click',async()=>{if(busy||micBusy||pc)return;autoCloseMessage='';busy=true;start.disabled=true;stop.disabled=true;mic.disabled=true;try{
+start.addEventListener('click',async()=>{if(busy||micBusy||pc)return;
+if(!lastVoiceStatus||!lastVoiceStatus.enabled||lastVoiceStatus.session||lastVoiceStatus.balance_seconds<Number(duration.value)){
+    try{const state=await refresh();say(voiceStatusMessage(state));}
+    catch(e){say(e.message||'No se pudo consultar el estado del aula.');}
+    return;
+}
+autoCloseMessage='';busy=true;start.disabled=true;stop.disabled=true;mic.disabled=true;try{
 // Request from the original user gesture, before awaiting server calls.
 stream=await getMic();micState('Micrófono conectado.');
-const state=await refresh();if(!state.enabled||state.session||state.balance_seconds<Number(duration.value))throw Error('No hay saldo suficiente o hay una sesión pendiente.');
+const state=await refresh();if(!state.enabled||state.session||state.balance_seconds<Number(duration.value))throw Error(voiceStatusMessage(state));
 say('Conectando con Emma…');pc=new RTCPeerConnection();for(const t of stream.getTracks())pc.addTrack(t,stream);
 pc.ontrack=e=>{audio.srcObject=e.streams[0]||new MediaStream([e.track]);audio.play().catch(()=>{});};
 resetGate();const channel=pc.createDataChannel('oai-events');dialogueChannel=channel;channel.onmessage=e=>handleRealtimeEvent(e.data);channel.onopen=()=>{if(channel.readyState==='open'){responseActive=true;channel.send(JSON.stringify({type:'response.create'}));}};
@@ -438,10 +472,10 @@ await new Promise(resolve=>{if(pc.iceGatheringState==='complete')return resolve(
 const result=await request({action:'start',seconds:Number(duration.value),sdp:pc.localDescription.sdp});id=result.id;resetTranscript(id);
 await pc.setRemoteDescription({type:'answer',sdp:result.sdp});
 monitorIdle();deadlineTimer=setTimeout(()=>finish('deadline'),Math.max(0,result.deadline*1000-Date.now()));stop.disabled=false;say('Esperando conexión de audio con Emma…');pc.onconnectionstatechange=()=>{if(!pc)return;if(pc.connectionState==='connected'){say('Conversación iniciada.');monitorMeter();}else if(pc.connectionState==='failed'){say('No se pudo establecer la conexión de audio.');finish();}};if(pc.connectionState==='connected'){say('Conversación iniciada.');monitorMeter();}
-}catch(e){cleanup();if(id){try{await request({action:'stop',id});}catch(ignored){}id=null;}if(['NotAllowedError','PermissionDeniedError','SecurityError','NotReadableError','TrackStartError','AbortError','NotFoundError','NotSupportedError'].includes(e.name)){micState(micError(e),true);mic.textContent='Reintentar micrófono';say('No se inició la clase. Revisá el micrófono.');}else say(e.message||'No se pudo iniciar la conversación.');}finally{busy=false;mic.disabled=!!pc;try{await refresh();}catch(e){start.disabled=true;}}});
+}catch(e){cleanup();if(id){try{await request({action:'stop',id});}catch(ignored){}id=null;}if(['NotAllowedError','PermissionDeniedError','SecurityError','NotReadableError','TrackStartError','AbortError','NotFoundError','NotSupportedError'].includes(e.name)){micState(micError(e),true);mic.textContent='Reintentar micrófono';say('No se inició la clase. Revisá el micrófono.');}else say(e.message||'No se pudo iniciar la conversación.');}finally{busy=false;mic.disabled=!!pc;try{await refresh();}catch(e){start.disabled=busy||!!pc||!!pendingId;}}});
 stop.addEventListener('click',finish);duration.addEventListener('change',()=>refresh().catch(()=>{start.disabled=true;}));
 window.addEventListener('pagehide',()=>{sendPendingOnExit();cleanup();if(id)fetch('/api/student-voice.php',{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json','X-CSRF-Token':root.dataset.csrf},body:JSON.stringify({action:'stop',id})}).catch(()=>{});});
 let statusChecking=false;
-async function updateIdleStatus(){if(statusChecking||busy||pc||document.visibilityState==='hidden')return;statusChecking=true;try{await refresh();}catch(e){start.disabled=true;say('No se pudo consultar el estado del aula. Volvé a intentarlo.');}finally{statusChecking=false;}}
+async function updateIdleStatus(){if(statusChecking||busy||pc||document.visibilityState==='hidden')return;statusChecking=true;try{await refresh();}catch(e){lastVoiceStatus=null;start.disabled=busy||!!pc||!!pendingId;say('No se pudo consultar el estado del aula. Tocá Iniciar para reintentar.');}finally{statusChecking=false;}}
 window.addEventListener('focus',updateIdleStatus);document.addEventListener('visibilitychange',updateIdleStatus);setInterval(updateIdleStatus,4000);updateIdleStatus();
 })();
