@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="/assets/student-voice.css?v=10">
+<link rel="stylesheet" href="/assets/student-voice.css?v=11">
 <section class="wrap page professor-page mt-live-access sv-academy" id="student-voice" data-enabled="<?= $enabled?'1':'0' ?>" data-csrf="<?= e(csrf_token()) ?>">
 <style>
 /* Classroom layout: prioritize the live transcript over call controls. */
@@ -59,7 +59,7 @@
     </div>
   </article>
   <section class="mt-access-card sv-chat-card" aria-labelledby="sv-chat-heading">
-    <div class="sv-chat-head"><div><p class="eyebrow">CONVERSACIÓN EN INGLÉS</p><h2 id="sv-chat-heading">Emma y vos</h2><p class="sv-chat-intro">Escuchá a Emma y respondé en voz alta. La transcripción aparece aquí mientras conversan; no se guarda audio.</p></div></div>
+    <div class="sv-chat-head"><div><p class="eyebrow">CONVERSACIÓN EN INGLÉS</p><h2 id="sv-chat-heading">Emma y vos</h2><p class="sv-chat-intro">Escuchá a Emma y respondé en voz alta. La transcripción aparece aquí mientras conversan; no se guarda audio. Seleccioná una frase y tocá el parlante para escucharla.</p></div></div>
     <div class="sv-translation-controls"><label><input type="checkbox" id="sv-show-translation"> Mostrar traducción al español</label><small>Cada frase en inglés aparece seguida de su traducción al español. La voz de Emma permanece en inglés.</small></div>
     <div class="sv-study-legend" aria-label="Colores de estudio"><mark class="sv-study-theory">Teoría gramatical</mark><mark class="sv-study-example">Ejemplos</mark><mark class="sv-study-correction">Correcciones</mark><mark class="sv-study-concept">Conceptos clave</mark></div>
     <div id="sv-transcript" class="sv-chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Transcripción de la conversación">
@@ -81,5 +81,5 @@
 </details>
 </section>
 <script src="/assets/student-study-format.js?v=1" defer></script>
-<script src="/assets/student-voice.js?v=25" defer></script>
+<script src="/assets/student-voice.js?v=26" defer></script>
 <script src="/assets/student-study-report.js?v=1" defer></script>
