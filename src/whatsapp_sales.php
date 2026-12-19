@@ -127,70 +127,81 @@ function whatsapp_sales_spam_reason(int $threadId, string $message): ?string
     return $repeats >= 3 ? 'mensaje repetido en ráfaga' : null;
 }
 
-/** Responde como asesor comercial: presenta el valor, despeja dudas y ofrece un próximo paso concreto. */
-function whatsapp_sales_reply(string $message): string
+/** La oferta de conversación depende de las mismas condiciones del checkout. */
+function myteacher_sales_dialogue_available(): bool
 {
-    $text = whatsapp_sales_normalize($message);
-    $home = app_url();
+    try {
+        require_once ROOT . '/src/mercadopago.php';
+        require_once ROOT . '/src/contract.php';
+        return dialogue_sales_enabled() && legal_provider_ready();
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
+function myteacher_sales_catalog(bool $available): string
+{
+    require_once ROOT . '/src/dialogue_billing.php';
+    $price = chr(36) . number_format(DIALOGUE_PACK_ARS, 0, ',', '.');
+    $minutes = intdiv(DIALOGUE_PACK_SECONDS, 60);
+    $dialogue = $available
+        ? "Las recargas de conversación están habilitadas. Son {$minutes} minutos por {$price} ARS en un pago único, sin suscripción. Recargas: " . app_url('dialogue-checkout.php') . '.'
+        : 'Las recargas de conversación no están habilitadas para la venta en este momento. Consultá el aula en ' . app_url('profesor.php') . '.';
+    return 'MyTeacher ofrece estudio autónomo de inglés de A1 a C2, con gramática en español, vocabulario, ejercicios explicados, lectura, escritura, audio y seguimiento. '
+        . 'También ofrece conversación guiada por Emma, profesora de inteligencia artificial, con voz, correcciones y transcripción con traducción opcional, según disponibilidad y saldo de la cuenta. No hay profesor humano ni certificación oficial del dominio del idioma. '
+        . $dialogue . ' Registro: ' . app_url('register.php') . '. Clase de muestra: ' . app_url('library.php') . '. Programa: ' . app_url('program.php') . '.';
+}
+
+/** Responde consultas frecuentes con información de la oferta vigente. */
+function whatsapp_sales_reply(string $message, ?bool &$matched = null): string
+{
+    $text = trim(whatsapp_sales_normalize($message));
+    $matched = true;
     $register = app_url('register.php');
-    $checkout = app_url('checkout.php?kind=subscription');
     $account = app_url('account.php');
-    $reset = app_url('forgot.php');
-    $price = money_ars(plan_price());
-
-    // Una solicitud explícita de contratación debe llevar al recorrido real de pago.
-    // El checkout pide iniciar sesión, muestra el contrato y deja que el cliente confirme en Mercado Pago.
-    if (preg_match('/\b(quiero pagar|quiero contratar|quiero suscribirme|quiero el plan|como pago|como contratar|donde pago|llevarme a pagar|contratar ahora|pagar ahora|me anoto|me inscribo|ya quiero empezar|quiero empezar pagando)\b/u', $text)) {
-        return "¡Buenísimo! MyTeacher Completo cuesta {$price} ARS por mes. Desde acá podés revisar el contrato y seguir a Mercado Pago: {$checkout} Si todavía no tenés cuenta, registrate; al terminar, volverás a esta contratación. Antes de cualquier cobro vas a ver las condiciones y confirmar el pago.";
-    }
-
-    if (preg_match('/\b(cancelar|darme de baja|baja|renovar|renovacion)\b/u', $text)) {
-        return "Para gestionar tu suscripción, iniciá sesión y entrá en Mi cuenta: {$account} La prueba gratuita termina sin cobro automático. Si cancelás un período ya pagado, conservás el acceso hasta su vencimiento.";
-    }
+    $class = app_url('profesor.php');
+    $demo = app_url('library.php');
+    $available = myteacher_sales_dialogue_available();
+    require_once ROOT . '/src/dialogue_billing.php';
+    $price = chr(36) . number_format(DIALOGUE_PACK_ARS, 0, ',', '.');
+    $minutes = intdiv(DIALOGUE_PACK_SECONDS, 60);
+    $offer = $available
+        ? "La recarga de conversación cuesta {$price} ARS por {$minutes} minutos, en un pago único y sin suscripción mensual. Podés distribuir los minutos entre clases. Para revisar las condiciones y pagar con Mercado Pago: " . app_url('dialogue-checkout.php')
+        : 'La venta de recargas de conversación todavía no está habilitada. Podés consultar la disponibilidad en tu aula: ' . $class;
 
     if (preg_match('/\b(contrasena|olvide|recuperar acceso|no puedo ingresar|no puedo entrar|clave)\b/u', $text)) {
-        return "Para recuperar el acceso, seguí las instrucciones de esta página: {$reset} Si todavía no tenés una cuenta, podés crearla acá: {$register}";
+        return 'Para recuperar el acceso, seguí las instrucciones de ' . app_url('forgot.php') . '. No compartas tu contraseña por WhatsApp.';
     }
-
-    if (preg_match('/\b(precio|precios|cuesta|cuestan|valor|pago|pagar|mercado pago|suscripcion|mensual)\b/u', $text)) {
-        return "MyTeacher Completo cuesta {$price} ARS por mes. Podés conocerlo gratis durante 7 días, sin tarjeta ni cobro automático. Si ya querés contratar, revisá las condiciones y seguí a Mercado Pago desde acá: {$checkout} También podés comenzar primero con la prueba gratuita: {$register}";
+    if (preg_match('/\b(certificado|certificacion|certificar|certificados)\b/u', $text)) {
+        return 'MyTeacher organiza el aprendizaje de A1 a C2 y puede registrar la finalización de actividades. No certifica oficialmente el dominio del idioma. Consultá el programa en ' . app_url('program.php') . '.';
     }
-
+    if (preg_match('/\b(cancelar|darme de baja|baja|renovar|renovacion|mensual|suscripcion)\b/u', $text)) {
+        return 'Las recargas de conversación son pagos únicos, sin renovación automática. ' . ($available ? 'Podés revisar las condiciones antes de pagar. ' : 'Actualmente la venta de recargas no está habilitada. ') . 'Para consultar tu cuenta: ' . $account;
+    }
+    if (preg_match('/\b(precio|precios|cuesta|cuestan|valor|pago|pagar|mercado pago|recarga|recargas|contratar|suscribirme)\b/u', $text)) {
+        return $offer;
+    }
+    if (preg_match('/\b(clase|clases|profesor|profesora|particular|en vivo|tutoria|emma|conversacion|hablar|voz)\b/u', $text)) {
+        return 'Podés practicar conversaciones en inglés con Emma, una profesora virtual con IA. Te ofrece correcciones y una transcripción con traducción opcional. La clase depende de la disponibilidad del servicio y del saldo de tu cuenta. Entrá al aula: ' . $class . '.';
+    }
     if (preg_match('/\b(gratis|prueba|probar|7 dias|siete dias|sin tarjeta)\b/u', $text)) {
-        return "Probá MyTeacher gratis durante 7 días con acceso completo a los seis niveles A1–C2, ejercicios, situaciones con audio y seguimiento de tu avance. No necesitás tarjeta y no se inicia ningún cobro automático. Empezá creando tu cuenta: {$register} ¿Querés arrancar desde cero o ya estudiaste inglés antes?";
+        return 'Podés probar el estudio autónomo durante 7 días sin tarjeta ni cobro automático. La conversación con Emma depende de la disponibilidad y del saldo de la cuenta. Creá tu cuenta en ' . $register . '.';
     }
-
-    if (preg_match('/\b(empezar|comenzar|registr|crear cuenta|inscrib|ingresar|entrar)\b/u', $text)) {
-        return "¡Demos el primer paso! Creá tu cuenta gratis en un minuto. Podés comenzar en A1 o hacer el test orientativo; los 7 días de acceso completo no requieren tarjeta: {$register} Si ya tenés cuenta, decime y te paso la contratación.";
-    }
-
     if (preg_match('/\b(nivel|a1|a2|b1|b2|c1|c2|principiante|intermedio|avanzado|test)\b/u', $text)) {
-        return "El programa organiza la práctica en seis niveles, de A1 a C2. Si estás empezando, A1 te da una base guiada; si ya tenés experiencia, el test orientativo te ayuda a elegir por dónde seguir: " . app_url('placement.php') . " El test orienta, no certifica el dominio del idioma. Podés probar todo gratis por 7 días: {$register}";
+        return 'Hay seis niveles, de A1 a C2. El test orientativo te ayuda a elegir por dónde empezar: ' . app_url('placement.php') . '. No reemplaza una certificación oficial.';
     }
-
-    if (preg_match('/\b(clase|clases|profesor|profesora|particular|en vivo|tutoria)\b/u', $text)) {
-        return "MyTeacher es para estudiar a tu ritmo, no ofrece clases en vivo ni profesor particular. Tenés explicaciones de gramática en castellano, práctica en inglés, actividades con audio, lectura y escritura, ejercicios con devolución explicada y progreso guardado. Mirá una clase real sin registrarte: " . app_url('library.php') . " ¿Querés probarla?";
+    if (preg_match('/\b(empezar|comenzar|registrar|registrarme|registrarse|registro|crear cuenta|inscribirme|inscripcion|ingresar|entrar)\b/u', $text)) {
+        return 'Para empezar, creá tu cuenta en ' . $register . '. Si ya tenés una, ingresá a ' . $account . ' y consultá tu aula.';
     }
-
-    if (preg_match('/\b(certificado|certificacion|certificar)\b/u', $text)) {
-        return "Los niveles A1–C2 organizan el recorrido de práctica; MyTeacher no es una certificación oficial del dominio del idioma. Podés ver el programa completo acá: " . app_url('program.php') . " Si buscás fortalecer tu inglés con práctica guiada, podés probar la plataforma durante 7 días: {$register}";
+    if (preg_match('/\b(incluye|contenido|unidades|ejercicios|audio|pronunciacion|situaciones|libros|funciona|celular|telefono|gramatica|lectura|escritura|progreso|trabajo|viaje|viajar|que es|informacion|info|me interesa|servicio|aprender ingles|estudiar ingles)\b/u', $text)) {
+        return 'MyTeacher combina estudio autónomo de A1 a C2, gramática en español, ejercicios, audio y seguimiento con conversación guiada por IA cuando está disponible. Mirá una clase de muestra: ' . $demo . '. ¿Querés practicar para trabajo, viaje u otro objetivo?';
     }
-
-    if (preg_match('/\b(que es|en que consiste|como funciona|que incluye|que ofrece|informacion|info|me interesa|servicio|aprender ingles|estudiar ingles|vi el anuncio|publicidad)\b/u', $text)) {
-        return "MyTeacher es una plataforma online para aprender inglés a tu ritmo, desde el celular o la computadora. Incluye seis niveles A1–C2, explicaciones de gramática en castellano, vocabulario, ejercicios autocorregibles con explicación, lectura y escritura, comprensión auditiva y pronunciación en navegadores compatibles, diálogos y situaciones con audio, libros de estudio, talleres y seguimiento de tu progreso. No son clases en vivo ni incluye profesor particular. Mirá una clase real sin registrarte: " . app_url('library.php') . "; o probá el acceso completo gratis por 7 días, sin tarjeta: {$register} ¿Qué te gustaría lograr con tu inglés?";
-    }
-
-    if (preg_match('/\b(incluye|contenido|unidades|ejercicios|audio|pronunciacion|situaciones|libros|talleres|funciona|celular|telefono|gramatica|lectura|escritura|progreso|trabajo|viaje|viajar)\b/u', $text)) {
-        return "Vas a encontrar teoría gramatical en castellano, ejemplos, vocabulario, ejercicios con explicaciones, situaciones de la vida diaria, viajes y trabajo con diálogo y audio, lectura, escritura, pronunciación y seguimiento del progreso. Estudiás a tu ritmo desde el celular o la computadora: " . app_url('program.php') . " Podés probar el recorrido completo durante 7 días: {$register}";
-    }
-
     if (preg_match('/\b(no tengo tiempo|poco tiempo|falta de tiempo|cuando puedo|a mi ritmo|flexible)\b/u', $text)) {
-        return "Podés avanzar cuando tengas un momento: MyTeacher es de estudio autónomo y guarda tu progreso para que retomes después. Hay explicaciones claras, práctica breve y actividades para distintas situaciones. Probalo gratis durante 7 días, sin tarjeta: {$register} ¿Te gustaría empezar con una práctica corta?";
+        return 'Podés estudiar a tu ritmo y retomar tu progreso cuando tengas tiempo. Si contás con minutos de conversación, podés distribuirlos entre distintas clases. Conocé una clase en ' . $demo . '.';
     }
-
     if (preg_match('/\b(hola|buenas|buen dia|buenas tardes|buenas noches|ayuda|menu|opciones)\b/u', $text)) {
-        return "¡Hola! Soy el asistente comercial de MyTeacher 👋 Te cuento qué incluye el programa, te ayudo a elegir un nivel y te paso la prueba gratis, el precio o el enlace para contratar por Mercado Pago. MyTeacher tiene seis niveles A1–C2 y práctica con explicaciones, ejercicios, audio y seguimiento. ¿Qué querés lograr con tu inglés? Para ver la plataforma: {$home}";
+        return '¡Hola! Soy el Asistente de Ventas de MyTeacher. Puedo contarte sobre el programa de inglés, la práctica con Emma, los niveles o las recargas. ¿Qué te gustaría saber?';
     }
-
-    return "Puedo ayudarte a elegir nivel, mostrarte una clase, explicarte el contenido, la prueba gratis de 7 días y el precio de {$price} ARS por mes. Si ya querés contratar, te llevo al checkout seguro de MyTeacher y Mercado Pago: {$checkout} ¿Qué te gustaría resolver con tu inglés?";
+    $matched = false;
+    return 'Soy el Asistente de Ventas de MyTeacher. Puedo ayudarte con los niveles, una clase de muestra, la conversación con Emma y las recargas. ¿Qué te gustaría saber?';
 }
