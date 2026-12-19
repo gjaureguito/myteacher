@@ -145,3 +145,10 @@ html[data-theme=dark] #student-voice .sv-floating-controls .btn-ghost{color:#e5e
   #student-voice .sv-floating-controls .btn{flex:1;min-width:0;padding:8px 6px;font-size:.8rem}
   #student-voice.sv-academy{padding-bottom:90px}
 }
+
+#student-voice .sv-floating-controls{flex-wrap:wrap;max-width:min(440px,calc(100vw - 36px))}
+#student-voice .sv-floating-controls #sv-status{flex:1 0 100%;font-size:.8rem;line-height:1.35;color:inherit;margin:0;min-height:0}
+@media(max-width:760px){
+  #student-voice .sv-floating-controls{max-width:none}
+  #student-voice.sv-academy{padding-bottom:125px}
+}
