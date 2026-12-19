@@ -37,6 +37,8 @@ jobs:
           node --check public/assets/profesor-clase.js
       - name: Isolated ledger tests
         run: |
+          php -l src/dialogue_voice_ledger.php
+          php tests/dialogue_voice_ledger_test.php
           php -l src/dialogue_provider_sessions.php
           php -l src/dialogue_realtime.php
           php -l public/api/student-voice.php

@@ -395,7 +395,7 @@ function displayAssessment(r){
     const placement=p.mode==='placement';
     document.getElementById('sv-plan-label').textContent=placement?'Evaluación de nivel':'Ruta de aprendizaje';
     document.getElementById('sv-plan-title').textContent=placement?'Evaluación inicial obligatoria':'Clase adaptada a tu nivel '+p.level;
-    document.getElementById('sv-plan-duration').textContent='Duración de esta clase · '+Math.floor(p.seconds/60)+' min';
+    document.getElementById('sv-plan-duration').textContent='Tiempo disponible para esta clase · '+Math.floor((p.class_seconds||0)/60)+' min '+((p.class_seconds||0)%60)+' s';
     start.textContent=placement?'Iniciar test de nivel':'Iniciar conversación';
     const chip=root.querySelector('.sv-level-chip');if(chip)chip.textContent=placement?'Evaluación inicial':'Nivel '+p.level+' · Aula privada';
     const title=document.getElementById('sv-assessment-title'),feedback=document.getElementById('sv-assessment-feedback'),goals=document.getElementById('sv-assessment-priorities');
@@ -413,13 +413,13 @@ function voiceStatusMessage(r){
         if(r.availability==='credentials')return 'El servicio de voz necesita configuración del administrador.';
         return 'El aula de voz todavía no está habilitada. Consultá al administrador.';
     }
-    if(r.balance_seconds<Number(duration.value))return 'Saldo insuficiente: necesitás '+Math.ceil(Number(duration.value)/60)+' min para esta clase.';
+    if(r.balance_seconds<=0)return 'No tenés tiempo disponible. Podés consultar tus recargas.';
     return 'Listo para iniciar conversación.';
 }
 async function refresh(){
     const r=await request({action:'status'});lastVoiceStatus=r;
     balance.textContent=Math.floor(r.balance_seconds/60)+' min '+(r.balance_seconds%60)+' s';
-    if(r.plan)duration.value=String(r.plan.seconds);displayAssessment(r);
+    if(r.plan)duration.value=String(r.plan.class_seconds||0);displayAssessment(r);
     const previousPending=pendingId;pendingId=r.session?.id||null;
     stop.disabled=busy||(!id&&!pendingId);
     stop.textContent=!pc&&pendingId?'Reintentar finalización':'Finalizar conversación';
@@ -455,7 +455,7 @@ async function finish(reason){
     finally{busy=false;mic.disabled=false;try{await refresh();}catch(e){stop.disabled=!target;pendingId=target;start.disabled=true;}}
 }
 start.addEventListener('click',async()=>{if(busy||micBusy||pc)return;
-if(!lastVoiceStatus||!lastVoiceStatus.enabled||lastVoiceStatus.session||lastVoiceStatus.balance_seconds<Number(duration.value)){
+if(!lastVoiceStatus||!lastVoiceStatus.enabled||lastVoiceStatus.session||lastVoiceStatus.balance_seconds<=0){
     try{const state=await refresh();say(voiceStatusMessage(state));}
     catch(e){say(e.message||'No se pudo consultar el estado del aula.');}
     return;
@@ -463,7 +463,7 @@ if(!lastVoiceStatus||!lastVoiceStatus.enabled||lastVoiceStatus.session||lastVoic
 autoCloseMessage='';busy=true;start.disabled=true;stop.disabled=true;mic.disabled=true;try{
 // Request from the original user gesture, before awaiting server calls.
 stream=await getMic();micState('Micrófono conectado.');
-const state=await refresh();if(!state.enabled||state.session||state.balance_seconds<Number(duration.value))throw Error(voiceStatusMessage(state));
+const state=await refresh();if(!state.enabled||state.session||state.balance_seconds<=0)throw Error(voiceStatusMessage(state));
 say('Conectando con Emma…');pc=new RTCPeerConnection();for(const t of stream.getTracks())pc.addTrack(t,stream);
 pc.ontrack=e=>{audio.srcObject=e.streams[0]||new MediaStream([e.track]);audio.play().catch(()=>{});};
 resetGate();const channel=pc.createDataChannel('oai-events');dialogueChannel=channel;channel.onmessage=e=>handleRealtimeEvent(e.data);channel.onopen=()=>{if(channel.readyState==='open'){responseActive=true;channel.send(JSON.stringify({type:'response.create'}));}};

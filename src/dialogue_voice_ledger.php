@@ -13,7 +13,7 @@ function dialogue_voice_reconcile_expired(int $uid):void {
 
 /** Internal ledger only. No browser-callable settlement endpoint. */
 function dialogue_voice_reserve(int $uid,int $seconds): array {
-    if($uid<1||!in_array($seconds,[300,900],true))throw new InvalidArgumentException('Invalid voice reservation.');
+    if($uid<1||$seconds<1||$seconds>900)throw new InvalidArgumentException('Invalid voice reservation.');
     dialogue_billing_schema();
     dialogue_voice_reconcile_expired($uid);
     $pdo=db();$pdo->beginTransaction();
