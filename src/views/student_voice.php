@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="/assets/student-voice.css?v=11">
+<link rel="stylesheet" href="/assets/student-voice.css?v=12">
 <section class="wrap page professor-page mt-live-access sv-academy" id="student-voice" data-enabled="<?= $enabled?'1':'0' ?>" data-csrf="<?= e(csrf_token()) ?>">
 <style>
 /* Classroom layout: prioritize the live transcript over call controls. */
@@ -46,8 +46,6 @@
     <p id="sv-status" role="status" aria-live="polite"><?= $enabled?'Prepará tu micrófono para comenzar.':'Consultando disponibilidad del aula…' ?></p>
     <div class="form sv-controls">
       <input type="hidden" id="sv-duration" value="<?= (int)$plan['seconds'] ?>">
-      <button class="btn" type="button" id="sv-start" disabled>Iniciar conversación</button>
-      <button class="btn btn-ghost" type="button" id="sv-stop" disabled>Finalizar conversación</button>
       <p id="sv-mic-status" role="status" aria-live="polite">Al iniciar, el navegador solicitará acceso al micrófono si es necesario.</p>
       <button class="btn btn-ghost" type="button" id="sv-mic">Habilitar micrófono</button>
       <div id="sv-mic-help" hidden><p>Android / Chrome: tocá el icono junto a la dirección web → Permisos → Micrófono → Permitir. Si sigue bloqueado, revisá los permisos de Chrome en Ajustes del celular.</p><p>iPhone / Safari: menú de página → Ajustes del sitio web → Micrófono → Permitir. Volvé al aula: el micrófono se comprobará automáticamente. Si no se detecta el cambio, tocá Reintentar.</p><p>No hace falta recargar la página. La comprobación no consume minutos ni inicia una clase.</p></div>
@@ -67,6 +65,10 @@
     </div>
     <p class="sv-chat-footnote">La transcripción escrita se guarda en tu cuenta para que puedas repasarla. No se almacena audio. Evitá compartir datos personales. <span id="sv-save-status" role="status" aria-live="polite"></span></p>
   </section>
+</div>
+<div class="sv-floating-controls" role="group" aria-label="Controles de conversación">
+  <button class="btn" type="button" id="sv-start" disabled>Iniciar conversación</button>
+  <button class="btn btn-ghost" type="button" id="sv-stop" disabled>Finalizar conversación</button>
 </div>
 <section class="mt-access-card sv-study-report" id="sv-study-report" hidden aria-labelledby="sv-report-title">
   <div class="sv-report-head"><div><p class="eyebrow">MY STUDY NOTES</p><h2 id="sv-report-title">Lesson study report</h2></div><label><input type="checkbox" id="sv-report-translate"> Mostrar traducción al español</label></div>
