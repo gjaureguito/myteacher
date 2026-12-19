@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="/assets/student-voice.css?v=12">
+<link rel="stylesheet" href="/assets/student-voice.css?v=13">
 <section class="wrap page professor-page mt-live-access sv-academy" id="student-voice" data-enabled="<?= $enabled?'1':'0' ?>" data-csrf="<?= e(csrf_token()) ?>">
 <style>
 /* Classroom layout: prioritize the live transcript over call controls. */
@@ -43,7 +43,7 @@
     <details class="sv-assessment-details"><summary>Mi evaluación</summary>
     <div id="sv-assessment" style="padding:14px;margin:12px 0;border:1px solid #b9c9e6;border-radius:10px" role="status" aria-live="polite"><strong id="sv-assessment-title">Evaluación inicial</strong><p id="sv-assessment-feedback"></p><ul id="sv-assessment-priorities"></ul></div>
     </details>
-    <p id="sv-status" role="status" aria-live="polite"><?= $enabled?'Prepará tu micrófono para comenzar.':'Consultando disponibilidad del aula…' ?></p>
+    
     <div class="form sv-controls">
       <input type="hidden" id="sv-duration" value="<?= (int)$plan['seconds'] ?>">
       <p id="sv-mic-status" role="status" aria-live="polite">Al iniciar, el navegador solicitará acceso al micrófono si es necesario.</p>
@@ -67,6 +67,7 @@
   </section>
 </div>
 <div class="sv-floating-controls" role="group" aria-label="Controles de conversación">
+  <p id="sv-status" role="status" aria-live="polite"><?= $enabled?'Prepará tu micrófono para comenzar.':'Consultando disponibilidad del aula…' ?></p>
   <button class="btn" type="button" id="sv-start" disabled>Iniciar conversación</button>
   <button class="btn btn-ghost" type="button" id="sv-stop" disabled>Finalizar conversación</button>
 </div>
@@ -83,5 +84,5 @@
 </details>
 </section>
 <script src="/assets/student-study-format.js?v=1" defer></script>
-<script src="/assets/student-voice.js?v=26" defer></script>
+<script src="/assets/student-voice.js?v=27" defer></script>
 <script src="/assets/student-study-report.js?v=1" defer></script>
