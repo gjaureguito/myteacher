@@ -187,7 +187,7 @@ function whatsapp_sales_reply(string $message, ?bool &$matched = null): string
     if (preg_match('/\b(gratis|prueba|probar|7 dias|siete dias|sin tarjeta)\b/u', $text)) {
         return 'Podés probar el estudio autónomo durante 7 días sin tarjeta ni cobro automático. La conversación con Emma depende de la disponibilidad y del saldo de la cuenta. Creá tu cuenta en ' . $register . '.';
     }
-    if (preg_match('/\b(nivel|a1|a2|b1|b2|c1|c2|principiante|intermedio|avanzado|test)\b/u', $text)) {
+    if (preg_match('/\b(nivel|niveles|a1|a2|b1|b2|c1|c2|principiante|principiantes|intermedio|intermedios|avanzado|avanzados|test)\b/u', $text)) {
         return 'Hay seis niveles, de A1 a C2. El test orientativo te ayuda a elegir por dónde empezar: ' . app_url('placement.php') . '. No reemplaza una certificación oficial.';
     }
     if (preg_match('/\b(empezar|comenzar|registrar|registrarme|registrarse|registro|crear cuenta|inscribirme|inscripcion|ingresar|entrar)\b/u', $text)) {
