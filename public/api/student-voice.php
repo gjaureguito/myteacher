@@ -185,18 +185,21 @@ try{
     }
     if($action==='status'){
         dialogue_voice_reconcile_expired($uid);
-        $s=q_one("SELECT id,state,deadline FROM dialogue_voice_reservations WHERE user_id=? AND state IN ('reserved','unverified') ORDER BY created_at DESC LIMIT 1",[$uid]);
+        $s=q_one("SELECT id,state,deadline,reserved_seconds FROM dialogue_voice_reservations WHERE user_id=? AND state IN ('reserved','unverified') ORDER BY created_at DESC LIMIT 1",[$uid]);
         $profile=dialogue_learning_profile($uid);
         $latest=null;
         try{dialogue_evidence_schema();
-        $latest=q_one("SELECT r.id,r.state,j.state AS job_state FROM dialogue_voice_reservations r LEFT JOIN dialogue_assessment_jobs j ON HEX(j.reservation_id)=HEX(r.id) WHERE r.user_id=? AND r.reserved_seconds=300 ORDER BY r.created_at DESC LIMIT 1",[$uid]);
+        $latest=q_one("SELECT r.id,r.state,j.state AS job_state FROM dialogue_voice_reservations r LEFT JOIN dialogue_assessment_jobs j ON HEX(j.reservation_id)=HEX(r.id) WHERE r.user_id=? AND r.reserved_seconds<=300 ORDER BY r.created_at DESC LIMIT 1",[$uid]);
         }catch(Throwable $e){error_log('Assessment status diagnostic: '.get_class($e).' code='.$e->getCode().' '.substr(preg_replace('/[\r\n]+/',' ',$e->getMessage()),0,350));}
         $assessmentState=$profile?'ready':(!$latest?'not_started':($latest['state']!=='settled'?'in_progress':($latest['job_state']??'pending')));
         $availability='ready';
         if(!DIALOGUE_STUDENT_VOICE_READY||!DIALOGUE_METER_READY||env('DIALOGUE_VOICE_ENABLED','0')!=='1')$availability='disabled';
         elseif(!env('OPENAI_API_KEY'))$availability='credentials';
         elseif(!dialogue_supervisor_healthy())$availability='supervisor';
-        json_out(['availability'=>$availability,'assessment'=>$profile,'assessment_state'=>$assessmentState,'enabled'=>$availability==='ready','balance_seconds'=>dialogue_balance($uid),'session'=>$s?:null,'observed_seconds'=>$s?dialogue_observed_seconds($s['id']):0,'plan'=>dialogue_learning_plan($uid)]);
+        $balance=dialogue_balance($uid);
+        $plan=dialogue_learning_plan($uid);
+        $plan['class_seconds']=$s&&$s['state']==='reserved'?(int)$s['reserved_seconds']:min((int)$plan['seconds'],$balance);
+        json_out(['availability'=>$availability,'assessment'=>$profile,'assessment_state'=>$assessmentState,'enabled'=>$availability==='ready','balance_seconds'=>$balance,'session'=>$s?:null,'observed_seconds'=>$s?dialogue_observed_seconds($s['id']):0,'plan'=>$plan]);
     }
     if($action==='heartbeat'){
         $id=$body['id']??null;
@@ -243,9 +246,9 @@ try{
     if($action!=='start')json_out(['error'=>'Acción inválida.'],400);
     if(!dialogue_supervisor_healthy())json_out(['error'=>'El supervisor de voz no está disponible.'],503);
     $offer=$body['sdp']??null;$seconds=$body['seconds']??null;
-    if(!is_string($offer)||!is_int($seconds)||!in_array($seconds,[300,900],true))json_out(['error'=>'Datos inválidos.'],400);
+    if(!is_string($offer)||!is_int($seconds)||$seconds<1||$seconds>900)json_out(['error'=>'Datos inválidos.'],400);
     $plan=dialogue_learning_plan($uid);
-    if($seconds!==$plan['seconds'])json_out(['error'=>'La duración corresponde a tu ruta de aprendizaje.'],409);
+    if($seconds>(int)$plan['seconds'])json_out(['error'=>'La duración supera la de tu ruta de aprendizaje.'],409);
     $level=$plan['level'];
     json_out(dialogue_realtime_open($uid,$seconds,$level,$offer,
        static fn(string $sdp,array $config):array=>dialogue_realtime_http('create',$sdp,$config),
