@@ -7,12 +7,74 @@ const showTranslation=document.getElementById('sv-show-translation');
 let historyEntries=[],translationQueue=Promise.resolve();
 const translationStates=new WeakMap();
 try{showTranslation.checked=localStorage.getItem('myteacher:chat:spanish')==='1';}catch{}
+// Replay written English with the browser's speech synthesis.
+let replay=null,replaySerial=0;
+const replayNotice=document.createElement('p');
+replayNotice.className='sv-replay-notice';replayNotice.setAttribute('role','status');replayNotice.hidden=true;
+document.querySelector('.sv-chat-head')?.append(replayNotice);
+function stopReplay(){
+    const current=replay;replay=null;replaySerial++;
+    if(!current)return;
+    current.button.setAttribute('aria-pressed','false');current.button.title='Reproducir en inglés';
+    clearTimeout(current.timer);
+    for(const [track,enabled] of current.tracks)if(track.readyState==='live')track.enabled=enabled;
+    try{window.speechSynthesis.cancel();}catch{}
+}
+function playEnglish(text,button){
+    if(replay?.button===button){stopReplay();return;}
+    stopReplay();
+    if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){
+        replayNotice.textContent='Este navegador no permite reproducir texto en voz alta.';replayNotice.hidden=false;return;
+    }
+    replayNotice.hidden=true;
+    try{
+        const utterance=new SpeechSynthesisUtterance(text);
+        utterance.lang='en-US';
+        const voices=window.speechSynthesis.getVoices();
+        const voice=voices.find(v=>/^en[-_]US$/i.test(v.lang))||voices.find(v=>/^en(?:[-_]|$)/i.test(v.lang));
+        if(voice){utterance.voice=voice;utterance.lang=voice.lang;}
+        const tracks=(stream?.getAudioTracks()||[]).map(t=>[t,t.enabled]);
+        for(const [track] of tracks)track.enabled=false;
+        const serial=++replaySerial;
+        replay={button,tracks,utterance,serial};
+        button.setAttribute('aria-pressed','true');button.title='Detener reproducción';
+        const finish=(error)=>{
+            if(replay?.serial!==serial)return;
+            const current=replay;replay=null;clearTimeout(current.timer);
+            current.button.setAttribute('aria-pressed','false');current.button.title='Reproducir en inglés';
+            for(const [track,enabled] of current.tracks)if(track.readyState==='live')track.enabled=enabled;
+            if(error){replayNotice.textContent='No se pudo reproducir la frase. Revisá las voces del navegador e intentá nuevamente.';replayNotice.hidden=false;}
+        };
+        utterance.onend=()=>finish(false);utterance.onerror=()=>finish(true);
+        replay.timer=setTimeout(()=>{if(replay?.serial===serial){stopReplay();replayNotice.textContent='La reproducción se interrumpió. Intentá nuevamente.';replayNotice.hidden=false;}},Math.min(180000,15000+text.length*100));
+        window.speechSynthesis.speak(utterance);
+    }catch{stopReplay();replayNotice.textContent='No se pudo reproducir la frase en inglés.';replayNotice.hidden=false;}
+}
+function speakerButton(text){
+    const button=document.createElement('button');button.type='button';button.className='sv-speaker';
+    button.title='Reproducir en inglés';button.setAttribute('aria-label','Reproducir en inglés: '+text);
+    button.setAttribute('aria-pressed','false');
+    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+    const path=document.createElementNS(ns,'path');
+    path.setAttribute('d','M3 9v6h4l5 4V5L7 9H3z M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14');
+    svg.append(path);button.append(svg);button.addEventListener('click',()=>playEnglish(text,button));return button;
+}
+function appendEnglishParts(parent,parts){
+    for(const part of parts){
+        const raw=part.text,phrase=raw.trimEnd(),space=raw.slice(phrase.length);
+        if(!phrase){parent.append(document.createTextNode(raw));continue;}
+        if(part.kind==='normal'){parent.append(document.createTextNode(phrase));}
+        else{const mark=document.createElement('mark');mark.className='sv-study-mark sv-study-'+part.kind;mark.textContent=phrase;parent.append(mark);}
+        parent.append(speakerButton(phrase),document.createTextNode(space));
+    }
+}
 function appendStudentFeedback(parent,entry){
     const review=entry.review;
     if(review?.corrected&&review.corrected!==(review.cleaned||entry.text)){
         const box=document.createElement('span');box.className='sv-student-corrected';
         const corrected=document.createElement('span');corrected.className='sv-corrected-sentence';
-        corrected.textContent='Frase corregida: '+review.corrected;box.append(corrected);
+        corrected.textContent='Frase corregida: '+review.corrected;corrected.append(speakerButton(review.corrected));box.append(corrected);
         if(review.reason){const reason=document.createElement('span');reason.className='sv-correction-reason';reason.textContent='Por qué: '+review.reason;box.append(reason);}
         parent.append(box);
     }
@@ -105,21 +167,12 @@ async function loadNotebook(){const selected=historySelect.value;try{const resul
 // Render spoken pedagogical cues safely; the original transcript remains in MySQL.
 function renderStudyText(bubble,entry){
     bubble.replaceChildren();
-    if(entry.role!=='emma'){
-        bubble.textContent=entry.review?.cleaned||entry.text;
-        appendStudentFeedback(bubble,entry);
-        return;
-    }
-    const text=String(entry.text||'');
-    const parts=globalThis.StudentStudyFormat?.format(text,entry.review?.segments);
-    if(!parts){bubble.textContent=text;return;}
-    bubble.classList.add('sv-study-bubble');
-    for(const part of parts){
-        if(part.kind==='normal'){bubble.append(document.createTextNode(part.text));continue;}
-        const mark=document.createElement('mark');
-        mark.className='sv-study-mark sv-study-'+part.kind;
-        mark.textContent=part.text;bubble.append(mark);
-    }
+    const text=String(entry.role==='student'?(entry.review?.cleaned||entry.text||''):(entry.text||''));
+    const parts=globalThis.StudentStudyFormat?.format(text,entry.review?.segments)||[{text,kind:'normal'}];
+    // Wait for the final transcript before offering playback.
+    if(entry.complete===false)bubble.textContent=text;
+    else appendEnglishParts(bubble,parts);
+    if(entry.role==='student')appendStudentFeedback(bubble,entry);
 }
 let reviewQueue=[],reviewWorking=false;
 function enqueueReview(entry){if(!transcriptSession||!entry||!entry.text.trim())return;reviewQueue.push({session:transcriptSession,key:entry.key,revision:entry.revision,attempts:0});processReviews();}
@@ -310,7 +363,7 @@ window.addEventListener('focus',recoverOnReturn);
 window.addEventListener('pageshow',recoverOnReturn);
 
 async function request(data){const r=await fetch('/api/student-voice.php',{signal:AbortSignal.timeout(15000),method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':root.dataset.csrf},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error||'Operación no disponible.');return j;}
-function cleanup(){resetGate();clearInterval(meterTimer);meterTimer=null;clearInterval(idleTimer);idleTimer=null;speaking=false;emmaSpeaking=false;clearTimeout(deadlineTimer);deadlineTimer=null;if(pc)pc.close();pc=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;audio.srcObject=null;}
+function cleanup(){stopReplay();resetGate();clearInterval(meterTimer);meterTimer=null;clearInterval(idleTimer);idleTimer=null;speaking=false;emmaSpeaking=false;clearTimeout(deadlineTimer);deadlineTimer=null;if(pc)pc.close();pc=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;audio.srcObject=null;}
 function displayAssessment(r){
     const p=r.plan;if(!p)return;
     const placement=p.mode==='placement';

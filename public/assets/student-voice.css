@@ -115,3 +115,11 @@
 
 #student-voice .sv-corrected-sentence,#student-voice .sv-correction-reason{display:block}
 #student-voice .sv-correction-reason{margin-top:4px;font-size:.9em;line-height:1.45}
+
+#student-voice .sv-speaker{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:28px;height:28px;padding:5px;margin:0 4px;border:1px solid #a6b9d4;border-radius:50%;background:#edf4ff;color:#244b89;cursor:pointer;box-shadow:none}
+#student-voice .sv-speaker svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#student-voice .sv-speaker:hover,#student-voice .sv-speaker[aria-pressed=true]{background:#254dba;color:white;border-color:#254dba}
+#student-voice .sv-speaker:focus-visible{outline:2px solid #3978e1;outline-offset:2px}
+#student-voice .sv-chat-student .sv-chat-bubble .sv-speaker{background:#fff;color:#254dba}
+#student-voice .sv-replay-notice{font-size:.85rem;color:var(--mt-muted,#52647b);margin:4px 0}
+#student-voice .sv-replay-notice[hidden]{display:none!important}
