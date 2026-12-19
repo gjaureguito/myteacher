@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="/assets/student-voice.css?v=8">
+<link rel="stylesheet" href="/assets/student-voice.css?v=9">
 <section class="wrap page professor-page mt-live-access sv-academy" id="student-voice" data-enabled="<?= $enabled?'1':'0' ?>" data-csrf="<?= e(csrf_token()) ?>">
 <style>
 /* Classroom layout: prioritize the live transcript over call controls. */
@@ -81,5 +81,5 @@
 </details>
 </section>
 <script src="/assets/student-study-format.js?v=1" defer></script>
-<script src="/assets/student-voice.js?v=23" defer></script>
+<script src="/assets/student-voice.js?v=24" defer></script>
 <script src="/assets/student-study-report.js?v=1" defer></script>

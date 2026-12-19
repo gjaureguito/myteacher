@@ -112,3 +112,6 @@
   #student-voice .sv-call-card,#student-voice .sv-chat-log,#student-voice .sv-chat-head{padding:12px}
   #student-voice .sv-chat-bubble{font-size:1rem}
 }
+
+#student-voice .sv-corrected-sentence,#student-voice .sv-correction-reason{display:block}
+#student-voice .sv-correction-reason{margin-top:4px;font-size:.9em;line-height:1.45}
