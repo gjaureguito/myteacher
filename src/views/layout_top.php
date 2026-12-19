@@ -8,7 +8,7 @@ if (http_response_code() >= 400) $publicPage = false;
 $canonical = app_url($path === '/index.php' ? '/' : $path);
 if ($path === '/reading.php') $canonical .= '?slug=' . rawurlencode((string) ($_GET['slug'] ?? ''));
 $description = match ($path) {
-    '/clases-ia.php' => 'Conversá en inglés con Emma, profesora virtual de MyTeacher. Practicá con voz, correcciones y traducción opcional.',
+    '/clases-ia.php' => 'Aprendé inglés clase por clase con Emma, profesora virtual de MyTeacher. Gramática, ejemplos y conversación guiada por voz.',
     '/library.php' => 'Lecturas originales en inglés, con audio, comprensión, explicaciones y escritura guiada. Explorá muestras A1–C2 sin registrarte.',
     '/program.php' => 'Explorá el programa de InglésPro: objetivos de uso, unidades publicadas y talleres de lectura y escritura de A1 a C2.',
     '/reading.php' => $lab['goal'] ?? 'Leé, escuchá, comprendé y escribí en inglés con un taller de práctica autónoma.',
