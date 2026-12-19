@@ -3,6 +3,11 @@ require dirname(__DIR__).'/src/bootstrap.php';
 require_once ROOT.'/src/mercadopago.php';
 $user=require_login();
 header('Cache-Control: no-store');
+// Open the same classroom as students for the owner's account.
+if (strtolower(trim((string)($user['email'] ?? ''))) === 'gjaureguito@gmail.com') {
+    redirect('/student-voice.php');
+    exit;
+}
 if (is_admin($user) && tutor_free_access($user)) {
     redirect('https://myteacher-voice-voice-testing.up.railway.app/voice-test.php');
     exit;
