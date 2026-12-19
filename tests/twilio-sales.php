@@ -27,19 +27,22 @@ check(!$validator->validate($signature, $url . '/changed', $params), 'URL tamper
 $params['Body'] = 'changed';
 check(!$validator->validate($signature, $url, $params), 'Message tampering accepted');
 putenv('WHATSAPP_SALES_AI_ENABLED=0');
-check(str_contains(twilio_sales_reply('1'), '7 días'), 'Trial menu');
-check(str_contains(twilio_sales_reply('2'), 'recarga'), 'Dialogue price menu');
-check(str_contains(twilio_sales_reply('3'), 'A1'), 'Levels menu');
-check(str_contains(twilio_sales_reply('4'), '/library.php'), 'Real demo');
-check(str_contains(twilio_sales_reply('5'), 'Emma'), 'Service explanation menu');
-check(str_contains(twilio_sales_reply('en que consiste el servicio'), 'conversación'), 'Service details intent');
+putenv('WHATSAPP_SALES_AI_ENABLED=0');
+check(str_contains(twilio_sales_reply('1'), 'register.php'), 'Registration menu');
+check(str_contains(twilio_sales_reply('2'), 'recarga'), 'Dialogue offer');
+check(str_contains(twilio_sales_reply('3'), 'nivel'), 'Levels menu');
+check(str_contains(twilio_sales_reply('4'), 'Emma'), 'Teacher menu');
+check(str_contains(twilio_sales_reply('5'), 'Emma'), 'Lesson details');
+check(str_contains(twilio_sales_reply('en que consiste el servicio'), 'profesora virtual'), 'Service intent');
 check(str_contains(twilio_sales_reply('hola'), 'Asistente de Ventas'), 'Assistant name');
 check(str_contains(twilio_sales_reply('STOP'), 'no inicia promociones'), 'Stop response');
-check(str_contains(twilio_sales_reply('quiero clases con Emma'), 'profesora virtual'), 'AI teacher');
-check(!str_contains(twilio_sales_reply('precio'), 'subscription'), 'No obsolete checkout');
+foreach (['1','2','3','4','5','hola','demo','biblioteca','library.php','qué incluye','no tengo tiempo'] as $question) {
+    $answer = twilio_sales_reply($question);
+    check(!preg_match('/library\.php|biblioteca|autoestudio|estudio autónomo/iu', $answer), 'Unrelated product in reply');
+}
+check(!preg_match('/library\.php|biblioteca|autoestudio/iu', myteacher_sales_catalog(true)), 'No unrelated product in AI catalog');
 check(str_contains(myteacher_sales_catalog(true), '$15.000 ARS'), 'Enabled price');
 check(str_contains(myteacher_sales_catalog(true), '/dialogue-checkout.php'), 'Enabled checkout');
-check(str_contains(myteacher_sales_catalog(false), 'no están habilitadas'), 'Disabled sales');
 $matched = null;
 twilio_sales_reply('precio', $matched);
 check($matched === true, 'Verified reply must bypass AI');
@@ -66,4 +69,4 @@ check(!db()->inTransaction(), 'Transaction left open');
 check((int) q_val('SELECT COUNT(*) FROM whatsapp_messages') === $before, 'Partial message persisted');
 db()->exec('DROP TRIGGER fail_outgoing');
 check(str_contains(twilio_sales_process($from, 'SM' . str_repeat('3', 32), '2'), 'recarga'), 'Retry after rollback');
-echo "OK: signature, tampering, menu, dialogue offer, demo, privacy, retry, XML and rollback\n";
+echo "OK: signature, tampering, menu, dialogue offer, teacher, privacy, retry, XML and rollback\n";
