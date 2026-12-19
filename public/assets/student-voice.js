@@ -134,8 +134,20 @@ function showTranscriptEmpty(){
     if(!empty){empty=document.createElement('p');empty.className='sv-chat-empty';empty.textContent='Tu conversación aparecerá aquí cuando comience la clase.';transcript.appendChild(empty);}
 }
 function persistTranscript(){if(!transcriptSession)return;try{sessionStorage.setItem('mt-student-voice:'+transcriptSession,JSON.stringify(transcriptEntries.slice(-300)));}catch(e){}}
+function shouldFollowTranscript(){
+    if(!transcript||!transcript.getClientRects().length)return false;
+    const rect=transcript.getBoundingClientRect();
+    return rect.top<window.innerHeight && rect.bottom<=window.innerHeight+100;
+}
+function followTranscript(){
+    requestAnimationFrame(()=>{
+        const bottom=transcript.getBoundingClientRect().bottom;
+        if(bottom>window.innerHeight-24)window.scrollBy({top:bottom-window.innerHeight+24,behavior:"auto"});
+    });
+}
 function drawTranscriptEntry(entry){
     if(!transcript)return;
+    const follow=Boolean(id)&&shouldFollowTranscript();
     let bubble=transcriptNodes.get(entry.key);
     if(!bubble){
         transcript.querySelector('.sv-chat-empty')?.remove();
@@ -147,7 +159,7 @@ function drawTranscriptEntry(entry){
         transcript.insertBefore(row,later?transcriptNodes.get(later.key).parentElement:null);
         transcriptNodes.set(entry.key,bubble);
     }
-    renderStudyText(bubble,entry);syncTranslation(bubble,entry,transcriptSession);transcript.scrollTop=transcript.scrollHeight;
+    renderStudyText(bubble,entry);syncTranslation(bubble,entry,transcriptSession);if(follow)followTranscript();
 }
 function resetTranscript(sessionId){sendPendingOnExit();dirtyEntries.clear();transcriptSession=sessionId;transcriptEntries=[];transcriptNodes.clear();if(transcript)transcript.replaceChildren();showTranscriptEmpty();persistTranscript();}
 function restoreTranscript(sessionId){
