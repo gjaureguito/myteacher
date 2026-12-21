@@ -6,6 +6,7 @@
       <p><a href="https://www.facebook.com/profile.php?id=61595955180180" target="_blank" rel="noopener noreferrer" aria-label="Seguinos en Facebook (se abre en otra pestaña)">Seguinos en Facebook ↗</a></p>
     </div>
     <nav aria-label="Legales">
+      <?php if ($waContactUrl): ?><a class="mt-footer-whatsapp" href="<?= e($waContactUrl) ?>" target="_blank" rel="noopener noreferrer">WhatsApp EE. UU. · <?= e($waContactDisplay) ?> ↗</a><?php endif; ?>
       <a href="/terms.php">Términos</a>
       <a href="/privacy.php">Privacidad</a>
       <?php if ($c = env('CONTACT_EMAIL')): ?><a href="mailto:<?= e($c) ?>">Contacto</a><?php endif; ?>

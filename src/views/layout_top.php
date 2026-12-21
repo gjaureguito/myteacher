@@ -3,6 +3,12 @@ $u = current_user();
 $flashes = take_flashes();
 $title = ($pageTitle ? $pageTitle . ' — ' : '') . app_name();
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+// Contacto público de WhatsApp en EE. UU. (formato internacional sin signos).
+$waContactNumber = preg_replace('/\D+/', '', (string) env('WHATSAPP_CONTACT_US', '13312830468'));
+$waContactUrl = preg_match('/^1\d{10}$/', $waContactNumber)
+    ? 'https://wa.me/' . $waContactNumber . '?text=' . rawurlencode('Hola, quiero consultar sobre las clases de inglés de MyTeacher.')
+    : '';
+$waContactDisplay = $waContactUrl ? '+1 ' . substr($waContactNumber, 1, 3) . '-' . substr($waContactNumber, 4, 3) . '-' . substr($waContactNumber, 7) : '';
 $publicPage = in_array($path, ['/', '/index.php', '/terms.php', '/privacy.php', '/program.php', '/library.php', '/reading.php', '/situations.php', '/clases-ia.php'], true);
 if (http_response_code() >= 400) $publicPage = false;
 $canonical = app_url($path === '/index.php' ? '/' : $path);
@@ -140,6 +146,24 @@ $navCur = fn(string $p) => $path === $p ? ' aria-current="page"' : '';
 </aside>
 <?php endif; ?>
 <main id="main">
+<style>
+.mt-us-contact{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:8px max(16px,calc((100% - 1200px)/2));border-bottom:1px solid #bfdccc;background:#eaf8f0;color:#175b3d;font-size:.85rem}
+.mt-us-contact a,.mt-footer-whatsapp{display:inline-flex;align-items:center;gap:7px;font-weight:700;text-decoration:none}
+.mt-us-contact a{background:#087b50;color:#fff;padding:7px 12px;border-radius:20px}
+.mt-us-contact a:hover{background:#06633f;color:#fff}
+.mt-us-contact svg,.mt-footer-whatsapp svg{width:18px;height:18px;flex:none}
+.mt-footer-whatsapp{color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){.mt-us-contact{justify-content:center;flex-wrap:wrap;gap:5px;padding:7px 10px}}
+</style>
+<?php if ($publicPage && $waContactUrl): ?>
+<div class="mt-us-contact" aria-label="Contacto de Estados Unidos">
+  <span>¿Tenés consultas?</span>
+  <a href="<?= e($waContactUrl) ?>" target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp de Estados Unidos, <?= e($waContactDisplay) ?> (nueva pestaña)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.7 7.3L3 20l1.2-4.6A8.5 8.5 0 1 1 20.5 11.6Z"/><path d="m8.1 7.5 1.7-.3 1.3 2.5-1.1 1.2a7 7 0 0 0 3.4 3.1l1.2-1.1 2.5 1.2-.3 1.6c-3.6 1.1-8.7-3.7-8.7-6.7Z"/></svg>
+    WhatsApp EE. UU.
+  </a>
+</div>
+<?php endif; ?>
 <style>.mt-return-dialogue{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 22px;padding:12px 16px;border:1px solid #cbd9e7;border-radius:12px}.mt-return-dialogue a{font-weight:650;text-underline-offset:4px}</style>
 <?php if (!$u && in_array($path, ['/', '/index.php'], true)): ?><div class="mtn-facebook-strip" aria-label="MyTeacher en Facebook">
   <span>¡Seguinos en Facebook!</span>
