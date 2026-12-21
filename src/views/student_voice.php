@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="/assets/student-voice.css?v=13">
+<link rel="stylesheet" href="/assets/student-voice.css?v=14">
 <section class="wrap page professor-page mt-live-access sv-academy" id="student-voice" data-enabled="<?= $enabled?'1':'0' ?>" data-csrf="<?= e(csrf_token()) ?>">
 <style>
 /* Classroom layout: prioritize the live transcript over call controls. */
@@ -38,6 +38,14 @@
 <div class="mt-access-grid sv-classroom-grid">
   <article class="mt-access-card sv-call-card">
     <div class="sv-teacher"><span class="sv-teacher-avatar">M</span><div><h2>Martín</h2><p>Profesor de conversación · Voz Verse</p></div></div>
+    <div class="sv-floating-controls" role="group" aria-label="Controles de conversación">
+  <p id="sv-status" role="status" aria-live="polite"><?= $enabled?'Prepará tu micrófono para comenzar.':'Consultando disponibilidad del aula…' ?></p>
+  <button class="btn" type="button" id="sv-start" disabled>Iniciar conversación</button>
+  <button class="btn btn-ghost" type="button" id="sv-stop" disabled>Finalizar conversación</button>
+</div>
+    <details class="sv-class-settings" id="sv-class-settings">
+      <summary>Opciones de clase</summary>
+      <div class="sv-settings-content">
     <div class="sv-plan-panel">
       <p class="sv-plan-label" id="sv-plan-label"><?= $plan['mode']==='placement'?'Evaluación de nivel':'Ruta de aprendizaje' ?></p>
       <strong id="sv-plan-title"><?= $plan['mode']==='placement'?'Evaluación inicial':'Clase adaptada a tu nivel '.$plan['level'] ?></strong>
@@ -65,22 +73,24 @@
     <?php endif; ?>
     <p class="sv-academy-link"><a href="/profesor.php">Volver a mi academia</a></p>
     </div>
+      </div>
+    </details>
   </article>
   <section class="mt-access-card sv-chat-card" aria-labelledby="sv-chat-heading">
     <div class="sv-chat-head"><div><p class="eyebrow">CONVERSACIÓN EN INGLÉS</p><h2 id="sv-chat-heading">Martín y vos</h2><p class="sv-chat-intro">Escuchá a Martín y respondé en voz alta. La transcripción aparece aquí mientras conversan; no se guarda audio. Seleccioná una frase y tocá el parlante para escucharla.</p></div></div>
+    <details class="sv-reading-options">
+      <summary>Opciones de lectura</summary>
     <div class="sv-translation-controls"><label><input type="checkbox" id="sv-show-translation"> Mostrar traducción al español</label><small>Cada párrafo en inglés aparece seguido de su traducción completa al español. La voz de Martín permanece en inglés.</small></div>
     <div class="sv-study-legend" aria-label="Colores de estudio"><mark class="sv-study-theory">Teoría gramatical</mark><mark class="sv-study-example">Ejemplos</mark><mark class="sv-study-correction">Correcciones</mark><mark class="sv-study-concept">Conceptos clave</mark></div>
+    </details>
     <div id="sv-transcript" class="sv-chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Transcripción de la conversación">
       <p class="sv-chat-empty" id="sv-transcript-empty">Tu conversación aparecerá aquí cuando comience la clase.</p>
     </div>
-    <p class="sv-chat-footnote">La transcripción escrita se guarda en tu cuenta para que puedas repasarla. No se almacena audio. Evitá compartir datos personales. <span id="sv-save-status" role="status" aria-live="polite"></span></p>
+    <details class="sv-transcript-info"><summary>Información de la transcripción</summary><p class="sv-chat-footnote">La transcripción escrita se guarda en tu cuenta para que puedas repasarla. No se almacena audio. Evitá compartir datos personales. </p></details>
+    <p id="sv-save-status" class="sv-save-status" role="status" aria-live="polite"></p>
   </section>
 </div>
-<div class="sv-floating-controls" role="group" aria-label="Controles de conversación">
-  <p id="sv-status" role="status" aria-live="polite"><?= $enabled?'Prepará tu micrófono para comenzar.':'Consultando disponibilidad del aula…' ?></p>
-  <button class="btn" type="button" id="sv-start" disabled>Iniciar conversación</button>
-  <button class="btn btn-ghost" type="button" id="sv-stop" disabled>Finalizar conversación</button>
-</div>
+
 <section class="mt-access-card sv-study-report" id="sv-study-report" hidden aria-labelledby="sv-report-title">
   <div class="sv-report-head"><div><p class="eyebrow">MY STUDY NOTES</p><h2 id="sv-report-title">Lesson study report</h2></div><label><input type="checkbox" id="sv-report-translate"> Mostrar traducción al español</label></div>
   <p id="sv-report-status" role="status" aria-live="polite"></p><button type="button" class="btn btn-ghost" id="sv-report-retry" hidden>Reintentar apunte</button>
@@ -94,5 +104,5 @@
 </details>
 </section>
 <script src="/assets/student-study-format.js?v=1" defer></script>
-<script src="/assets/student-voice.js?v=35" defer></script>
+<script src="/assets/student-voice.js?v=36" defer></script>
 <script src="/assets/student-study-report.js?v=1" defer></script>

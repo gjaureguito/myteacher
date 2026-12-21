@@ -368,7 +368,7 @@ function handleRealtimeEvent(raw){
 }
 
 const say=t=>{status.textContent=t;};
-function micState(text,blocked=false){note.textContent=text;help.hidden=!blocked;needsRecovery=blocked;}
+function micState(text,blocked=false){note.textContent=text;help.hidden=!blocked;needsRecovery=blocked;if(blocked){const settings=document.getElementById('sv-class-settings');if(settings)settings.open=true;}}
 function micError(e){
     if(['NotAllowedError','PermissionDeniedError','SecurityError'].includes(e.name))return 'El micrófono está bloqueado. Permití el acceso en los controles del sitio. Al regresar al aula, lo comprobaremos automáticamente.';
     if(['NotReadableError','TrackStartError','AbortError'].includes(e.name))return 'El micrófono está ocupado o no responde. Cerrá otras aplicaciones de audio y reintentá.';
