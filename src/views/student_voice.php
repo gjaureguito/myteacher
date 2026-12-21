@@ -52,7 +52,7 @@
     </div>
     <audio id="sv-audio" autoplay playsinline></audio>
     <div class="sv-account-tools">
-    <?php if (is_admin($u)): ?>
+    <?php if (tutor_owner_access($u)): ?>
     <div class="sv-balance-inline">
       <div><p class="eyebrow">ADMINISTRADOR</p><p class="mt-balance-number">Crédito ilimitado</p></div>
       <span id="sv-balance" hidden></span>

@@ -60,7 +60,7 @@ function dialogue_billing_schema(): void {
 }
 // Settlement can run in a worker without a logged-in user.
 function dialogue_unlimited_credit(int $uid): bool {
-    return is_admin(q_one('SELECT role,email FROM users WHERE id=?',[$uid]));
+    return tutor_owner_access(q_one('SELECT role,email FROM users WHERE id=?',[$uid]));
 }
 
 function dialogue_balance(int $uid): int {
