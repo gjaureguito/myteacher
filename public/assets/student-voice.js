@@ -275,7 +275,7 @@ function resetGate(){gateEpoch++;gateBusy=false;responseActive=false;gateTurns=[
 function sendTeacherResponse(instructions){
     if(!dialogueChannel||dialogueChannel.readyState!=='open')return false;
     responseActive=true;
-    dialogueChannel.send(JSON.stringify({type:'response.create',response:{instructions:'Speak exclusively in English. Never speak Spanish or read translations aloud. Speak slowly and clearly, with a short pause between sentences. Use at most two short sentences and one question. Explain one point or give one example, then wait for the learner. '+instructions}}));return true;
+    dialogueChannel.send(JSON.stringify({type:'response.create',response:{instructions:'Speak exclusively in English. Never speak Spanish or read translations aloud. Speak clearly and naturally at a conversational pace. Use at most two short sentences and one question. Explain one point or give one example, then wait for the learner. '+instructions}}));return true;
 }
 function queueGrammarTurn(key,text){
     if(!key||gateSeen.has(key))return;
