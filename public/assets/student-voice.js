@@ -313,7 +313,7 @@ function clearVoiceWatchdogIfIdle(){
 function sendTeacherResponse(instructions){
     if(!dialogueChannel||dialogueChannel.readyState!=='open')return false;
     responseActive=true;armVoiceWatchdog();
-    dialogueChannel.send(JSON.stringify({type:'response.create',response:{instructions:'Speak exclusively in English. Never speak Spanish or read translations aloud. Speak clearly and naturally at a conversational pace. Use at most two short sentences and one question. Explain one point or give one example, then wait for the learner. Prioritize conversation. Accept short answers such as coffee when appropriate. Never drill pronunciation or ask the learner to repeat a word. Move to a new relevant question even if the learner repeats a word. '+instructions}}));return true;
+    dialogueChannel.send(JSON.stringify({type:'response.create',response:{instructions:'Speak exclusively in English. Never speak Spanish or read translations aloud. Speak clearly and naturally at a conversational pace. Use at most two short sentences and one question. When teaching a new point, always give a concrete English example in context. Model vocabulary in a sentence, grammar through a sentence pattern, and questions with a possible answer. Use one example at a time, then invite the learner to try a new variation and wait. During placement do not provide model answers. Prioritize conversation. Accept short answers such as coffee when appropriate. Never drill pronunciation or ask the learner to repeat a word. Move to a new relevant question even if the learner repeats a word. '+instructions}}));return true;
 }
 function queueGrammarTurn(key,text){
     if(!key||gateSeen.has(key))return;
