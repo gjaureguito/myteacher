@@ -14,7 +14,7 @@ $description = match ($path) {
     '/reading.php' => $lab['goal'] ?? 'Leé, escuchá, comprendé y escribí en inglés con un taller de práctica autónoma.',
     default => 'Clases particulares de inglés con inteligencia artificial. Conversaciones guiadas, correcciones y seguimiento personal en MyTeacher.',
 };
-$socialImage = $path === '/clases-ia.php' ? '/assets/images/myteacher-voz-preview-v2.png' : '/assets/images/og-myteacher-1200x630.png';
+$socialImage = $path === '/clases-ia.php' ? '/assets/images/myteacher-profesor-preview-v3.png' : '/assets/images/og-myteacher-1200x630.png';
 ?><!doctype html>
 <html lang="es-AR">
 <head>
@@ -32,7 +32,7 @@ $socialImage = $path === '/clases-ia.php' ? '/assets/images/myteacher-voz-previe
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="<?= $path === '/clases-ia.php' ? '1254' : '1200' ?>">
 <meta property="og:image:height" content="<?= $path === '/clases-ia.php' ? '1254' : '630' ?>">
-<meta property="og:image:alt" content="<?= e($path === '/clases-ia.php' ? 'MyTeacher: inglés por voz con micrófono' : 'MyTeacher, escuela digital de inglés') ?>">
+<meta property="og:image:alt" content="<?= e($path === '/clases-ia.php' ? 'MyTeacher: profesor de inglés por voz' : 'MyTeacher, escuela digital de inglés') ?>">
 <meta property="og:site_name" content="MyTeacher">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="<?= e(app_url($socialImage)) ?>">
