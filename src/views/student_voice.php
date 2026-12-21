@@ -3,22 +3,24 @@
 <style>
 /* Classroom layout: prioritize the live transcript over call controls. */
 #student-voice .sv-chat-row{max-width:92%;min-width:0}
-#student-voice .sv-chat-label{font-size:13px}
-#student-voice .sv-chat-bubble{font-size:18px;line-height:1.65;color:#17253d!important;padding:13px 17px}
+#student-voice .sv-chat-label,#student-voice .sv-message-player{font-size:1rem}
+#student-voice .sv-chat-bubble,#student-voice .sv-line-original{font-size:clamp(1.25rem,1rem + .55vw,1.375rem);overflow-wrap:anywhere}
+#student-voice .sv-study-mark{font-size:inherit}
+#student-voice .sv-chat-bubble{line-height:1.6;color:#17253d!important;padding:13px 17px}
 #student-voice .sv-chat-student .sv-chat-bubble{background:#254dba;color:#fff!important}
 #student-voice .sv-study-mark{color:#17253d;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:2px;padding:1px 2px;font-weight:500}
 #student-voice .sv-study-theory{background:#fff19a}
 #student-voice .sv-study-example{background:#c9f4cf}
 #student-voice .sv-study-correction{background:#ffd5ad}
 #student-voice .sv-study-concept{background:#c8e6ff}
-#student-voice .sv-student-corrected{display:block;margin-top:8px;padding:8px;border-radius:6px;background:#ffd5ad;color:#17253d;font-size:15px}
+#student-voice .sv-student-corrected{display:block;margin-top:8px;padding:8px;border-radius:6px;background:#ffd5ad;color:#17253d;font-size:1.125rem}
 #student-voice .sv-study-bubble{white-space:pre-wrap}
 #student-voice .sv-study-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;padding:0 24px 12px;color:#17253d}
 #student-voice .sv-study-legend mark{padding:2px 6px;border-radius:3px;color:#17253d}
 #student-voice .sv-translation-controls{padding:8px 24px 16px;display:grid;gap:5px}#student-voice .sv-translation-controls label{cursor:pointer;font-weight:600}#student-voice .sv-translation-controls small{color:#53647d}#student-voice .sv-chat-translation{margin:5px 0 0;display:grid;gap:10px;max-width:100%}
 #student-voice .sv-translation-pair{padding:8px 12px;border-left:3px solid #7397dd;background:#edf3ff;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}
 #student-voice .sv-line-original,#student-voice .sv-line-spanish{margin:0;line-height:1.55;color:#17253d!important}
-#student-voice .sv-line-spanish{margin-top:4px;font-size:.92em;color:#405678!important}
+#student-voice .sv-line-spanish{margin-top:4px;font-size:clamp(1.125rem,1rem + .3vw,1.25rem);color:#405678!important}
 #student-voice .sv-chat-translation[hidden],#student-voice .sv-chat-bubble[hidden]{display:none!important}
 
 .sv-study-report{margin-top:20px;padding:24px}.sv-study-report[hidden],#sv-report-retry[hidden]{display:none!important}
