@@ -87,10 +87,30 @@ function appendEnglishParts(parent,parts,player){
         text.addEventListener('click',()=>player.select(text,phrase));parent.append(text,document.createTextNode(space));
     }
 }
+function groupTranslationParagraphs(source,lines){
+    const normalize=s=>s.trim().replace(/\s+/gu,' ');
+    const paragraphs=source.split(/\r?\n/u).map(normalize).filter(Boolean);
+    const fallback=()=>[{source,translation:lines.map(p=>p.translation.trim()).join(' ')}];
+    if(!paragraphs.length)return fallback();
+    const full=paragraphs.join(' '),groups=paragraphs.map(()=>({source:'',translation:''}));
+    let cursor=0,index=0,end=paragraphs[0].length;
+    for(const pair of lines){
+        while(full[cursor]===' ')cursor++;
+        while(index<paragraphs.length-1&&cursor>=end){index++;end+=1+paragraphs[index].length;}
+        const part=normalize(pair.source);
+        if(!part||!full.startsWith(part,cursor)||cursor+part.length>end)return fallback();
+        const group=groups[index];
+        group.source+=(group.source?' ':'')+part;
+        group.translation+=(group.translation?' ':'')+pair.translation.trim();
+        cursor+=part.length;
+    }
+    if(full.slice(cursor).trim())return fallback();
+    return groups.filter(g=>g.source);
+}
 function renderTranslationLines(line,bubble,entry,lines){
     line.replaceChildren();
     const player=messagePlayer(entry.text);line.append(player.bar);
-    for(const pair of lines){
+    for(const pair of groupTranslationParagraphs(entry.text,lines)){
         const block=document.createElement('div');block.className='sv-translation-pair';
         const en=document.createElement('p');en.className='sv-line-original';en.lang='en';
         renderStudyText(en,{role:entry.role,text:pair.source},player);
