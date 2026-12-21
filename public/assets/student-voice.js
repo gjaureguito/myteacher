@@ -87,23 +87,6 @@ function appendEnglishParts(parent,parts,player){
         text.addEventListener('click',()=>player.select(text,phrase));parent.append(text,document.createTextNode(space));
     }
 }
-function appendStudentFeedback(parent,entry,player){
-    const review=entry.review;
-    if(review?.corrected&&review.corrected!==(review.cleaned||entry.text)){
-        const box=document.createElement('span');box.className='sv-student-corrected';
-        const corrected=document.createElement('span');corrected.className='sv-corrected-sentence';
-        corrected.append(document.createTextNode('Frase corregida: '));
-        if(player){
-            const phrase=document.createElement('button');phrase.type='button';phrase.className='sv-phrase';
-            phrase.textContent=review.corrected;phrase.setAttribute('aria-pressed','false');
-            phrase.addEventListener('click',()=>player.select(phrase,review.corrected));corrected.append(phrase);
-        }else corrected.append(document.createTextNode(review.corrected));
-        box.append(corrected);
-        if(review.reason){const reason=document.createElement('span');reason.className='sv-correction-reason';reason.textContent='Por qué: '+review.reason;box.append(reason);}
-        parent.append(box);
-    }
-    if(review?.uncertain){const note=document.createElement('span');note.className='sv-student-corrected';note.textContent='No se pudo confirmar la transcripción.';parent.append(note);}
-}
 function renderTranslationLines(line,bubble,entry,lines){
     line.replaceChildren();
     const player=messagePlayer(entry.text);line.append(player.bar);
@@ -114,7 +97,6 @@ function renderTranslationLines(line,bubble,entry,lines){
         const es=document.createElement('p');es.className='sv-line-spanish';es.lang='es';es.textContent=pair.translation;
         block.append(en,es);line.append(block);
     }
-    if(entry.role==='student')appendStudentFeedback(line,entry,player);
     bubble.hidden=true;line.hidden=false;
 }
 function syncTranslation(bubble,entry,session,retry=false){
@@ -198,7 +180,6 @@ function renderStudyText(bubble,entry,sharedPlayer=null){
     if(!sharedPlayer&&text.trim())bubble.append(player.bar);
     const parts=globalThis.StudentStudyFormat?.format(text,entry.review?.segments)||[{text,kind:'normal'}];
     appendEnglishParts(bubble,parts,player);
-    if(entry.role==='student')appendStudentFeedback(bubble,entry,player);
 }
 let reviewQueue=[],reviewWorking=false;
 function enqueueReview(entry){if(!transcriptSession||!entry||!entry.text.trim())return;reviewQueue.push({session:transcriptSession,key:entry.key,revision:entry.revision,attempts:0});processReviews();}
