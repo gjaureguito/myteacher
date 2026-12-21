@@ -14,7 +14,7 @@ $description = match ($path) {
     '/reading.php' => $lab['goal'] ?? 'Leé, escuchá, comprendé y escribí en inglés con un taller de práctica autónoma.',
     default => 'Clases particulares de inglés con inteligencia artificial. Conversaciones guiadas, correcciones y seguimiento personal en MyTeacher.',
 };
-$socialImage = $path === '/clases-ia.php' ? '/assets/images/myteacher-profesor-preview-v4.png' : '/assets/images/og-myteacher-1200x630.png';
+$socialImage = $path === '/clases-ia.php' ? '/assets/images/myteacher-profesor-preview-v5.png' : '/assets/images/og-myteacher-1200x630.png';
 ?><!doctype html>
 <html lang="es-AR">
 <head>
