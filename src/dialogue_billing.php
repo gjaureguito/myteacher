@@ -58,8 +58,15 @@ function dialogue_billing_schema(): void {
     q("$insert INTO dialogue_voice_supervisor(id,heartbeat) VALUES(1,0)");
     $done = true;
 }
+// Settlement can run in a worker without a logged-in user.
+function dialogue_unlimited_credit(int $uid): bool {
+    return is_admin(q_one('SELECT role,email FROM users WHERE id=?',[$uid]));
+}
+
 function dialogue_balance(int $uid): int {
     dialogue_billing_schema();
+    // Renewable allowance for clients that require a numeric duration.
+    if (dialogue_unlimited_credit($uid)) return DIALOGUE_PACK_SECONDS;
     $credits = (int)q_val("SELECT COALESCE(SUM(seconds),0) FROM dialogue_payment_credits WHERE user_id=? AND status='approved'",[$uid]);
     $spent = (int)q_val("SELECT COALESCE(SUM(seconds),0) FROM dialogue_usage WHERE user_id=?",[$uid]);
     $reserved=(int)q_val("SELECT COALESCE(SUM(reserved_seconds),0) FROM dialogue_voice_reservations WHERE user_id=? AND state='reserved'",[$uid]);
@@ -174,7 +181,7 @@ function dialogue_meter_tick(int $uid, int $classId, string $key, int $seq, stri
         $gap = max(0,$now-(int)$m['last_seen']);
         // A lost connection or suspended browser is not billable. Only consecutive
         // bounded heartbeats from a previously active phase may consume time.
-        $charge = in_array($m['phase'],['listening','speaking'],true)
+        $charge = !dialogue_unlimited_credit($uid) && in_array($m['phase'],['listening','speaking'],true)
             && $gap <= DIALOGUE_HEARTBEAT_MAX_SECONDS ? min($gap,$balance) : 0;
         if ($charge > 0) {
             $request = hash('sha256',$uid.':'.$key.':'.$seq);

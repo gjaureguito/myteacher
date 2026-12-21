@@ -43,7 +43,7 @@ function dialogue_voice_settle(int $uid,string $id,int $verifiedSeconds): array 
         if($s['state']==='settled'){
             if((int)$s['used_seconds']!==$used)throw new RuntimeException('Conflicting settlement.');
         }elseif($s['state']==='reserved'){
-            if($used>0)q('INSERT INTO dialogue_usage(request_key,user_id,seconds,created_at) VALUES(?,?,?,?)',[hash('sha256','voice:'.$id),$uid,$used,now_utc()]);
+            if($used>0 && !dialogue_unlimited_credit($uid))q('INSERT INTO dialogue_usage(request_key,user_id,seconds,created_at) VALUES(?,?,?,?)',[hash('sha256','voice:'.$id),$uid,$used,now_utc()]);
             q("UPDATE dialogue_voice_reservations SET state='settled',used_seconds=? WHERE id=? AND user_id=? AND state='reserved'",[$used,$id,$uid]);
         }else throw new RuntimeException('Invalid reservation state.');
         $balance=dialogue_balance($uid);
@@ -58,7 +58,7 @@ function dialogue_voice_record_observed_locked(int $uid,string $id):int {
     if(!$r||$r['state']!=='reserved')return 0;
     $observed=(int)q_val('SELECT COALESCE(MAX(active_seconds),0) FROM dialogue_live_observation WHERE reservation_id=?',[$id]);
     $used=max(0,min((int)$r['reserved_seconds'],$observed));
-    if($used>0)q('INSERT INTO dialogue_usage(request_key,user_id,seconds,created_at) VALUES(?,?,?,?)',[hash('sha256','voice:'.$id),$uid,$used,now_utc()]);
+    if($used>0 && !dialogue_unlimited_credit($uid))q('INSERT INTO dialogue_usage(request_key,user_id,seconds,created_at) VALUES(?,?,?,?)',[hash('sha256','voice:'.$id),$uid,$used,now_utc()]);
     return $used;
 }
 

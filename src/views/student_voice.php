@@ -52,7 +52,14 @@
     </div>
     <audio id="sv-audio" autoplay playsinline></audio>
     <div class="sv-account-tools">
+    <?php if (is_admin($u)): ?>
+    <div class="sv-balance-inline">
+      <div><p class="eyebrow">ADMINISTRADOR</p><p class="mt-balance-number">Crédito ilimitado</p></div>
+      <span id="sv-balance" hidden></span>
+    </div>
+    <?php else: ?>
     <div class="sv-balance-inline"><div><p class="eyebrow">SALDO DISPONIBLE</p><p class="mt-balance-number" id="sv-balance"><?= (int)floor($balance/60) ?> min</p></div><a class="btn" href="/dialogue-checkout.php">Ver recargas</a></div>
+    <?php endif; ?>
     <p class="sv-academy-link"><a href="/profesor.php">Volver a mi academia</a></p>
     </div>
   </article>
