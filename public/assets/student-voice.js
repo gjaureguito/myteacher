@@ -504,3 +504,17 @@ let statusChecking=false;
 async function updateIdleStatus(){if(statusChecking||busy||pc||document.visibilityState==='hidden')return;statusChecking=true;try{await refresh();}catch(e){lastVoiceStatus=null;start.disabled=busy||!!pc||!!pendingId;say('No se pudo consultar el estado del aula. Tocá Iniciar para reintentar.');}finally{statusChecking=false;}}
 window.addEventListener('focus',updateIdleStatus);document.addEventListener('visibilitychange',updateIdleStatus);setInterval(updateIdleStatus,4000);updateIdleStatus();
 })();
+(() => {
+ const dialog=document.getElementById('sv-resources');
+ const open=document.getElementById('sv-resources-open');
+ const close=document.getElementById('sv-resources-close');
+ if(!dialog || !open || !close) return;
+ open.addEventListener('click',()=>{
+   if(!dialog.open) dialog.showModal();
+   const notebook=document.getElementById('sv-notebook');
+   if(notebook && notebook.open) notebook.dispatchEvent(new Event('toggle'));
+ });
+ close.addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('click',event=>{if(event.target===dialog) dialog.close();});
+ dialog.addEventListener('close',()=>open.focus());
+})();

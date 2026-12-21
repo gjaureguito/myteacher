@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="/assets/student-voice.css?v=14">
+<link rel="stylesheet" href="/assets/student-voice.css?v=15">
 <section class="wrap page professor-page mt-live-access sv-academy" id="student-voice" data-enabled="<?= $enabled?'1':'0' ?>" data-csrf="<?= e(csrf_token()) ?>">
 <style>
 /* Classroom layout: prioritize the live transcript over call controls. */
@@ -35,14 +35,16 @@
     <span class="sv-level-chip"><?= $plan['mode']==='placement'?'Evaluación inicial':'Nivel '.e($plan['level']).' · Aula privada' ?></span>
   </div>
 </header>
-<div class="mt-access-grid sv-classroom-grid">
-  <article class="mt-access-card sv-call-card">
-    <div class="sv-teacher"><span class="sv-teacher-avatar">M</span><div><h2>Martín</h2><p>Profesor de conversación · Voz Verse</p></div></div>
+<div class="sv-resource-launch"><button class="btn btn-ghost" type="button" id="sv-resources-open" aria-haspopup="dialog">Cuaderno y recursos</button></div>
     <div class="sv-floating-controls" role="group" aria-label="Controles de conversación">
   <p id="sv-status" role="status" aria-live="polite"><?= $enabled?'Prepará tu micrófono para comenzar.':'Consultando disponibilidad del aula…' ?></p>
   <button class="btn" type="button" id="sv-start" disabled>Iniciar conversación</button>
   <button class="btn btn-ghost" type="button" id="sv-stop" disabled>Finalizar conversación</button>
 </div>
+<div class="mt-access-grid sv-classroom-grid">
+  <article class="mt-access-card sv-call-card">
+    <div class="sv-teacher"><span class="sv-teacher-avatar">M</span><div><h2>Martín</h2><p>Profesor de conversación · Voz Verse</p></div></div>
+
     <details class="sv-class-settings" id="sv-class-settings">
       <summary>Opciones de clase</summary>
       <div class="sv-settings-content">
@@ -86,8 +88,7 @@
     <div id="sv-transcript" class="sv-chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Transcripción de la conversación">
       <p class="sv-chat-empty" id="sv-transcript-empty">Tu conversación aparecerá aquí cuando comience la clase.</p>
     </div>
-    <details class="sv-transcript-info"><summary>Información de la transcripción</summary><p class="sv-chat-footnote">La transcripción escrita se guarda en tu cuenta para que puedas repasarla. No se almacena audio. Evitá compartir datos personales. </p></details>
-    <p id="sv-save-status" class="sv-save-status" role="status" aria-live="polite"></p>
+
   </section>
 </div>
 
@@ -96,13 +97,19 @@
   <p id="sv-report-status" role="status" aria-live="polite"></p><button type="button" class="btn btn-ghost" id="sv-report-retry" hidden>Reintentar apunte</button>
   <div id="sv-report-content"></div>
 </section>
-<details class="mt-access-card" style="margin-top:20px;padding:24px" id="sv-notebook">
+
+<dialog id="sv-resources" class="sv-resources-dialog" aria-labelledby="sv-resources-title">
+  <div class="sv-resources-head"><h2 id="sv-resources-title">Cuaderno y recursos</h2><button type="button" class="btn btn-ghost" id="sv-resources-close">Cerrar</button></div>
+  <details class="sv-resource-notebook" open id="sv-notebook">
   <summary style="cursor:pointer;font-weight:700">Mi cuaderno de conversaciones</summary>
   <p>Consultá tus conversaciones anteriores con Martín, identificadas por tema gramatical y fecha. Los fragmentos de teoría, ejemplos y correcciones se resaltan con los mismos colores del aula.</p>
   <div class="form"><label>Conversación<select id="sv-history-select"><option value="">Elegí una conversación</option></select></label><button class="btn" id="sv-history-refresh" type="button">Actualizar cuaderno</button><button class="btn btn-ghost" id="sv-report-history" type="button" disabled>Ver apunte de estudio</button></div>
   <p id="sv-history-status" role="status"></p><div class="sv-chat-log" id="sv-history-log"  aria-label="Conversación guardada"></div>
 </details>
+      <details class="sv-transcript-info"><summary>Información de la transcripción</summary><p class="sv-chat-footnote">La transcripción escrita se guarda en tu cuenta para que puedas repasarla. No se almacena audio. Evitá compartir datos personales. </p></details>
+    <p id="sv-save-status" class="sv-save-status" role="status" aria-live="polite"></p>
+</dialog>
 </section>
 <script src="/assets/student-study-format.js?v=1" defer></script>
-<script src="/assets/student-voice.js?v=36" defer></script>
+<script src="/assets/student-voice.js?v=37" defer></script>
 <script src="/assets/student-study-report.js?v=1" defer></script>

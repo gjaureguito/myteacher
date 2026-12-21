@@ -193,3 +193,23 @@ html[data-theme=dark] #student-voice .sv-floating-controls .btn-ghost{color:#e5e
 #student-voice .sv-save-status{margin:0;padding:6px 16px;font-size:.8rem;color:var(--mt-muted,#52647b)}
 #student-voice .sv-save-status:empty{display:none}
 #student-voice summary:focus-visible{outline:2px solid #3978e1;outline-offset:3px}
+
+/* Keep conversation controls available while the resources stay off the classroom screen. */
+#student-voice .sv-resource-launch{display:flex;justify-content:flex-end;margin:0 0 10px}
+#student-voice .sv-floating-controls{position:fixed;inset:auto max(18px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) auto;z-index:120;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:min(440px,calc(100vw - 36px));padding:10px 12px;border:1px solid #b9c9df;border-radius:16px;background:#fff;color:#17253d;box-shadow:0 5px 24px #12233b35}
+#student-voice .sv-floating-controls #sv-status{color:inherit!important;flex:1 0 100%}
+#student-voice .sv-floating-controls .btn-ghost{color:#24436e!important;border:1px solid #92a7c3!important;background:transparent!important}
+html[data-theme=dark] #student-voice .sv-floating-controls{background:#14243b;color:#f5f8ff;border-color:#415774}
+html[data-theme=dark] #student-voice .sv-floating-controls .btn-ghost{color:#e5efff!important}
+#student-voice.sv-academy{padding-bottom:110px}
+#student-voice .sv-resources-dialog{width:min(640px,calc(100vw - 32px));max-height:80vh;overflow:auto;border:1px solid #b9c9df;border-radius:16px;padding:20px;background:var(--mt-surface,#fff);color:var(--mt-text,#17253d)}
+#student-voice .sv-resources-dialog::backdrop{background:#101e3570}
+#student-voice .sv-resources-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+#student-voice .sv-resources-head h2{margin:0;font-size:1.25rem}
+#student-voice .sv-resource-notebook{padding:10px 0}
+#student-voice .sv-resource-notebook summary{cursor:pointer;font-weight:700}
+@media(max-width:760px){
+ #student-voice .sv-floating-controls{inset:auto max(8px,env(safe-area-inset-right,0px)) calc(68px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));max-width:none;justify-content:center;padding:8px}
+ #student-voice .sv-floating-controls .btn{flex:1;min-width:0}
+ #student-voice.sv-academy{padding-bottom:150px}
+}
