@@ -16,7 +16,7 @@ iniciados por la plataforma; el bot responde a quien escribe.
    comes in** como POST a la URL anterior, sin parámetros ni redirecciones.
 4. Establecer `TWILIO_BOT_ENABLED=1` cuando las otras variables estén listas.
 5. Desde un teléfono incorporado al Sandbox, escribir `hola`, `1`, `2`,
-   `3`, `4` y `5`. La bienvenida presenta al Asistente de Ventas; las opciones 1 a 5 orientan sobre el acceso, el precio, los niveles, Emma y la clase. Verificar respuesta e historial en `/admin/whatsapp.php`.
+   `3`, `4` y `5`. La bienvenida presenta al Asistente de Ventas; las opciones 1 a 5 orientan sobre el acceso, el precio, los niveles, Martín y la clase. Verificar respuesta e historial en `/admin/whatsapp.php`.
 
 No borrar ni desvincular el número actual de Meta para probar el Sandbox.
 La migración del número comercial requiere comprobar su registro y seguir
@@ -25,7 +25,7 @@ el proceso de Twilio. Esta implementación no modifica esa vinculación.
 ## Comportamiento
 
 - El agente se presenta como Asistente de Ventas de MyTeacher.
-- Presenta a Emma como profesora virtual de inglés. Cada clase combina una explicación gramatical, ejemplos y práctica oral guiada según el nivel.
+- Presenta a Martín como profesor virtual de inglés. Cada clase combina una explicación gramatical, ejemplos y práctica oral guiada según el nivel.
 - Las respuestas sobre precios y contratación comprueban las mismas condiciones que el checkout de recargas. Si no está habilitado, informan que la venta está pendiente.
 - Las consultas frecuentes conservan respuestas verificadas. La IA opcional responde consultas abiertas con el catálogo vigente.
 - La firma de Twilio se valida con su SDK. Los reintentos del mismo MessageSid no duplican el historial.

@@ -31,13 +31,13 @@
 </style>
 <header class="mt-access-hero sv-academy-hero">
   <p class="eyebrow">MYTEACHER / ENGLISH STUDIO</p>
-  <div class="sv-hero-row"><div><h1>Clase virtual</h1><p>Conversá con Emma y avanzá a tu ritmo.</p></div>
+  <div class="sv-hero-row"><div><h1>Clase virtual</h1><p>Conversá con Martín y avanzá a tu ritmo.</p></div>
     <span class="sv-level-chip"><?= $plan['mode']==='placement'?'Evaluación inicial':'Nivel '.e($plan['level']).' · Aula privada' ?></span>
   </div>
 </header>
 <div class="mt-access-grid sv-classroom-grid">
   <article class="mt-access-card sv-call-card">
-    <div class="sv-teacher"><span class="sv-teacher-avatar">E</span><div><h2>Emma</h2><p>Profesora de conversación · Voz Verse</p></div></div>
+    <div class="sv-teacher"><span class="sv-teacher-avatar">M</span><div><h2>Martín</h2><p>Profesor de conversación · Voz Verse</p></div></div>
     <div class="sv-plan-panel">
       <p class="sv-plan-label" id="sv-plan-label"><?= $plan['mode']==='placement'?'Evaluación de nivel':'Ruta de aprendizaje' ?></p>
       <strong id="sv-plan-title"><?= $plan['mode']==='placement'?'Evaluación inicial':'Clase adaptada a tu nivel '.$plan['level'] ?></strong>
@@ -67,8 +67,8 @@
     </div>
   </article>
   <section class="mt-access-card sv-chat-card" aria-labelledby="sv-chat-heading">
-    <div class="sv-chat-head"><div><p class="eyebrow">CONVERSACIÓN EN INGLÉS</p><h2 id="sv-chat-heading">Emma y vos</h2><p class="sv-chat-intro">Escuchá a Emma y respondé en voz alta. La transcripción aparece aquí mientras conversan; no se guarda audio. Seleccioná una frase y tocá el parlante para escucharla.</p></div></div>
-    <div class="sv-translation-controls"><label><input type="checkbox" id="sv-show-translation"> Mostrar traducción al español</label><small>Cada párrafo en inglés aparece seguido de su traducción completa al español. La voz de Emma permanece en inglés.</small></div>
+    <div class="sv-chat-head"><div><p class="eyebrow">CONVERSACIÓN EN INGLÉS</p><h2 id="sv-chat-heading">Martín y vos</h2><p class="sv-chat-intro">Escuchá a Martín y respondé en voz alta. La transcripción aparece aquí mientras conversan; no se guarda audio. Seleccioná una frase y tocá el parlante para escucharla.</p></div></div>
+    <div class="sv-translation-controls"><label><input type="checkbox" id="sv-show-translation"> Mostrar traducción al español</label><small>Cada párrafo en inglés aparece seguido de su traducción completa al español. La voz de Martín permanece en inglés.</small></div>
     <div class="sv-study-legend" aria-label="Colores de estudio"><mark class="sv-study-theory">Teoría gramatical</mark><mark class="sv-study-example">Ejemplos</mark><mark class="sv-study-correction">Correcciones</mark><mark class="sv-study-concept">Conceptos clave</mark></div>
     <div id="sv-transcript" class="sv-chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Transcripción de la conversación">
       <p class="sv-chat-empty" id="sv-transcript-empty">Tu conversación aparecerá aquí cuando comience la clase.</p>
@@ -88,11 +88,11 @@
 </section>
 <details class="mt-access-card" style="margin-top:20px;padding:24px" id="sv-notebook">
   <summary style="cursor:pointer;font-weight:700">Mi cuaderno de conversaciones</summary>
-  <p>Consultá tus conversaciones anteriores con Emma, identificadas por tema gramatical y fecha. Los fragmentos de teoría, ejemplos y correcciones se resaltan con los mismos colores del aula.</p>
+  <p>Consultá tus conversaciones anteriores con Martín, identificadas por tema gramatical y fecha. Los fragmentos de teoría, ejemplos y correcciones se resaltan con los mismos colores del aula.</p>
   <div class="form"><label>Conversación<select id="sv-history-select"><option value="">Elegí una conversación</option></select></label><button class="btn" id="sv-history-refresh" type="button">Actualizar cuaderno</button><button class="btn btn-ghost" id="sv-report-history" type="button" disabled>Ver apunte de estudio</button></div>
   <p id="sv-history-status" role="status"></p><div class="sv-chat-log" id="sv-history-log"  aria-label="Conversación guardada"></div>
 </details>
 </section>
 <script src="/assets/student-study-format.js?v=1" defer></script>
-<script src="/assets/student-voice.js?v=34" defer></script>
+<script src="/assets/student-voice.js?v=35" defer></script>
 <script src="/assets/student-study-report.js?v=1" defer></script>

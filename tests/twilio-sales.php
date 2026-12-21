@@ -31,9 +31,9 @@ putenv('WHATSAPP_SALES_AI_ENABLED=0');
 check(str_contains(twilio_sales_reply('1'), 'register.php'), 'Registration menu');
 check(str_contains(twilio_sales_reply('2'), 'recarga'), 'Dialogue offer');
 check(str_contains(twilio_sales_reply('3'), 'nivel'), 'Levels menu');
-check(str_contains(twilio_sales_reply('4'), 'Emma'), 'Teacher menu');
-check(str_contains(twilio_sales_reply('5'), 'Emma'), 'Lesson details');
-check(str_contains(twilio_sales_reply('en que consiste el servicio'), 'profesora virtual'), 'Service intent');
+check(str_contains(twilio_sales_reply('4'), 'Martín'), 'Teacher menu');
+check(str_contains(twilio_sales_reply('5'), 'Martín'), 'Lesson details');
+check(str_contains(twilio_sales_reply('en que consiste el servicio'), 'profesor virtual'), 'Service intent');
 check(str_contains(twilio_sales_reply('hola'), 'Asistente de Ventas'), 'Assistant name');
 check(str_contains(twilio_sales_reply('STOP'), 'no inicia promociones'), 'Stop response');
 foreach (['1','2','3','4','5','hola','demo','biblioteca','library.php','qué incluye','no tengo tiempo'] as $question) {

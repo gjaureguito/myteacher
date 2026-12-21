@@ -18,9 +18,9 @@
 <div id="pc-ruta" class="pc-panel">
   <?php if (is_admin($user) && tutor_free_access($user)): ?>
   <div class="panel" style="margin-bottom:16px">
-    <h2>Emma · Profesor particular con IA</h2>
-    <p>Conversá automáticamente por voz con Emma. Acceso privado al aula original.</p>
-    <a class="btn" href="https://myteacher-voice-voice-testing.up.railway.app/voice-test.php">Iniciar conversación con Emma</a>
+    <h2>Martín · Profesor particular con IA</h2>
+    <p>Conversá automáticamente por voz con Martín. Acceso privado al aula original.</p>
+    <a class="btn" href="https://myteacher-voice-voice-testing.up.railway.app/voice-test.php">Iniciar conversación con Martín</a>
   </div>
   <?php endif; ?>
   <div class="mt-class-intro"><p class="eyebrow">TU PRÓXIMA CONVERSACIÓN</p><h2>Prepará tu clase</h2><p>Practicá con tu profesor y recibí una devolución al finalizar.</p></div><div class="pc-levelbar">

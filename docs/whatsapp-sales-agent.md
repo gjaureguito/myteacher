@@ -4,7 +4,7 @@ El endpoint /webhook/whatsapp.php recibe mensajes de WhatsApp Cloud API, valida 
 
 ## Producto
 
-- Emma es la profesora virtual de inglés. Enseña clase por clase con explicaciones gramaticales en inglés, ejemplos y conversación guiada por voz.
+- Martín es el profesor virtual de inglés. Enseña clase por clase con explicaciones gramaticales en inglés, ejemplos y conversación guiada por voz.
 - La práctica se adapta al nivel. Las correcciones gramaticales validadas y la transcripción con traducción opcional acompañan la clase.
 - Las recargas son pagos únicos y se ofrecen únicamente cuando el checkout está habilitado.
 - El agente orienta sobre el registro, el aula y la recuperación de contraseña. La biblioteca y las muestras quedan fuera de la oferta.

@@ -8,7 +8,7 @@ if (http_response_code() >= 400) $publicPage = false;
 $canonical = app_url($path === '/index.php' ? '/' : $path);
 if ($path === '/reading.php') $canonical .= '?slug=' . rawurlencode((string) ($_GET['slug'] ?? ''));
 $description = match ($path) {
-    '/clases-ia.php' => 'Aprendé inglés clase por clase con Emma, profesora virtual de MyTeacher. Gramática, ejemplos y conversación guiada por voz.',
+    '/clases-ia.php' => 'Aprendé inglés clase por clase con Martín, profesor virtual de MyTeacher. Gramática, ejemplos y conversación guiada por voz.',
     '/library.php' => 'Lecturas originales en inglés, con audio, comprensión, explicaciones y escritura guiada. Explorá muestras A1–C2 sin registrarte.',
     '/program.php' => 'Explorá el programa de InglésPro: objetivos de uso, unidades publicadas y talleres de lectura y escritura de A1 a C2.',
     '/reading.php' => $lab['goal'] ?? 'Leé, escuchá, comprendé y escribí en inglés con un taller de práctica autónoma.',
@@ -32,7 +32,7 @@ $socialImage = $path === '/clases-ia.php' ? '/assets/images/myteacher-profesor-p
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="<?= $path === '/clases-ia.php' ? '1254' : '1200' ?>">
 <meta property="og:image:height" content="<?= $path === '/clases-ia.php' ? '1254' : '630' ?>">
-<meta property="og:image:alt" content="<?= e($path === '/clases-ia.php' ? 'MyTeacher: profesor de inglés por voz' : 'MyTeacher, escuela digital de inglés') ?>">
+<meta property="og:image:alt" content="<?= e($path === '/clases-ia.php' ? 'MyTeacher: Martín, profesor virtual de inglés' : 'MyTeacher, escuela digital de inglés') ?>">
 <meta property="og:site_name" content="MyTeacher">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="<?= e(app_url($socialImage)) ?>">

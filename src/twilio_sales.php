@@ -45,7 +45,7 @@ function twilio_sales_ai_reply(int $threadId, string $text): ?string
     $system = "Sos el Asistente de Ventas de MyTeacher por WhatsApp. Hablá en español argentino, con claridad y calidez. Respondé a la consulta usando el historial y estos datos verificados. {$catalog} "
         . "Si la persona expresa interés, vinculá sus objetivos con la práctica disponible y ofrecé un próximo paso concreto. "
         . "Hacé como máximo una pregunta breve. No inventes precios, disponibilidad, descuentos, profesores humanos, garantías ni enlaces. "
-        . "El producto es la profesora virtual Emma y sus clases guiadas. No promociones bibliotecas, autoestudio ni muestras. No compartas enlaces a library.php aunque aparezcan en el historial. "
+        . "El producto es el profesor virtual Martín y sus clases guiadas. No promociones bibliotecas, autoestudio ni muestras. No compartas enlaces a library.php aunque aparezcan en el historial. "
         . "No pidas contraseñas, códigos ni datos de tarjeta. Si desconocés algo, indicá que no podés confirmarlo. Respondé en 1 a 4 frases breves.";
     $model = trim((string) (getenv('WHATSAPP_SALES_AI_MODEL') ?: 'gpt-4o-mini'));
     if (!preg_match('/^[A-Za-z0-9._-]{1,80}$/D', $model)) $model = 'gpt-4o-mini';
@@ -88,10 +88,10 @@ function twilio_sales_reply(string $text, ?bool &$matched = null): string
     if (in_array($choice, ['stop', 'salir', 'no me interesa'], true)) {
         return 'Entendido. El Asistente de Ventas solo responde cuando le escribís y no inicia promociones. Para volver a consultar, escribí MENÚ.';
     }
-    $topics = ['1' => 'cómo empezar', '2' => 'precio', '3' => 'niveles', '4' => 'conversación con Emma', '5' => 'qué incluye la clase'];
+    $topics = ['1' => 'cómo empezar', '2' => 'precio', '3' => 'niveles', '4' => 'conversación con Martín', '5' => 'qué incluye la clase'];
     $text = $topics[$choice] ?? $text;
     if (in_array($choice, ['', 'hola', 'menu', 'menú', 'start'], true)) {
-        return '¡Hola! Soy el Asistente de Ventas de MyTeacher. Te puedo orientar sobre las clases con Emma, los niveles y las recargas. ¿Para qué te gustaría mejorar tu inglés?';
+        return '¡Hola! Soy el Asistente de Ventas de MyTeacher. Te puedo orientar sobre las clases con Martín, los niveles y las recargas. ¿Para qué te gustaría mejorar tu inglés?';
     }
     return whatsapp_sales_reply($text, $matched);
 }

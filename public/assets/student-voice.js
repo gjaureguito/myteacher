@@ -213,7 +213,7 @@ async function processReviews(){if(reviewWorking||!reviewQueue.length)return;rev
     if(data.review&&transcriptSession===job.session&&entry.revision===job.revision){entry.review=data.review;drawTranscriptEntry(entry);persistTranscript();}
 }catch(e){}finally{reviewWorking=false;if(reviewQueue.length)setTimeout(processReviews,750);}}
 let historyRead=0;
-async function readNotebook(){const seq=++historyRead;historyLog.replaceChildren();historyEntries=[];if(!historySelect.value)return;try{const result=await request({action:'transcript_read',id:historySelect.value});if(seq!==historyRead)return;for(const entry of result.entries){const row=document.createElement('article');row.className='sv-chat-row sv-chat-'+entry.role;const label=document.createElement('span');label.className='sv-chat-label';label.textContent=entry.role==='emma'?'Emma':'Vos';const bubble=document.createElement('p');bubble.className='sv-chat-bubble';renderStudyText(bubble,entry);row.append(label,bubble);historyLog.appendChild(row);const normalized={...entry,key:entry.entry_key,complete:true};historyEntries.push({bubble,entry:normalized,session:historySelect.value});syncTranslation(bubble,normalized,historySelect.value);}historyStatus.textContent='Conversación guardada.';}catch(e){if(seq===historyRead)historyStatus.textContent='No se pudo recuperar la conversación.';}}
+async function readNotebook(){const seq=++historyRead;historyLog.replaceChildren();historyEntries=[];if(!historySelect.value)return;try{const result=await request({action:'transcript_read',id:historySelect.value});if(seq!==historyRead)return;for(const entry of result.entries){const row=document.createElement('article');row.className='sv-chat-row sv-chat-'+entry.role;const label=document.createElement('span');label.className='sv-chat-label';label.textContent=entry.role==='emma'?'Martín':'Vos';const bubble=document.createElement('p');bubble.className='sv-chat-bubble';renderStudyText(bubble,entry);row.append(label,bubble);historyLog.appendChild(row);const normalized={...entry,key:entry.entry_key,complete:true};historyEntries.push({bubble,entry:normalized,session:historySelect.value});syncTranslation(bubble,normalized,historySelect.value);}historyStatus.textContent='Conversación guardada.';}catch(e){if(seq===historyRead)historyStatus.textContent='No se pudo recuperar la conversación.';}}
 notebook.addEventListener('toggle',()=>{if(notebook.open)loadNotebook();});historySelect.addEventListener('change',readNotebook);document.getElementById('sv-history-refresh').addEventListener('click',async()=>{await flushTranscript();await loadNotebook();await readNotebook();});
 function showTranscriptEmpty(){
     if(!transcript)return;
@@ -240,7 +240,7 @@ function drawTranscriptEntry(entry){
     if(!bubble){
         transcript.querySelector('.sv-chat-empty')?.remove();
         const row=document.createElement('article');row.className='sv-chat-row sv-chat-'+entry.role;
-        const label=document.createElement('span');label.className='sv-chat-label';label.textContent=entry.role==='emma'?'Emma':'Vos';
+        const label=document.createElement('span');label.className='sv-chat-label';label.textContent=entry.role==='emma'?'Martín':'Vos';
         bubble=document.createElement('p');bubble.className='sv-chat-bubble';
         row.append(label,bubble);
         const later=transcriptEntries.find(e=>e.ordinal>entry.ordinal&&transcriptNodes.has(e.key));
@@ -427,7 +427,7 @@ function displayAssessment(r){
     goals.replaceChildren();
     if(r.assessment){title.textContent='Tu nivel estimado: '+r.assessment.level;feedback.textContent=r.assessment.feedback;for(const goal of (r.assessment.priorities||[])){const li=document.createElement('li');li.textContent=goal;goals.appendChild(li);}return;}
     title.textContent='Evaluación inicial obligatoria';
-    const messages={not_started:'Conversá con Emma durante 5 minutos para conocer tu nivel.',in_progress:'Evaluación en curso. El resultado se mostrará después de finalizar.',pending:'Procesando tu evaluación. No es necesario repetirla mientras se analiza.',failed:'No se pudo procesar todavía. El sistema reintentará.',insufficient:'No hubo suficientes respuestas para estimar tu nivel. Podés realizar otra evaluación.'};
+    const messages={not_started:'Conversá con Martín durante 5 minutos para conocer tu nivel.',in_progress:'Evaluación en curso. El resultado se mostrará después de finalizar.',pending:'Procesando tu evaluación. No es necesario repetirla mientras se analiza.',failed:'No se pudo procesar todavía. El sistema reintentará.',insufficient:'No hubo suficientes respuestas para estimar tu nivel. Podés realizar otra evaluación.'};
     feedback.textContent=messages[r.assessment_state]||messages.not_started;
 }
 let lastVoiceStatus=null;
@@ -489,14 +489,14 @@ autoCloseMessage='';busy=true;start.disabled=true;stop.disabled=true;mic.disable
 // Request from the original user gesture, before awaiting server calls.
 stream=await getMic();micState('Micrófono conectado.');
 const state=await refresh();if(!state.enabled||state.session||state.balance_seconds<=0)throw Error(voiceStatusMessage(state));
-say('Conectando con Emma…');pc=new RTCPeerConnection();for(const t of stream.getTracks())pc.addTrack(t,stream);
+say('Conectando con Martín…');pc=new RTCPeerConnection();for(const t of stream.getTracks())pc.addTrack(t,stream);
 pc.ontrack=e=>{audio.srcObject=e.streams[0]||new MediaStream([e.track]);audio.play().catch(()=>{});};
 resetGate();const channel=pc.createDataChannel('oai-events');dialogueChannel=channel;channel.onmessage=e=>handleRealtimeEvent(e.data);channel.onopen=()=>{if(channel.readyState==='open'){responseActive=true;armVoiceWatchdog();channel.send(JSON.stringify({type:'response.create'}));}};
 const offer=await pc.createOffer();await pc.setLocalDescription(offer);
 await new Promise(resolve=>{if(pc.iceGatheringState==='complete')return resolve();const peer=pc;const done=()=>{clearTimeout(timer);peer.removeEventListener('icegatheringstatechange',check);resolve();};const check=()=>{if(peer.iceGatheringState==='complete')done();};const timer=setTimeout(done,2500);peer.addEventListener('icegatheringstatechange',check);});
 const result=await request({action:'start',seconds:Number(duration.value),sdp:pc.localDescription.sdp});id=result.id;resetTranscript(id);
 await pc.setRemoteDescription({type:'answer',sdp:result.sdp});
-monitorIdle();deadlineTimer=setTimeout(()=>finish('deadline'),Math.max(0,result.deadline*1000-Date.now()));stop.disabled=false;say('Esperando conexión de audio con Emma…');pc.onconnectionstatechange=()=>{if(!pc)return;if(pc.connectionState==='connected'){say('Conversación iniciada.');monitorMeter();}else if(pc.connectionState==='failed'){say('No se pudo establecer la conexión de audio.');finish();}};if(pc.connectionState==='connected'){say('Conversación iniciada.');monitorMeter();}
+monitorIdle();deadlineTimer=setTimeout(()=>finish('deadline'),Math.max(0,result.deadline*1000-Date.now()));stop.disabled=false;say('Esperando conexión de audio con Martín…');pc.onconnectionstatechange=()=>{if(!pc)return;if(pc.connectionState==='connected'){say('Conversación iniciada.');monitorMeter();}else if(pc.connectionState==='failed'){say('No se pudo establecer la conexión de audio.');finish();}};if(pc.connectionState==='connected'){say('Conversación iniciada.');monitorMeter();}
 }catch(e){cleanup();if(id){try{await request({action:'stop',id});}catch(ignored){}id=null;}if(['NotAllowedError','PermissionDeniedError','SecurityError','NotReadableError','TrackStartError','AbortError','NotFoundError','NotSupportedError'].includes(e.name)){micState(micError(e),true);mic.textContent='Reintentar micrófono';say('No se inició la clase. Revisá el micrófono.');}else say(e.message||'No se pudo iniciar la conversación.');}finally{busy=false;mic.disabled=!!pc;try{await refresh();}catch(e){start.disabled=busy||!!pc||!!pendingId;}}});
 stop.addEventListener('click',finish);duration.addEventListener('change',()=>refresh().catch(()=>{start.disabled=true;}));
 window.addEventListener('pagehide',()=>{sendPendingOnExit();cleanup();if(id)fetch('/api/student-voice.php',{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json','X-CSRF-Token':root.dataset.csrf},body:JSON.stringify({action:'stop',id})}).catch(()=>{});});

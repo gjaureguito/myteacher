@@ -16,7 +16,7 @@
 .mt-studio-home .mt-studio-amount{font-size:clamp(2.5rem,5vw,3.5rem);line-height:1.15}
 @media(max-width:760px){.mt-studio-home .mt-access-grid{grid-template-columns:1fr}.mt-studio-home .mt-access-hero{margin-bottom:16px}}
 </style>
-<header class="mt-access-hero"><p class="eyebrow">MYTEACHER / ENGLISH STUDIO</p><h1>Tu próxima conversación</h1><p>Practicá inglés con Emma, tu profesora particular con inteligencia artificial.</p></header>
+<header class="mt-access-hero"><p class="eyebrow">MYTEACHER / ENGLISH STUDIO</p><h1>Tu próxima conversación</h1><p>Practicá inglés con Martín, tu profesor particular con inteligencia artificial.</p></header>
 <div class="mt-access-grid">
 <article class="mt-access-card mt-balance-card">
 <span class="mt-studio-badge">MI ACADEMIA</span>
@@ -24,7 +24,7 @@
 <p class="mt-balance-number mt-studio-amount"><?= (int)floor($balance/60) ?> <small>min</small></p>
 <?php if((int)($balance%60)>0): ?><p><?= (int)($balance%60) ?> segundos adicionales</p><?php endif; ?>
 <p><?= $balance>0 ? 'Tu próxima clase te espera. Practicá a tu ritmo.' : 'Recargá minutos para comenzar a conversar.' ?></p>
-<a class="btn mt-pack-action" href="/student-voice.php">Entrar al aula de Emma →</a>
+<a class="btn mt-pack-action" href="/student-voice.php">Entrar al aula de Martín →</a>
 <div class="mt-studio-links"><a href="/account.php">Administrar mi cuenta</a><a href="https://wa.me/5492646263385" target="_blank" rel="noopener noreferrer">Ayuda por WhatsApp</a></div>
 </article>
 <article class="mt-access-card mt-pack">

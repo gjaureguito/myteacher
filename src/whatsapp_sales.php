@@ -147,13 +147,13 @@ function myteacher_sales_catalog(bool $available): string
     $offer = $available
         ? "La recarga ofrece {$minutes} minutos por {$price} ARS en un pago único, sin suscripción. Contratación: " . app_url('dialogue-checkout.php') . '.'
         : 'La venta de recargas todavía no está habilitada. Consultá la disponibilidad en ' . app_url('clases-ia.php') . '.';
-    return 'El producto de MyTeacher es Emma, profesora virtual de inglés con IA. Enseña clase por clase y adapta la conversación al nivel del alumno. '
+    return 'El producto de MyTeacher es Martín, profesor virtual de inglés con IA. Enseña clase por clase y adapta la conversación al nivel del alumno. '
         . 'Cada clase trabaja un objetivo gramatical con explicación en inglés, ejemplos y práctica oral mediante preguntas. Puede ofrecer correcciones gramaticales validadas y una transcripción con traducción opcional. '
         . 'La clase depende de la disponibilidad del servicio y del saldo. No hay profesor humano ni certificación oficial del dominio del idioma. '
         . $offer . ' Información de las clases: ' . app_url('clases-ia.php') . '. Registro: ' . app_url('register.php') . '.';
 }
 
-/** Responde consultas frecuentes sobre la profesora virtual. */
+/** Responde consultas frecuentes sobre el profesor virtual. */
 function whatsapp_sales_reply(string $message, ?bool &$matched = null): string
 {
     $text = trim(whatsapp_sales_normalize($message));
@@ -169,7 +169,7 @@ function whatsapp_sales_reply(string $message, ?bool &$matched = null): string
         return 'Para recuperar el acceso, seguí las instrucciones de ' . app_url('forgot.php') . '. No compartas tu contraseña por WhatsApp.';
     }
     if (preg_match('/\b(certificado|certificacion|certificar|certificados)\b/u', $text)) {
-        return 'Las clases con Emma te ayudan a practicar y mejorar tu inglés. La evaluación es orientativa y no equivale a una certificación oficial del idioma. Conocé las clases en ' . $class . '.';
+        return 'Las clases con Martín te ayudan a practicar y mejorar tu inglés. La evaluación es orientativa y no equivale a una certificación oficial del idioma. Conocé las clases en ' . $class . '.';
     }
     if (preg_match('/\b(cancelar|darme de baja|baja|renovar|renovacion|mensual|suscripcion)\b/u', $text)) {
         return 'Las recargas de conversación se plantean como pagos únicos, sin renovación automática. '
@@ -177,27 +177,27 @@ function whatsapp_sales_reply(string $message, ?bool &$matched = null): string
     }
     if (preg_match('/\b(precio|precios|cuesta|cuestan|valor|pago|pagar|mercado pago|recarga|recargas|contratar|suscribirme)\b/u', $text)) {
         return $available
-            ? "La recarga cuesta {$price} ARS por {$minutes} minutos de conversación con Emma, en un pago único. Podés distribuirlos entre clases. Revisá las condiciones en " . app_url('dialogue-checkout.php') . '.'
-            : 'La venta de recargas todavía no está habilitada. Podés consultar la disponibilidad de las clases con Emma en ' . $class . '.';
+            ? "La recarga cuesta {$price} ARS por {$minutes} minutos de conversación con Martín, en un pago único. Podés distribuirlos entre clases. Revisá las condiciones en " . app_url('dialogue-checkout.php') . '.'
+            : 'La venta de recargas todavía no está habilitada. Podés consultar la disponibilidad de las clases con Martín en ' . $class . '.';
     }
     if (preg_match('/\b(gratis|prueba|probar|demo|demostracion|biblioteca|library|muestra)\b/u', $text)) {
-        return 'Podés conocer cómo funcionan las clases con Emma en ' . $class . '. El acceso a la conversación depende de la disponibilidad y del saldo de tu cuenta.';
+        return 'Podés conocer cómo funcionan las clases con Martín en ' . $class . '. El acceso a la conversación depende de la disponibilidad y del saldo de tu cuenta.';
     }
     if (preg_match('/\b(nivel|niveles|a1|a2|b1|b2|c1|c2|principiante|principiantes|intermedio|avanzado|test)\b/u', $text)) {
-        return 'Emma adapta la conversación al nivel del alumno, desde contenidos básicos hasta más avanzados. La evaluación es orientativa. Conocé las clases en ' . $class . '.';
+        return 'Martín adapta la conversación al nivel del alumno, desde contenidos básicos hasta más avanzados. La evaluación es orientativa. Conocé las clases en ' . $class . '.';
     }
     if (preg_match('/\b(empezar|comenzar|registrar|registrarme|registrarse|registro|crear cuenta|inscribirme|inscripcion|ingresar|entrar)\b/u', $text)) {
         return 'Para empezar, creá tu cuenta en ' . $register . '. Si ya tenés una, entrá al aula desde ' . $class . '.';
     }
-    if (preg_match('/\b(clase|clases|profesor|profesora|particular|en vivo|tutoria|emma|conversacion|hablar|voz|gramatica|correcciones|incluye|funciona|informacion|info|servicio|trabajo|viaje|viajar|ingles)\b/u', $text)) {
-        return 'Emma es tu profesora virtual de inglés. En cada clase explica un tema gramatical, da ejemplos y te guía en una conversación por voz con preguntas y correcciones. La práctica se adapta a tu nivel. Conocé las clases en ' . $class . '. ¿Qué te gustaría mejorar?';
+    if (preg_match('/\b(clase|clases|profesor|profesora|particular|en vivo|tutoria|emma|martin|conversacion|hablar|voz|gramatica|correcciones|incluye|funciona|informacion|info|servicio|trabajo|viaje|viajar|ingles)\b/u', $text)) {
+        return 'Martín es tu profesor virtual de inglés. En cada clase explica un tema gramatical, da ejemplos y te guía en una conversación por voz con preguntas y correcciones. La práctica se adapta a tu nivel. Conocé las clases en ' . $class . '. ¿Qué te gustaría mejorar?';
     }
     if (preg_match('/\b(no tengo tiempo|poco tiempo|falta de tiempo|cuando puedo|a mi ritmo|flexible)\b/u', $text)) {
-        return 'Podés distribuir tus minutos de conversación entre distintas clases con Emma, si contás con saldo. Consultá cómo funciona en ' . $class . '.';
+        return 'Podés distribuir tus minutos de conversación entre distintas clases con Martín, si contás con saldo. Consultá cómo funciona en ' . $class . '.';
     }
     if (preg_match('/\b(hola|buenas|buen dia|buenas tardes|buenas noches|ayuda|menu|opciones)\b/u', $text)) {
-        return '¡Hola! Soy el Asistente de Ventas de MyTeacher. Emma es una profesora virtual que te enseña inglés clase por clase mediante explicaciones y conversación por voz. ¿Qué te gustaría saber?';
+        return '¡Hola! Soy el Asistente de Ventas de MyTeacher. Martín es un profesor virtual que te enseña inglés clase por clase mediante explicaciones y conversación por voz. ¿Qué te gustaría saber?';
     }
     $matched = false;
-    return 'Puedo contarte cómo son las clases con Emma, cómo empezar o consultar las recargas. ¿Qué te gustaría saber?';
+    return 'Puedo contarte cómo son las clases con Martín, cómo empezar o consultar las recargas. ¿Qué te gustaría saber?';
 }
