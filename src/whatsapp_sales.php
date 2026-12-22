@@ -39,8 +39,35 @@ function whatsapp_sales_storage(): void
     )$engine");
     try { db()->exec('CREATE INDEX idx_whatsapp_messages_thread ON whatsapp_messages (thread_id, id)'); } catch (Throwable $e) { /* ya existe */ }
     try { db()->exec('CREATE INDEX idx_whatsapp_threads_last ON whatsapp_threads (last_message_at)'); } catch (Throwable $e) { /* ya existe */ }
+    db()->exec("CREATE TABLE IF NOT EXISTS whatsapp_sales_flow (
+        thread_id $fk PRIMARY KEY,
+        state_json VARCHAR(300) NOT NULL,
+        FOREIGN KEY (thread_id) REFERENCES whatsapp_threads(id) ON DELETE CASCADE
+    )$engine");
 
     $ready = true;
+}
+
+/** Conserva el paso del recorrido para que las respuestas numeradas tengan contexto. */
+function whatsapp_funnel_reply(int $threadId, string $message, ?bool &$matched = null): string
+{
+    require_once ROOT . '/src/sales_funnel.php';
+    whatsapp_sales_storage();
+    $normalized = whatsapp_sales_normalize($message);
+    if (preg_match('/\b(contrasena|clave|recuperar acceso|certificado|certificacion|cancelar|baja|suscripcion)\b/u', $normalized))
+        return whatsapp_sales_reply($message, $matched);
+    $row = q_one('SELECT state_json FROM whatsapp_sales_flow WHERE thread_id=?', [$threadId]);
+    $state = $row ? json_decode($row['state_json'], true) : [];
+    $reply = mt_funnel_reply(is_array($state) ? $state : [], $message, myteacher_sales_dialogue_available());
+    if (($reply['matched'] ?? true) === false) return whatsapp_sales_reply($message, $matched);
+    $json = json_encode($reply['state'], JSON_UNESCAPED_UNICODE);
+    if ($row) q('UPDATE whatsapp_sales_flow SET state_json=? WHERE thread_id=?', [$json, $threadId]);
+    else {
+        try { q('INSERT INTO whatsapp_sales_flow (thread_id,state_json) VALUES (?,?)', [$threadId, $json]); }
+        catch (PDOException $e) { q('UPDATE whatsapp_sales_flow SET state_json=? WHERE thread_id=?', [$json, $threadId]); }
+    }
+    $matched = true;
+    return mt_funnel_whatsapp_text($reply);
 }
 
 /**

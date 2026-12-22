@@ -1,0 +1,13 @@
+.mt-sales-chat{max-width:780px;margin:48px auto;padding:24px;border:1px solid #d3e2e8;border-radius:22px;background:#fff;color:#17344a;box-shadow:0 10px 32px #12324b14;scroll-margin-top:90px}
+.mt-sales-head h2{margin:4px 0;font-size:clamp(24px,4vw,34px);color:#17344a}
+.mt-sales-head p{margin:4px 0 12px}
+.mt-sales-log{height:280px;overflow:auto;display:flex;flex-direction:column;gap:10px;background:#eff5f6;border-radius:14px;padding:14px}
+.mt-sales-bubble{margin:0;max-width:90%;padding:11px 14px;border-radius:14px;background:white;line-height:1.5;overflow-wrap:anywhere;align-self:flex-start}
+.mt-sales-bubble.user{align-self:flex-end;background:#d5ece3}
+.mt-sales-options,.mt-sales-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mt-sales-chat button,.mt-sales-action{border:1px solid #34776e;background:#fff;color:#12584e;padding:9px 13px;border-radius:10px;cursor:pointer;font:inherit}
+.mt-sales-chat button:hover,.mt-sales-action:hover{background:#e1f2eb}
+.mt-sales-form input{flex:1;min-width:120px;border:1px solid #a9bdc6;border-radius:10px;padding:10px;font:inherit;color:#17344a;background:#fff}
+.mt-sales-action{display:inline-block;text-decoration:none;margin-top:8px}
+.mt-sales-error{color:#982626}
+@media(max-width:600px){.mt-sales-chat{margin:24px 12px;padding:16px}.mt-sales-log{height:240px}}

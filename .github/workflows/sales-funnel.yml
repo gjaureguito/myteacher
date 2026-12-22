@@ -1,0 +1,39 @@
+name: Sales funnel tests
+on:
+  pull_request:
+    paths:
+      - 'src/sales_funnel.php'
+      - 'src/whatsapp_sales.php'
+      - 'src/twilio_sales.php'
+      - 'src/views/sales_chat.php'
+      - 'src/views/home.php'
+      - 'src/views/clases_ia.php'
+      - 'public/sales-*.php'
+      - 'public/assets/sales-chat.*'
+      - 'public/webhook/whatsapp.php'
+      - 'tests/sales_funnel_test.php'
+      - '.github/workflows/sales-funnel.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/sales_funnel.php'
+      - 'tests/sales_funnel_test.php'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate
+        run: |
+          php -l src/sales_funnel.php
+          php -l src/whatsapp_sales.php
+          php -l src/twilio_sales.php
+          php -l public/sales-chat.php
+          php -l public/sales-start.php
+          php -l src/views/sales_chat.php
+          php -l src/views/home.php
+          php -l src/views/clases_ia.php
+          php tests/sales_funnel_test.php
+          node --check public/assets/sales-chat.js

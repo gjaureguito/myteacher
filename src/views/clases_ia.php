@@ -13,3 +13,4 @@
     </figure>
   </div>
 </section>
+<?php require ROOT . '/src/views/sales_chat.php'; ?>
