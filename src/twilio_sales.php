@@ -127,7 +127,7 @@ function twilio_sales_process(string $from, string $sid, string $body): string
             return '';
         }
         $matched = false;
-        $reply = twilio_sales_reply($body, $matched);
+        $reply = whatsapp_funnel_reply($threadId, $body, $matched);
         $usedAi = false;
         // Las consultas reconocidas conservan la respuesta verificada.
         $skipAi = $matched;
